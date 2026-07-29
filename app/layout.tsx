@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { fontVariables } from "@/lib/fonts";
 
 import "./globals.css";
@@ -17,8 +18,17 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={fontVariables}>
-      <body className="antialiased">{children}</body>
+    /**
+     * suppressHydrationWarning is required and is not a bug workaround:
+     * next-themes injects a blocking inline script that sets `data-theme` on
+     * <html> before first paint (this is what prevents a light-theme flash for
+     * a returning dark-theme visitor). That intentionally makes the client
+     * markup differ from the server markup on this one element.
+     */
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <body className="antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

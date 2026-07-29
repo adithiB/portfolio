@@ -2,6 +2,17 @@
 @import "./tokens.css";
 
 /**
+ * Re-point Tailwind's `dark:` variant at our theme store.
+ *
+ * Out of the box `dark:` compiles to `@media (prefers-color-scheme: dark)`,
+ * which would silently disagree with the `data-theme` attribute next-themes
+ * writes — a visitor on a dark OS with the site set to light would get dark
+ * utilities on a light palette. Pointing the variant at the same attribute the
+ * tokens use means there is exactly one source of truth for "is it dark".
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/**
  * Tailwind v4 <- CSS custom properties.
  *
  * `inline` is load-bearing. Plain `@theme` copies the *resolved value* into the
