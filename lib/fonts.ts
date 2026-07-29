@@ -9,6 +9,15 @@ import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
  * matched to each face's metrics, which is what removes the layout shift the
  * spec's Landing perf budget (§13) cares about.
  *
+ * Note: do NOT pass a `fallback` array here. It does not append to the
+ * generated stack, it *replaces* the metric-matched face — verified in the
+ * browser: with `fallback` set the emitted variable was
+ * `"Inter", ui-sans-serif, system-ui, sans-serif` and no size-adjust face
+ * existed at all; without it, it is `"Inter", "Inter Fallback"` backed by an
+ * @font-face carrying `size-adjust: 107.12%`. Generic last-resort families are
+ * appended after `var(--font-sans)` in globals.css instead, where they cannot
+ * displace the adjusted face.
+ *
  * All three are variable fonts, so one file per family covers every weight we
  * need — including the 420 body weight the dark theme bumps to (§6).
  *
@@ -22,7 +31,6 @@ export const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-fraunces",
-  fallback: ["Georgia", "ui-serif", "serif"],
 });
 
 /** Body — nav, paragraphs, cards. Neutral and fast to read. */
@@ -30,7 +38,6 @@ export const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
 /** Labels / meta — tech chips, dates, versions. The engineering nod. */
@@ -38,7 +45,6 @@ export const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-jetbrains-mono",
-  fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
 });
 
 /** Applied together on <html> so every token resolves site-wide. */
