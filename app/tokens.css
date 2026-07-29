@@ -1,0 +1,73 @@
+/**
+ * Design tokens — spec §5 (locked).
+ *
+ * Light lives on `:root`; dark is re-anchored (NOT inverted) on
+ * `:root[data-theme="dark"]`. `next-themes` writes that attribute, so a single
+ * flip re-resolves every token — and therefore every Tailwind utility, because
+ * `@theme inline` in globals.css compiles utilities down to `var(--token)`
+ * rather than to a frozen hex value.
+ *
+ * Usage rule (spec §5) — prevents green-on-green mud:
+ *   --brand       links, active-nav stem underline, default button border+text, focus ring
+ *   --brand-soft  stem dividers, subtle section tints, illustration fills
+ *                 (never adjacent to a --brand fill without a border between them)
+ *   --accent      the ~10% highlight: bud markers, hover accent, the one filled hero CTA
+ *   --highlight   extremely rare — one or two placements site-wide
+ *
+ * No component may hardcode a hex value. If a colour is missing, add it here.
+ */
+
+/* Light (default) */
+:root {
+  color-scheme: light;
+
+  --bg: #f6f1e7;
+  --surface: #fcf9f0;
+  --inset: #efe9db;
+  --border: #e1dac8;
+  --border-strong: #d0c7b0;
+  --text: #232520;
+  --text-muted: #6e6a5e;
+  --text-faint: #96907f;
+
+  --brand: #3f5137; /* Forest — interactive chrome */
+  --brand-ink: #33422d;
+  --brand-soft: #8b9a7e; /* Sage — quiet structure/decoration */
+  --accent: #8c4b63; /* Plum berry — the sparing 10% accent */
+  --accent-ink: #6e3a4e;
+  --accent-tint: rgb(140 75 99 / 0.1);
+  --on-accent: #fdfbf5;
+  --highlight: #b98a3e; /* Brass — rare emphasis only */
+  --focus: #3f5137;
+}
+
+/**
+ * Dark — re-anchored, NOT inverted.
+ *
+ * The dark background *is* forest, so reusing #3F5137 as interactive chrome
+ * would vanish into it. Both --brand and --accent lift (and --accent
+ * re-saturates); --on-accent flips dark. This is precisely why these live in
+ * CSS variables instead of a `dark:` utility prefix — spec §5.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #20261a;
+  --surface: #262d1f;
+  --inset: #1a2015;
+  --border: #343c2a;
+  --border-strong: #454f38;
+  --text: #f3eee2;
+  --text-muted: #a7a892;
+  --text-faint: #7c7e69;
+
+  --brand: #8fb07e; /* lifted — reads as chrome on the forest bg */
+  --brand-ink: #b5cda6;
+  --brand-soft: #a9bb9b; /* sage, lifted */
+  --accent: #d98aa3; /* lifted AND re-saturated */
+  --accent-ink: #f0b6c6;
+  --accent-tint: rgb(217 138 163 / 0.15);
+  --on-accent: #2e1620;
+  --highlight: #d9a860;
+  --focus: #8fb07e;
+}
