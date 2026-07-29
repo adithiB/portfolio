@@ -9,14 +9,23 @@ import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
  * matched to each face's metrics, which is what removes the layout shift the
  * spec's Landing perf budget (§13) cares about.
  *
- * Note: do NOT pass a `fallback` array here. It does not append to the
- * generated stack, it *replaces* the metric-matched face — verified in the
- * browser: with `fallback` set the emitted variable was
- * `"Inter", ui-sans-serif, system-ui, sans-serif` and no size-adjust face
- * existed at all; without it, it is `"Inter", "Inter Fallback"` backed by an
- * @font-face carrying `size-adjust: 107.12%`. Generic last-resort families are
- * appended after `var(--font-sans)` in globals.css instead, where they cannot
- * displace the adjusted face.
+ * Note: do NOT pass a `fallback` array here.
+ *
+ * Observed on next@15.5.22, in the browser: with `fallback` set, the emitted
+ * variable was `"Inter", ui-sans-serif, system-ui, sans-serif` and *no*
+ * size-adjust @font-face existed in the document at all. With it removed, the
+ * variable is `"Inter", "Inter Fallback"` backed by an @font-face carrying
+ * `size-adjust: 107.12%` (Fraunces 115.45%, JetBrains Mono 134.59%).
+ *
+ * That is the measurement, and it is what this decision rests on. The precise
+ * mechanism — how `fallback` interacts with `adjustFontFallback` internally —
+ * is a next/font implementation detail that can change between versions, so it
+ * is deliberately not asserted here. If a future upgrade makes both coexist,
+ * re-measure before adding `fallback` back.
+ *
+ * Generic last-resort families are appended after `var(--font-sans)` in
+ * globals.css instead, where they sit behind the adjusted face rather than in
+ * place of it.
  *
  * All three are variable fonts, so one file per family covers every weight we
  * need — including the 420 body weight the dark theme bumps to (§6).

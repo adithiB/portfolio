@@ -63,15 +63,18 @@ export default function LandingPage() {
 
       <hr className="mx-auto max-w-6xl border-0 border-t border-brand-soft/40" />
 
+      {/* Landing's own closing line. The contact links themselves live in the
+          shared shell footer, so a visitor who arrives on a case study can
+          reach them without coming back here. */}
       <PageShell className="py-12 sm:py-16">
-        <footer>
-          <p className="font-display text-section font-semibold text-text">
+        <section aria-labelledby="closing-heading">
+          <h2
+            id="closing-heading"
+            className="font-display text-section font-semibold text-text"
+          >
             Let&rsquo;s build something thoughtful
-          </p>
-          <p className="mt-2 text-text-muted">
-            Email, LinkedIn, GitHub, and résumé links land Day 2.
-          </p>
-        </footer>
+          </h2>
+        </section>
       </PageShell>
     </>
   );

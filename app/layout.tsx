@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
@@ -33,9 +34,11 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider>
           <SmoothScroll>
-            {/* Exactly one landmark set for the whole site (spec §14): the skip
-                link, one <header> containing the only <nav>, one <main>. Pages
-                render section content only — they must not add their own. */}
+            {/* The site's one landmark set (spec §14): skip link, <header>,
+                <main>, <footer>. Pages render section content only — they must
+                not add their own. The two <nav> landmarks are distinctly
+                labelled ("Primary" / "Contact"), which is what keeps them
+                individually addressable to a screen reader. */}
             <SkipLink />
             <SiteHeader />
             {/* tabIndex={-1} so the skip link can actually move focus here.
@@ -44,6 +47,7 @@ export default function RootLayout({
             <main id={MAIN_CONTENT_ID} tabIndex={-1}>
               {children}
             </main>
+            <SiteFooter />
           </SmoothScroll>
         </ThemeProvider>
       </body>

@@ -20,6 +20,11 @@ npm run dev
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 
+> **Don't run `build` while `dev` is running.** Both write to `.next`, and on
+> Windows the production build deletes the dev server's manifests underneath it —
+> the dev server then 500s with `ENOENT … _buildManifest.js.tmp`. Recovery is
+> `rm -rf .next` and restart. Nothing is wrong with the code when this happens.
+
 ## Architecture
 
 ```
@@ -32,7 +37,7 @@ app/
   journey/          timeline + tulip field
   playground/       technical toys
 components/
-  layout/           header, nav, skip link, page shell
+  layout/           header, nav, skip link, footer, page shell
   theme/            theme provider + nav toggle
   motion/           Lenis wrapper
 lib/
@@ -71,10 +76,12 @@ convention.
 
 ## Accessibility floor
 
-Skip-to-content link, one `header`/`nav`/`main` landmark set owned by the root
-layout (pages render sections only), a global `:focus-visible` ring in
-`--focus` that nothing overrides, and `prefers-reduced-motion` honoured by
-unmounting motion rather than softening it.
+Skip-to-content link, and one landmark set owned by the root layout —
+`banner` / `main` / `contentinfo`, plus two distinctly labelled `navigation`
+landmarks ("Primary", "Contact"). Pages render sections only; they must not
+add their own landmarks. A global `:focus-visible` ring in `--focus` that
+nothing overrides, and `prefers-reduced-motion` honoured by unmounting motion
+rather than softening it.
 
 Two tokens fail WCAG AA as text and are constrained to non-text use —
 `--text-faint` and, in light theme, `--highlight`. See ADR 0001.
