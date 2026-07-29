@@ -1,0 +1,126 @@
+"use client";
+
+import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { cn } from "@/lib/cn";
+import { isActiveRoute, NAV_LINKS, SITE_NAME } from "@/lib/site";
+
+/**
+ * Persistent site nav — spec §11.1, §15.
+ *
+ * One `<nav aria-label="Primary">` containing one `<ul>`, restyled across
+ * breakpoints rather than duplicated. A second copy of the links for mobile
+ * would mean two "Primary" navigation landmarks and two copies of every link in
+ * the accessibility tree, so the list stays single and CSS moves it: a row in
+ * the bar at md+, a disclosure panel below the bar under it.
+ *
+ * The theme toggle sits outside the collapsible list on purpose — §11.1 calls
+ * it core, so it must stay visible on mobile rather than hide behind the
+ * hamburger.
+ *
+ * Solid `bg-bg`, not a translucent blur: glassmorphism is on the §16
+ * anti-pattern list.
+ */
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Navigating with the panel open would leave it covering the new page.
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  // Esc closes the panel and returns focus to the control that opened it,
+  // otherwise keyboard focus is stranded on a now-hidden link.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setIsMenuOpen(false);
+      toggleRef.current?.focus();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isMenuOpen]);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-bg">
+      <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link
+          href="/"
+          className="font-display text-xl font-semibold text-text transition-colors hover:text-brand"
+        >
+          {SITE_NAME}
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <nav aria-label="Primary">
+            <ul
+              id={menuId}
+              className={cn(
+                "absolute inset-x-0 top-full flex-col gap-1 border-b border-border bg-bg p-4",
+                "md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0",
+                isMenuOpen ? "flex" : "hidden",
+              )}
+            >
+              {NAV_LINKS.map(({ href, label }) => {
+                const isActive = isActiveRoute(pathname, href);
+
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "relative block rounded-md px-3 py-2 text-label tracking-wide transition-colors",
+                        isActive
+                          ? "text-brand"
+                          : "text-text-muted hover:text-text",
+                      )}
+                    >
+                      {label}
+                      {/* The active-route "stem" — a thin brand rule under the label. */}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute inset-x-3 bottom-1 h-px rounded-full bg-brand transition-opacity",
+                          isActive ? "opacity-100" : "opacity-0",
+                        )}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <ThemeToggle />
+
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={isMenuOpen}
+            aria-controls={menuId}
+            aria-label="Navigation menu"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-text-muted transition-colors hover:border-border-strong hover:text-brand md:hidden"
+          >
+            {isMenuOpen ? (
+              <X aria-hidden="true" className="size-4" />
+            ) : (
+              <Menu aria-hidden="true" className="size-4" />
+            )}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
