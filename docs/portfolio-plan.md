@@ -42,7 +42,17 @@ An internal developer platform demonstrating independently-owned, independently-
 Runtime feature flags, live module-registry add-without-redeploy, full a11y audit, contract tests between host/remote versions.
 
 ### Resume bullets
-- "Designed and built a polyglot micro-frontend platform (Angular host + React remote) using Module Federation, including an AI-powered deploy-summary module, with independent CI/CD pipelines per module and zero-redeploy module registration."
+- "Designed and built a polyglot micro-frontend platform (Angular host + React remote) using Module Federation, including a federated AI deploy-summary module, with a runtime-fetched, origin-allow-listed, SRI-checked module registry and role-gated remote loading enforced server-side."
+
+> **Corrected 2026-07-31.** The prior version of this bullet claimed
+> "independent CI/CD pipelines per module" and "zero-redeploy module
+> registration." Checked against the built repo during the portfolio
+> site's Projects case-study session: `.github/workflows/ci.yml` is one
+> unified Nx job (`run-many -t eslint:lint test build`), not per-module
+> pipelines, and ADR-0006's 2026-07-16 amendment confirms onboarding a
+> *new* remote is a two-file allow-list edit — a code change and a
+> redeploy. "Zero-redeploy" only holds for updating an already-registered
+> module's entry. Rewritten to claim only what's true.
 - "Implemented federated-module version pinning and role-gated remote loading, addressing security concerns specific to micro-frontend architectures."
 
 ### Interview questions to rehearse
@@ -76,8 +86,19 @@ A platform giving engineering leads visibility into per-team/per-feature LLM API
 Spend-anomaly detection, multi-provider price normalization, full EventBridge aggregation pipeline, CDK/Lambda live deploy (document the deploy design via ADR if it comes to this), full a11y audit, contract tests.
 
 ### Resume bullets
-- "Built a full-stack multi-tenant LLM observability platform (Next.js, NestJS, AWS Lambda) with polyglot persistence (Postgres + DynamoDB) and a cost-capped, allow-listed natural-language query assistant over usage data."
+- "Built a full-stack multi-tenant LLM observability platform (Next.js, NestJS, Postgres) with a cost-capped, allow-listed natural-language query assistant bound to five schema-validated functions over usage data."
+- "Evaluated DynamoDB vs. Postgres for a multi-tenant usage-metering store and rejected DynamoDB after tracing its hot-partition failure mode through to its own mitigation — the fix degrades the product's core aggregation read path; chose Postgres and documented the concrete escalation trigger for the scale at which it wouldn't hold." (ADR-0002)
 - "Designed org-scoped RBAC enforced at the data-access layer and hand-rolled JWT auth, with defense-in-depth tenant isolation."
+
+> **Corrected 2026-07-31.** The prior version of the first bullet claimed
+> "AWS Lambda" and "polyglot persistence (Postgres + DynamoDB)." ADR-0002
+> explicitly rejects DynamoDB, and the actual deploy topology (confirmed
+> against `cogent/README.md`) is Vercel (web) + Render (API, Docker) +
+> Neon (Postgres) — no Lambda anywhere in what was built. This looks like
+> language that predates ADR-0002 and was never updated after the pivot.
+> The replacement "evaluated and rejected DynamoDB" bullet is drawn from
+> `cogent/docs/portfolio-plan.md`'s own already-corrected local copy,
+> which had this right and this file didn't.
 
 ### Interview questions to rehearse
 - Why two databases? Defend that decision.
