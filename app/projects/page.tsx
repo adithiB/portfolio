@@ -1,19 +1,49 @@
 import type { Metadata } from "next";
 
-import { PageShell, PageTitle } from "@/components/layout/page-shell";
+import { PageShell } from "@/components/layout/page-shell";
+import { RouteLerp } from "@/components/motion/route-lerp";
+import { TabSwitcher } from "@/components/projects/tab-switcher";
+import { atlasCaseStudy } from "@/lib/case-studies/atlas";
+import { cogentCaseStudy } from "@/lib/case-studies/cogent";
 
 export const metadata: Metadata = {
   title: "Projects",
 };
 
-/** Stub. Case studies (Atlas, Cogent-AI) land Day 2 — spec §11.2. */
+const CASE_STUDIES = [
+  { slug: "atlas", content: atlasCaseStudy },
+  { slug: "cogent", content: cogentCaseStudy },
+] as const;
+
+/**
+ * Projects (`/projects`) — spec §11.2.
+ *
+ * Deliberately restrained relative to Landing: no botanical motion, no
+ * scroll-reveals — this is the reading page, so `RouteLerp` pushes the
+ * shared Lenis instance toward near-native (higher lerp) for as long as
+ * this route is mounted.
+ */
 export default function ProjectsPage() {
   return (
-    <PageShell>
-      <PageTitle>Projects</PageTitle>
-      <p className="mt-4 max-w-prose text-text-muted">
-        Case studies for Atlas and Cogent-AI.
-      </p>
-    </PageShell>
+    <>
+      <RouteLerp lerp={0.35} />
+      <PageShell>
+        <p className="font-mono text-label tracking-widest text-text-muted uppercase">
+          Case studies
+        </p>
+        <h1 className="mt-3 font-display text-section font-semibold text-text">
+          Atlas &amp; Cogent-AI
+        </h1>
+        <p className="mt-4 max-w-prose text-text-muted">
+          Two platform-engineering builds, each following the same spine:
+          problem, architecture, the decisions worth defending, the
+          trade-offs taken on purpose, and where each one stands today.
+        </p>
+
+        <div className="mt-12">
+          <TabSwitcher caseStudies={CASE_STUDIES} />
+        </div>
+      </PageShell>
+    </>
   );
 }
