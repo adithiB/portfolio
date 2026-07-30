@@ -28,13 +28,21 @@ export type ContactLink = {
 /**
  * Footer contact links — spec §11.1.
  *
- * Only real destinations are listed. GitHub, LinkedIn and the résumé land Day 2
- * with their actual URLs; they are intentionally absent rather than present as
- * dead `#` hrefs, because a footer link that goes nowhere is worse on a
- * portfolio than one that isn't there yet.
+ * Only real destinations are listed — never a dead `#` href.
  */
 export const CONTACT_LINKS: readonly ContactLink[] = [
   { href: "mailto:adithibalaji.dev@gmail.com", label: "Email" },
+  {
+    href: "https://github.com/adithiB",
+    label: "GitHub",
+    external: true,
+  },
+  {
+    href: "https://www.linkedin.com/in/adithibalaji",
+    label: "LinkedIn",
+    external: true,
+  },
+  { href: "/resume.pdf", label: "Résumé", external: true },
 ] as const;
 
 /**
