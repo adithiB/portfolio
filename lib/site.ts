@@ -53,3 +53,66 @@ export const CONTACT_LINKS: readonly ContactLink[] = [
 export function isActiveRoute(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
+
+/**
+ * The two case-study projects — spec §11.1 (Landing cards) and §11.2 (the
+ * case-study spine on /projects). Defined once here so the Landing card grid
+ * and the /projects tab switcher can never drift apart on slug, name, or
+ * section IDs.
+ */
+export type ProjectSlug = "atlas" | "cogent";
+
+export type ProjectSummary = {
+  readonly slug: ProjectSlug;
+  readonly name: string;
+  readonly category: string;
+  readonly techChips: readonly string[];
+  readonly oneLiner: string;
+};
+
+export const PROJECTS: readonly ProjectSummary[] = [
+  {
+    slug: "atlas",
+    name: "Atlas",
+    category: "Platform Engineering",
+    techChips: ["Angular", "React", "NestJS", "Native Federation", "Nx"],
+    oneLiner:
+      "An Angular host composing independently-built, independently-deployed Angular and React remotes at runtime — plus a federated AI deploy-summary module.",
+  },
+  {
+    slug: "cogent",
+    name: "Cogent-AI",
+    category: "Data & AI",
+    techChips: ["Next.js", "NestJS", "Postgres", "NL-Query Assistant"],
+    oneLiner:
+      "A multi-tenant LLM cost & observability platform with a natural-language query assistant scoped by allow-listed function calls and a compute ceiling.",
+  },
+] as const;
+
+/**
+ * The five-part case-study spine, in order — spec §11.2. Both projects share
+ * this exact structure, so the section slug (not the label) is the stable
+ * contract: the Day-3 AI widget's `link_to_section(project, section)` tool
+ * deep-links to `#${project}-${section}`, so a rename here breaks that
+ * feature silently. Treat these slugs as load-bearing, not cosmetic.
+ */
+export type CaseStudySection = {
+  readonly slug: "problem" | "architecture" | "decisions" | "tradeoffs" | "results";
+  readonly label: string;
+};
+
+export const CASE_STUDY_SECTIONS: readonly CaseStudySection[] = [
+  { slug: "problem", label: "Problem" },
+  { slug: "architecture", label: "Architecture" },
+  { slug: "decisions", label: "Key decisions" },
+  { slug: "tradeoffs", label: "Tradeoffs" },
+  { slug: "results", label: "Results" },
+] as const;
+
+/** `#atlas-architecture`, `#cogent-results`, etc. — the anchor-ID contract. */
+export function caseStudySectionId(
+  project: ProjectSlug,
+  section: CaseStudySection["slug"],
+): string {
+  return `${project}-${section}`;
+}

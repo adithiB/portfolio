@@ -1,43 +1,84 @@
+import { ArrowRight, Leaf } from "lucide-react";
+import Link from "next/link";
+
+import { HeroStem } from "@/components/decor/hero-stem";
+import { StemDivider } from "@/components/decor/stem-divider";
 import { PageShell } from "@/components/layout/page-shell";
+import { Reveal } from "@/components/motion/reveal";
+import { caseStudySectionId, PROJECTS } from "@/lib/site";
 
-/**
- * Landing — SCAFFOLD ONLY (Day 1).
- *
- * Section skeleton and headings per spec §11.1 so Day 2 fills content into a
- * fixed structure rather than inventing one. Deliberately absent today: the
- * cursor-reactive hero stems, the grown-in stem illustration, scroll-triggered
- * card reveals, and the filled --accent CTA styling. Copy below is placeholder.
- */
-
-const PLACEHOLDER_PROJECTS = [
-  { name: "Atlas", summary: "Polyglot micro-frontend platform." },
-  { name: "Cogent-AI", summary: "Multi-tenant LLM cost & observability." },
-] as const;
+/** Landing (`/`) — spec §11.1. */
 
 export default function LandingPage() {
   return (
     <>
-      <PageShell>
+      <PageShell className="pb-16 sm:pb-20">
         <section aria-labelledby="hero-heading">
-          <p className="font-mono text-label tracking-widest text-text-muted uppercase">
-            Frontend / Platform Engineer
-          </p>
-          <h1
-            id="hero-heading"
-            className="mt-4 max-w-3xl font-display text-hero font-semibold text-text"
-          >
-            Module Federation · AI-Integrated Systems · AWS
-          </h1>
-          <p className="mt-6 max-w-prose text-text-muted">
-            Positioning, work-rights callout, and hero CTA land Day 2.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-12 gap-y-10">
+            <div className="min-w-[280px] flex-1">
+              <p
+                className="animate-grow-in font-mono text-label tracking-widest text-text-muted uppercase"
+                style={{ animationDelay: "0ms" }}
+              >
+                Frontend / Platform Engineer
+              </p>
+
+              <h1
+                id="hero-heading"
+                className="animate-grow-in mt-4 max-w-xl font-display text-hero font-semibold text-text"
+                style={{ animationDelay: "80ms" }}
+              >
+                Module Federation · AI-Integrated Systems · AWS
+              </h1>
+
+              <p
+                className="animate-grow-in mt-6 max-w-prose text-text-muted"
+                style={{ animationDelay: "160ms" }}
+              >
+                I build platform-engineering systems — micro-frontend
+                architectures, observability tooling, and the AI features
+                layered into both — and back every decision with the trade-offs
+                that shaped it, not just the finished shape.
+              </p>
+
+              <div
+                className="animate-grow-in mt-6 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-4 py-2 font-mono text-label text-text-muted"
+                style={{ animationDelay: "220ms" }}
+              >
+                <Leaf aria-hidden="true" className="size-3.5 shrink-0 text-brand" />
+                <span>
+                  Australia · MATES (Subclass 403) · Full work rights · No
+                  sponsorship required
+                </span>
+              </div>
+
+              <div
+                className="animate-grow-in mt-8"
+                style={{ animationDelay: "280ms" }}
+              >
+                <Link
+                  href="/projects"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-body font-medium text-on-accent transition-colors hover:bg-accent-ink sm:w-auto"
+                >
+                  View projects
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div
+              className="animate-grow-in shrink-0 basis-40 sm:basis-48"
+              style={{ animationDelay: "160ms" }}
+            >
+              <HeroStem className="h-auto w-full max-w-56" />
+            </div>
+          </div>
         </section>
       </PageShell>
 
-      {/* Section divider — one thin stem line, never a flower icon (spec §4). */}
-      <hr className="mx-auto max-w-6xl border-0 border-t border-brand-soft/40" />
+      <StemDivider />
 
-      <PageShell>
+      <PageShell className="py-16 sm:py-20">
         <section aria-labelledby="projects-heading">
           <h2
             id="projects-heading"
@@ -45,27 +86,53 @@ export default function LandingPage() {
           >
             Selected work
           </h2>
+
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
-            {PLACEHOLDER_PROJECTS.map(({ name, summary }) => (
-              <li
-                key={name}
-                className="rounded-lg border border-border bg-surface p-6"
-              >
-                <h3 className="font-display text-xl font-semibold text-text">
-                  {name}
-                </h3>
-                <p className="mt-2 text-text-muted">{summary}</p>
-              </li>
+            {PROJECTS.map(({ slug, name, category, techChips, oneLiner }, index) => (
+              <Reveal key={slug} delayMs={index * 120} className="h-full">
+                <li className="h-full list-none">
+                  <article className="flex h-full flex-col rounded-lg border border-border bg-surface p-6 transition-transform duration-300 ease-out hover:-translate-y-1">
+                    <p className="font-mono text-label tracking-wide text-accent uppercase">
+                      {category}
+                    </p>
+
+                    <h3 className="mt-2 font-display text-xl font-semibold text-text">
+                      {name}
+                    </h3>
+
+                    <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5">
+                      {techChips.map((tech) => (
+                        <li
+                          key={tech}
+                          className="rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-label text-text-muted"
+                        >
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <p className="mt-4 text-text-muted">{oneLiner}</p>
+
+                    <Link
+                      href={`/projects#${caseStudySectionId(slug, "problem")}`}
+                      className="mt-6 inline-flex items-center gap-1.5 text-body font-medium text-brand transition-colors hover:text-brand-ink"
+                    >
+                      Case study
+                      <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  </article>
+                </li>
+              </Reveal>
             ))}
           </ul>
         </section>
       </PageShell>
 
-      <hr className="mx-auto max-w-6xl border-0 border-t border-brand-soft/40" />
+      <StemDivider />
 
-      {/* Landing's own closing line. The contact links themselves live in the
-          shared shell footer, so a visitor who arrives on a case study can
-          reach them without coming back here. */}
+      {/* Landing's own closing line. Contact links live in the shared shell
+          footer (spec §11.1), so a visitor who arrives on a case study can
+          still reach them without navigating back here. */}
       <PageShell className="py-12 sm:py-16">
         <section aria-labelledby="closing-heading">
           <h2
