@@ -51,6 +51,24 @@ type ViewTransitionDocument = Document & {
  * not come from a real pointer" — falling back to the button's own
  * bounding-rect center for that case is what keeps this control's motion
  * correct for the exact input method (0, 0) would otherwise blindsight.
+ *
+ * The circle's center is expressed as a PERCENTAGE of the viewport, not raw
+ * pixels — found by recording the actual transition and measuring the
+ * result: the circle consistently opened ~385 CSS px to the left of the
+ * real click point, with the vertical position matching almost exactly. A
+ * pure horizontal offset like that isn't explained by a wrong click
+ * coordinate (clientX/clientY were confirmed correct at capture time in
+ * both this version and the getBoundingClientRect() version before it) —
+ * it points at the browser scaling or resizing the
+ * `::view-transition-new(root)` snapshot relative to the live viewport
+ * (a documented gotcha of this API when the old/new root's dimensions
+ * don't match exactly, e.g. around scrollbar-driven width changes), which
+ * silently distorts absolute pixel coordinates but leaves percentages
+ * correct, since a percentage resolves against whatever box the browser
+ * actually renders — center and box scale together. Pixel-based radius is
+ * left alone: the reveal only needs to be *large enough* to cover the
+ * screen, and a growing distance doesn't need pixel-exact precision the
+ * way a fixed center point does.
  */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -87,6 +105,8 @@ export function ThemeToggle() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
+    const xPercent = (x / window.innerWidth) * 100;
+    const yPercent = (y / window.innerHeight) * 100;
 
     const transition = doc.startViewTransition(() => {
       flushSync(() => setTheme(next));
@@ -94,7 +114,12 @@ export function ThemeToggle() {
 
     transition.ready.then(() => {
       document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        {
+          clipPath: [
+            `circle(0px at ${xPercent}% ${yPercent}%)`,
+            `circle(${radius}px at ${xPercent}% ${yPercent}%)`,
+          ],
+        },
         { duration: 500, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
       );
     });
