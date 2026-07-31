@@ -97,7 +97,15 @@ export function ChatPanel({
       hidden={!isOpen}
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 flex h-[min(32rem,80vh)] flex-col rounded-t-2xl border border-border bg-bg shadow-2xl",
-        "lg:inset-x-auto lg:top-0 lg:right-0 lg:bottom-0 lg:h-auto lg:w-[26rem] lg:rounded-t-none lg:rounded-l-2xl lg:border-y-0 lg:border-r-0",
+        // top-16 (not top-0) matters: SiteHeader is h-16 and sticky, and this
+        // panel's z-50 beats its z-40 — starting the panel at the very top
+        // of the viewport doesn't just look wrong, it visually covers *and*
+        // click-blocks the whole header (theme toggle included) for as long
+        // as the panel is open. Caught on the deployed site: the theme
+        // toggle stopped responding to clicks with the widget open, traced
+        // to elementFromPoint at the toggle's own coordinates returning this
+        // panel's header instead of SiteHeader's nav.
+        "lg:inset-x-auto lg:top-16 lg:right-0 lg:bottom-0 lg:h-auto lg:w-[26rem] lg:rounded-t-none lg:rounded-l-2xl lg:border-y-0 lg:border-r-0",
       )}
     >
       <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
