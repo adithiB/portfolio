@@ -81,4 +81,53 @@ Highest-return day per the spec's own framing — the third AI integration, and 
 
 **Still open, tracked in `known-issues.md`:** Atlas working-AI-demo recording; AWS skills-table wording; `atlas/0002`'s stale mechanism + Cognito references; the broader Aug-4 ADR reconciliation pass; and — new today — the résumé-PDF eyeball check against `profile.ts`.
 
-**LinkedIn candidate:** the scroll-fix saga over the one-line hashchange fix — not "I built a chat widget," but "I shipped what looked like a working fix four separate times, and four separate times a real click on the deployed site proved it wrong before a human ever would have noticed, because a screenshot or a glance would have shown the tab correctly switched and nothing else." The actual differentiator isn't the widget; it's that the *scroll* — the small, easy-to-not-double-check part — is what silently broke, repeatedly, and only real interaction on the deployed build caught it each time.
+**LinkedIn candidate (Day 3):** the scroll-fix saga over the one-line hashchange fix — not "I built a chat widget," but "I shipped what looked like a working fix four separate times, and four separate times a real click on the deployed site proved it wrong before a human ever would have noticed, because a screenshot or a glance would have shown the tab correctly switched and nothing else." The actual differentiator isn't the widget; it's that the *scroll* — the small, easy-to-not-double-check part — is what silently broke, repeatedly, and only real interaction on the deployed build caught it each time.
+
+---
+
+## 2026-08-01 — Day 4: Journey List mode (§11.3) — **the safety line**
+
+**The milestone, stated plainly:** with this deployed, the entire load-bearing half of the portfolio is live — Landing, both case studies, the AI chat widget, and now the career timeline. Everything from here (tulip field, Playground) is addition, not repair. Nothing unbuilt is load-bearing any more.
+
+**Deployed:** https://portfolio-plum-pi-23.vercel.app/journey — verified on the real origin, not localhost: 10 milestone nodes in the served HTML, the full story present in the prerendered markup, and the three claims deliberately withheld confirmed absent from the live page.
+
+**Shipped:** the content as typed data (`lib/journey.ts`), a semantic `<ol>` timeline with an `aria-hidden` stem/leaf rail (`components/journey/`), CSS growth-on-scroll driven by one component that renders nothing, and ADR-0005 recording why List mode is the *substrate* rather than a fallback.
+
+**Scope held.** Zero dependencies added — `three` / `@react-three` confirmed absent from the tree. No scroll hijacking, no Lenis coupling. `/journey` builds to **479 B** of route JS and prerenders static, because the story is server-rendered DOM and not React state.
+
+**How the DOM is prepped for Day 5, concretely** (the thing that makes tomorrow additive instead of a rewrite): `#journey-timeline` sits inside `[data-journey-stage]`, a positioned wrapper whose only job is to be the mount point for an absolutely positioned overlay — adding the scene is adding one sibling, no milestone markup moves. Every node is addressable without importing anything (`[data-journey-node]` + `data-journey-index` + `data-journey-id`, each containing `[data-journey-marker]` and `[data-journey-segment]`), so the scene reads live marker positions from the DOM rather than being handed refs. Reveal state is a DOM *attribute*, not React state, so a scroll-coupled renderer can read it, ignore it, or replace its source by branching CSS off a root flag — none of which touches content.
+
+**Three truth-check calls, made rather than smoothed over:**
+
+- The Aug-2026 node was written as "relocated to Australia". Checked against reality first: last Samsung day is Aug 3 and the flight is Aug 20, so past tense would have been a false claim on a public page from day one. Confirmed with Adithi, then written forward-looking with the real date. One data-file edit flips it after landing.
+- The birth node carries the **year only**. Full DOB beside a real name and employer is an identity-verification triple; dropping the day costs the story nothing.
+- **No bug-rate claim shipped.** The source content said "zero bugs" and "consistently low-bug"; nothing else in the portfolio — résumé bullets, case studies, `profile.ts` — makes that claim, and a reader cannot check it. The verifiable half (the charts feature's ~16 conditional states) is kept, the superlative is not. Verified absent from the deployed HTML, not just from the source.
+
+**Two real bugs, both found by measuring rather than by looking:**
+
+- **Every stem segment stopped 64 px short of the next marker.** An SVG is a replaced element, so `height: auto` resolves from its *intrinsic aspect ratio* and silently ignores `bottom` — the segment rendered at 133 px (its 24:100 ratio at 32 px wide) instead of filling the gap. Found by diffing marker-bottom to segment-top to next-marker-top across all nine segments, which is also why it was obvious it was systematic rather than a one-off. Fixed by wrapping the SVG in a plain element, which resolves auto height from `top`/`bottom` as intended. Re-measured: Δx = 0, gap = 0 at every node.
+- **Connector blocks failed AA by 0.04.** `--text-muted` on `--inset` measures **4.46:1** in the light theme against AA's 4.5:1 — and those blocks are real prose, not chrome. Moved to `--surface`: **5.13:1** light, **5.86:1** dark. Exactly the same class of finding as Day 2's `text-faint` 2.83:1, and again invisible to the eye and obvious to a contrast calculation. That is now twice that measuring the pair caught something a visual review would have passed.
+
+Also fixed in passing: the connector heading's separator produced the accessible name "2020 — 2024·University" with no space, running the year into the word. Found in the accessibility tree, not by eye.
+
+**Lighthouse on the deployed Journey — reported honestly, because the number moved a lot.** Accessibility **100**, Best Practices **100**, SEO **100**, **CLS 0**. Performance measured **71, 76, 95, 82, 85, 76** across six runs (median ~81; TBT swinging 180–810 ms). That spread is the measurement environment, not the page: the early runs overlapped a running dev server, and one run scored Journey 95 while scoring *Landing* 82 — the two pages swapping places is the tell. PageSpeed Insights would have been the right instrument (Google's hardware, not this laptop) but its daily quota was exhausted. What is stable across all six runs is what matters: **A11y 100 and CLS 0 every time**, and spec §13 asks Journey for "no layout jank", not for ≥90. **Honest state: the a11y and jank numbers are trustworthy; the performance number is not yet measured on neutral hardware.**
+
+**What could NOT be verified here, stated rather than glossed:** the verification browser reports `document.visibilityState === "hidden"` — the same limitation ADR-0003 already records. IntersectionObserver never fires and CSS transitions never advance in a non-compositing tab, so the reveal *animation* could not be frame-sampled. The resolved end state was verified instead by disabling transitions and reading computed style (`opacity: 1`, `transform: none`, `stroke-dashoffset: 0`), and the reduced-motion path by cascade analysis rather than by turning the OS setting on. Both still need a human eye in a foreground window.
+
+**Verified by measurement:** `<ol>` with 10 direct `<li>` children and nothing in between (the Day-2 list-semantics lesson applied pre-emptively); heading outline `h1 → h2 ×10` with connectors as `h3`; reflow clean at 320/375/768/1280 px with zero horizontal overflow at every width and the stem continuous throughout — it reflows because it was never two layouts; contrast computed from resolved tokens in both themes; no console errors.
+
+**Docs updated:** `docs/adr/0005-journey-list-mode-as-substrate.md` (new), `docs/known-issues.md` (two new items), this file.
+
+**Tracked, re-confirmed still open, not touched today:** Atlas working-AI-demo recording; the "(AWS)" skills-table wording (needs a call before the Aug-4 résumé draft); `atlas/0002`'s stale mechanism + Cognito references; the Aug-4 ADR reconciliation sweep; and the résumé-PDF vs `profile.ts` eyeball — **still open**, not closed. Two added today: the Tech Forum / "yearly company review" naming split, and the bud marker's accepted 2.76:1.
+
+**LinkedIn candidate:** the 0.04 contrast miss. "My timeline's connector text measured 4.46:1 against a background that needs 4.5:1. Nobody would ever have filed that bug — it looks completely fine. It's the second time this build that computing the contrast ratio caught something my eyes had already signed off on." Pairs naturally with the SVG `height: auto` bug as one post about the difference between *reviewing* a page and *measuring* one.
+
+---
+
+## Next session — Day 5: the tulip field (§9), Signature tier
+
+Highest 3D risk of the build, deliberately scheduled *after* the safety line so it cannot cascade. If it fights, it degrades to a simpler field — it does not get rescued at the cost of anything already shipped.
+
+**Attach to what Day 4 built, don't restructure it.** The DOM contract is in ADR-0005; the scene mounts inside `[data-journey-stage]` as a sibling overlay and reads `[data-journey-marker]` positions from the live DOM.
+
+**Carry forward, unresolved:** the reduced-motion and visible-easing checks this environment could not perform (`visibilityState: hidden`), and one PageSpeed Insights run for a Performance number measured on hardware that isn't this laptop.
