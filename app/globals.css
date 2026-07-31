@@ -162,11 +162,33 @@
  * support View Transitions are also new enough that a wildcard `*` rule
  * reliably reaching this UA-generated pseudo-element tree isn't
  * guaranteed, so this isn't relied on as the reduced-motion safety net.
+ *
+ * `will-change: clip-path` on ::view-transition-new(root) was added after a
+ * screen-recording measurement (30fps, frame-by-frame) of two live toggles
+ * showed the exact same one-frame freeze in both: the growing circle's
+ * revealed-area was byte-for-byte identical across two consecutive frames
+ * at the very start of the 500ms animation (t=0 -> t=33ms), immediately
+ * followed by an oversized catch-up jump in the next frame — a genuine
+ * dropped compositor frame, not perceived easing (a real ease-in-out curve
+ * is fastest mid-transition, not stalled at its start, and the measured
+ * per-frame growth deltas here do peak mid-transition and taper normally
+ * toward the end otherwise). clip-path is not GPU-compositable, so animating
+ * it forces a main-thread repaint every frame; that repaint is competing,
+ * in this exact window, with the synchronous style recalc from the theme
+ * flip itself (tokens.css re-anchors ~15 CSS custom properties on
+ * `data-theme`, cascading to nearly every element on the page). will-change
+ * hints the browser to promote this pseudo-element to its own layer ahead
+ * of time so its repaint is isolated from that page-wide recalc instead of
+ * contending with it for the same first frame(s).
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  will-change: clip-path;
 }
 
 /**
