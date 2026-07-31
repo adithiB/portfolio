@@ -163,23 +163,32 @@
  * reliably reaching this UA-generated pseudo-element tree isn't
  * guaranteed, so this isn't relied on as the reduced-motion safety net.
  *
- * `will-change: clip-path` on ::view-transition-new(root) was added after a
- * screen-recording measurement (30fps, frame-by-frame) of two live toggles
- * showed the exact same one-frame freeze in both: the growing circle's
- * revealed-area was byte-for-byte identical across two consecutive frames
- * at the very start of the 500ms animation (t=0 -> t=33ms), immediately
- * followed by an oversized catch-up jump in the next frame — a genuine
- * dropped compositor frame, not perceived easing (a real ease-in-out curve
- * is fastest mid-transition, not stalled at its start, and the measured
- * per-frame growth deltas here do peak mid-transition and taper normally
- * toward the end otherwise). clip-path is not GPU-compositable, so animating
- * it forces a main-thread repaint every frame; that repaint is competing,
- * in this exact window, with the synchronous style recalc from the theme
- * flip itself (tokens.css re-anchors ~15 CSS custom properties on
- * `data-theme`, cascading to nearly every element on the page). will-change
- * hints the browser to promote this pseudo-element to its own layer ahead
- * of time so its repaint is isolated from that page-wide recalc instead of
- * contending with it for the same first frame(s).
+ * Two rounds of frame-by-frame measurement (30fps screen recordings,
+ * pixel-diffed, not eyeballed) found this was never going to hold up as an
+ * *animated* clip-path, however it was tuned. Round one: `will-change:
+ * clip-path` removed a one-frame freeze that sat at the very start of the
+ * transition. Round two, on a fresh recording: the freeze wasn't gone, it
+ * had moved — two more zero-growth frames turned up further into the same
+ * transition (measured at roughly 21% and 43% through), the second one on
+ * a circle already large enough to read as a mid-transition hang, which is
+ * exactly what got reported back. `clip-path` is not GPU-compositable
+ * regardless of `will-change`: growing it still forces a main-thread
+ * repaint of the newly-revealed region on *every* frame, and that repaint
+ * keeps contending with the page-wide style recalc the theme flip itself
+ * triggers (tokens.css re-anchors ~15 CSS custom properties on
+ * `data-theme`, cascading to nearly every element on the page) — so a
+ * `will-change` hint on one occurrence just meant the contention showed up
+ * somewhere else in the animation instead of going away.
+ *
+ * The fix that's actually structural: stop animating clip-path at all.
+ * It's set here ONCE, statically — sized to 150% (comfortably past
+ * `farthest-corner`'s own 100%, so it always covers the viewport regardless
+ * of click position) and centered on --reveal-x/--reveal-y, the two custom
+ * properties theme-toggle.tsx writes right before starting the transition.
+ * The *growth* is a `transform: scale()` animation instead (theme-toggle.tsx),
+ * which is compositor-only: the main thread sets this static clip-path up
+ * front and is then free for the rest of the transition, with nothing left
+ * to repaint frame-to-frame.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -188,7 +197,9 @@
 }
 
 ::view-transition-new(root) {
-  will-change: clip-path;
+  clip-path: circle(150% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+  transform-origin: var(--reveal-x, 50%) var(--reveal-y, 50%);
+  will-change: transform;
 }
 
 /**
