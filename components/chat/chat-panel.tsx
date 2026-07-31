@@ -12,8 +12,13 @@ const SCOPE_LINE = "Ask about Atlas, Cogent-AI, or my background.";
 
 function MessageBubble({ entry }: { entry: ChatEntry }) {
   if (entry.role === "user") {
+    // w-fit is what makes max-w an actual ceiling instead of a fixed width:
+    // a plain block div stretches to fill its flex/grid track regardless of
+    // max-w, so a short message still rendered at 85% wide. w-fit shrinks it
+    // to content first, then max-w-[85%] only kicks in — and wraps — once
+    // real content exceeds that.
     return (
-      <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-inset px-4 py-2.5 text-sm text-text">
+      <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-inset px-4 py-2.5 text-sm text-text">
         {entry.text}
       </div>
     );
@@ -97,15 +102,25 @@ export function ChatPanel({
       inert={!isOpen}
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 flex h-[min(32rem,80vh)] flex-col rounded-t-2xl border border-border-strong bg-bg shadow-2xl",
-        // top-16 (not top-0) matters: SiteHeader is h-16 and sticky, and this
-        // panel's z-50 beats its z-40 — starting the panel at the very top
-        // of the viewport doesn't just look wrong, it visually covers *and*
-        // click-blocks the whole header (theme toggle included) for as long
-        // as the panel is open. Caught on the deployed site: the theme
-        // toggle stopped responding to clicks with the widget open, traced
-        // to elementFromPoint at the toggle's own coordinates returning this
-        // panel's header instead of SiteHeader's nav.
-        "lg:inset-x-auto lg:top-16 lg:right-0 lg:bottom-0 lg:h-auto lg:w-[26rem] lg:rounded-t-none lg:rounded-l-2xl lg:border-y-0 lg:border-r-0",
+        // top-20/right-4/bottom-4 (not top-16/right-0/bottom-0): the panel
+        // used to dock flush against the header and the right/bottom
+        // viewport edges, which read as camouflaged rather than as a card.
+        // Floating it with a margin on all three open sides — and rounding
+        // all four corners instead of just the left two — is what makes a
+        // visible border on every side (not just border-l) actually read as
+        // a floating card, not a flush panel with three edges dropped for
+        // no reason.
+        //
+        // top-16 itself is still load-bearing, not merely aesthetic: SiteHeader
+        // is h-16 and sticky, and this panel's z-50 beats its z-40 — starting
+        // the panel at the very top of the viewport doesn't just look wrong,
+        // it visually covers *and* click-blocks the whole header (theme
+        // toggle included) for as long as the panel is open. Caught on the
+        // deployed site: the theme toggle stopped responding to clicks with
+        // the widget open, traced to elementFromPoint at the toggle's own
+        // coordinates returning this panel's header instead of SiteHeader's
+        // nav. top-20 keeps that same header clearance, plus the margin.
+        "lg:inset-x-auto lg:top-20 lg:right-4 lg:bottom-4 lg:h-auto lg:w-[26rem] lg:rounded-2xl",
         // Open/close motion: slide + fade, never `hidden` (which can't be
         // transitioned to/from). `inert` above takes over hidden's job of
         // removing the closed panel from focus/tab order and hit-testing,
