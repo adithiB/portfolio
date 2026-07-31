@@ -71,7 +71,7 @@ A platform giving engineering leads visibility into per-team/per-feature LLM API
 ### What value it adds to your candidacy
 - **Directly targets the "data and AI" demand category**, one of the four named highest-demand areas in the current market, and does so as a real product category with existing commercial comparables — proof you understand a market, not just a tech stack.
 - **The NL-query assistant, built early as core rather than cut under pressure, is the actual differentiator.** Without it, this is a well-executed but generic dashboard — the same shape as hundreds of other bootcamp/portfolio projects. With it, it's a working demonstration of LLM function-calling against a guarded, allow-listed data layer, with a hard cost cap — which is simultaneously an AI-skills proof point and a security/cost-awareness proof point (a cost-monitoring tool that doesn't monitor its own AI feature's cost is an obvious interview gotcha, and having already thought about it is a strong "second-order effects" story).
-- **The two-database design (Postgres + DynamoDB) and the auth contrast with Atlas** (Cognito there vs. hand-rolled JWT here) both demonstrate range and judgment — knowing when to use a managed service and when to build one by hand is itself a senior-level signal.
+- **The single-store decision (Postgres, DynamoDB evaluated and rejected — ADR-0002) and the auth contrast with Atlas** (a dev-IdP stub there — ADR-0007 — vs. hand-rolled JWT + org-scoped RBAC here — ADR-0001) both demonstrate range and judgment: two decisions in opposite directions, both argued from the same rule ("build what your project's claim is about, stub what it merely consumes"), rather than one purchase and one build.
 - **NestJS again**, reinforcing the same backend pattern from Atlas — you're not learning a new backend framework per project, you're deepening one, which is a more defensible growth story than shallow breadth.
 
 ### Core MVP (must ship, in this build order — NL-query is not last)
@@ -101,7 +101,7 @@ Spend-anomaly detection, multi-provider price normalization, full EventBridge ag
 > which had this right and this file didn't.
 
 ### Interview questions to rehearse
-- Why two databases? Defend that decision.
+- Why did you reject DynamoDB and stay on one database? Defend that decision.
 - How do you stop the AI query feature from generating runaway cost or a bad query?
 - What happens if 10,000 requests hit your ingestion endpoint in one second?
 - How is tenant data isolated — what stops org A from ever seeing org B's data?
@@ -121,7 +121,7 @@ A Next.js site presenting both projects as case studies, with an embedded **"ask
 ### Scope (keep this deliberately small — days, not weeks)
 - Home: name, one-line positioning, work-rights callout
 - Atlas case study: problem → architecture diagram → key decisions (linked ADRs) → demo GIF → resume-bullet summary
-- Cogent-AI case study: same structure, "why two databases" / "why cost-capped AI feature" front and center
+- Cogent-AI case study: same structure, "why I rejected DynamoDB" / "why cost-capped AI feature" front and center
 - Skills section organized by demand category (platform engineering, cloud/AWS, AI integration, modern frontend, security-by-design), not a flat tag list
 - Resume (view + download), contact
 - The chat widget, available site-wide
@@ -135,7 +135,7 @@ A Next.js site presenting both projects as case studies, with an embedded **"ask
 | Demand category | Where it's demonstrated |
 |---|---|
 | Platform engineering | Atlas — Module Federation, K8s/kind, ArgoCD, per-module CI/CD |
-| Cloud infrastructure (AWS) | Cognito, Lambda, S3/CloudFront (Atlas); Lambda, DynamoDB (Cogent-AI) |
+| Cloud infrastructure (AWS) | Netlify + Render, origin-allow-listed SRI-checked module registry (Atlas); Vercel + Render + Neon, DynamoDB evaluated and rejected — ADR-0002 (Cogent-AI). **Flagged 2026-07-31: neither project actually uses AWS in what shipped** (Atlas planned Cognito, built a dev-IdP stub instead — ADR-0007; Cogent planned Lambda, built a single NestJS ingestion path instead) — worth a decision on whether this row still earns the "(AWS)" keyword or should read as "cloud infrastructure" generically. |
 | AI integration / AI-literacy | Atlas's AI-assistant remote, Cogent-AI's NL-query assistant, portfolio site's chat widget — three separate implementations |
 | Modern frontend (React + TypeScript) | Both projects pair React alongside Angular, signaling range without diluting Angular depth |
 | Security-by-design | Woven through both projects' ADRs — SRI/version pinning, least-privilege IAM, RBAC at the query layer, JWT design |
@@ -173,7 +173,7 @@ Tie every post to something real you just did — don't post to stay "active." T
 |---|---|
 | Atlas: host + remotes | Why Module Federation over an iframe/single-SPA approach; what "independent deployability" actually looks like in practice |
 | Atlas: AI-assistant remote | Delivering an AI feature as a federated module — what that proves about the architecture pattern |
-| Cogent-AI: two-database design | The Postgres vs. DynamoDB trade-off, said out loud — this is genuinely good LinkedIn content, it's the same "senior-level answer" line from the interview-prep section |
+| Cogent-AI: usage-store decision | Why I did *not* reach for DynamoDB — the hot-partition failure mode traced through to its own mitigation, and why that fix defeats itself for an aggregation-heavy read path. "Chose not to add a database" is the stronger judgment signal, and a harder sentence to fake than "I used two databases" |
 | Cogent-AI: NL-query assistant | Cost-capping an AI feature — the second-order-effects story |
 | Portfolio site | Launch post once live, linking both case studies |
 

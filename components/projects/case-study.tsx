@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 
 import { ArchitectureDiagram } from "@/components/decor/architecture-diagram";
 import type { CaseStudyContent } from "@/lib/case-studies/types";
@@ -133,6 +134,26 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
           {CASE_STUDY_SECTIONS[4].label}
         </h2>
         <DraftNotice />
+
+        {results.demoImages?.length ? (
+          <div className="mt-2 grid gap-6 sm:grid-cols-2">
+            {results.demoImages.map((image) => (
+              <figure key={image.src} className="overflow-hidden rounded-lg border border-border">
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  width={image.width}
+                  height={image.height}
+                  className="h-auto w-full"
+                />
+                <figcaption className="border-t border-border bg-surface px-4 py-3 text-label text-text-muted">
+                  {image.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : null}
+
         <Prose paragraphs={results.paragraphs} />
 
         <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">

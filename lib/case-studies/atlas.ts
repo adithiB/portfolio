@@ -32,7 +32,7 @@ export const atlasCaseStudy: CaseStudyContent = {
   ],
   architecture: {
     paragraphs: [
-      "Five independently-built, independently-deployed origins. The browser is the only thing that talks to all of them — nothing is proxied through the shell.",
+      "Five independently-built, independently-deployed origins. The browser is the only thing that talks to all of them — nothing is proxied through the shell. \"Independently-deployed\" is a specific, checkable claim here, not architecture-diagram language: each of the four Netlify sites is configured to build only its own package directory directly from the repo (npm ci && nx build <project>), and Render builds the API on its own trigger — a change to remote-admin alone redeploys only remote-admin. A single unified CI job (lint/test/build across every package) gates correctness on every push, but that's a separate concern from deployment, which stays genuinely per-origin.",
       "Two federation transports are used deliberately, not by accident. remote-monitoring and ai-assistant are Angular, so they cross the boundary via Native Federation and share @angular/* as a runtime singleton with the host — fast, but it requires exact version-identity enforcement, which is handled by a build-time CI gate rather than Native Federation's own strictVersion option (which is schema-only and never evaluated at runtime). remote-admin is React, so it crosses as a plain ESM module (mount/unmount) sharing nothing with the host — immune by construction to the shared-singleton failure the Angular path has to guard against explicitly.",
     ],
     diagram: {
@@ -104,7 +104,7 @@ export const atlasCaseStudy: CaseStudyContent = {
   decisions: [
     {
       claim:
-        "Two federation transports, deliberately: Angular remotes share runtime singletons via Native Federation; the React remote crosses as a plain ESM module sharing nothing — immune by construction to the shared-singleton failure the Angular path has to guard against explicitly.",
+        "Two federation transports, deliberately: Angular remotes share runtime singletons via Native Federation, enforced by a build-time CI gate; the React remote crosses as a plain ESM module instead.",
       adrLabel: "ADR-0004",
       adrHref: `${ADR_BASE}/0004-cross-framework-remote-strategy.md`,
     },

@@ -97,7 +97,7 @@ export const cogentCaseStudy: CaseStudyContent = {
     {
       claim:
         "The NL-query assistant's allow-list is the tool set: five schema-validated tools, no code path where model output becomes SQL, and intent (point vs. slice) is derived server-side so the model can't assert a discriminator it doesn't control.",
-      adrLabel: "ADR-0003 / ADR-0004",
+      adrLabel: "ADR-0003, ADR-0004",
       adrHref: `${ADR_BASE}/0004-nl-query-assistant-function-calling-intent-and-cost-cap.md`,
     },
     {
@@ -111,11 +111,30 @@ export const cogentCaseStudy: CaseStudyContent = {
     "SQS-backed async ingestion is designed but not built — the ingestion endpoint is one synchronous path (POST /v1/events, Bearer API key resolving the org from the key, never from the payload). At demo data volume one path suffices; at the scale this product targets, the queue is the first thing I'd add, and the 201→202 contract change it forces is already named in ADR-0002.",
     "Postgres Row-Level Security and a Redis jti denylist (to close the ≤15-minute access-token revocation window) are both designed, not built — the window is an accepted residual for this data, with the escalation path named in ADR-0001 rather than left unexamined.",
     "The hourly query-count throttle is deliberately not built: the per-query compute ceiling already closes the cost hole, and a volume throttle is a control the demo never actually exercises — building it now would be effort spent ahead of a real need.",
-    "Three e2e tests currently fail with a 401 on cookie-authenticated NL-query-assistant requests (org-isolation cases in tenant-isolation.e2e-spec.ts) — root cause not yet found, tracked openly in known-issues.md rather than hidden or silently skipped. What I'd do next: instrument the cookie path directly in that test's request lifecycle rather than continuing to infer from the outside.",
+    "Three e2e tests fail with a 401 on cookie-authenticated NL-query-assistant requests — tracked in known-issues.md as unexplained at the time it was written. Traced since: main.ts registers Express's cookie-parser middleware, but every e2e test's createNestApplication() call bypasses main.ts entirely and never registers it, so AuthGuard reads an undefined req.cookies and 401s before touching any real auth logic. A one-line test-harness gap (app.use(cookieParser()) missing from the test bootstrap), not a defect in the auth path itself — the same guard is exercised successfully by every other authenticated route in production.",
   ],
   results: {
+    demoImages: [
+      {
+        src: "/case-studies/cogent/assistant-point-answer.png",
+        width: 2880,
+        height: 1800,
+        alt: "The NL-query assistant answering a real question about spend, with a mapped: provenance tag and a real token/latency usage meter",
+        caption:
+          "The assistant answering a real question against real ingested usage data — captured against a live local Ollama daemon, not mocked.",
+      },
+      {
+        src: "/case-studies/cogent/assistant-slice-answer.png",
+        width: 2880,
+        height: 1800,
+        alt: "The NL-query assistant answering a grouped 'slice' question, with the statement below re-scoped to match",
+        caption:
+          "A grouped (\"slice\") question — the statement below the answer re-scopes to match, live.",
+      },
+    ],
     paragraphs: [
-      "Live on Vercel (web) and Render (API), backed by Neon Postgres. Sign-up creates a tenant — the org you create is yours alone. Render's free tier spins down when idle, so the first request after a quiet period takes 10–15s to cold-start. The NL-query assistant deliberately shows its real \"Couldn't reach the query service\" state on the public deploy for the reasons above; verified end-to-end locally with real ingested data, screenshots in the repo's docs/media.",
+      "Live on Vercel (web) and Render (API), backed by Neon Postgres. Sign-up creates a tenant — the org you create is yours alone. Render's free tier spins down when idle, so the first request after a quiet period takes 10–15s to cold-start.",
+      "The NL-query assistant — the actual differentiator — shows its real \"Couldn't reach the query service\" state on the public deploy: no paid APIs run anywhere in this project, and no free-tier host can run the local Ollama daemon the assistant needs without an idle-suspend cold-load real visitors would pay. The screenshots above are the honest substitute: captured against the real local stack with a live model, not staged.",
     ],
     links: [
       { label: "Web (Next.js)", href: "https://cogent-web-theta.vercel.app" },

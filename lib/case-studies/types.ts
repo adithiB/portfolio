@@ -33,6 +33,14 @@ export type CaseStudyDecision = {
   readonly adrHref: string;
 };
 
+export type DemoImage = {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly caption: string;
+};
+
 export type CaseStudyContent = {
   readonly slug: ProjectSlug;
   readonly name: string;
@@ -48,5 +56,12 @@ export type CaseStudyContent = {
     readonly paragraphs: readonly string[];
     readonly links: readonly { readonly label: string; readonly href: string }[];
     readonly resumeBullets: readonly string[];
+    /**
+     * Proof the AI differentiator actually works, shown prominently because
+     * the live deploy's honest 503 (no paid APIs, no daemon in prod) means a
+     * 30-second skim of the deployed URL alone would never see it running.
+     * Omitted (not faked) for a project with no such asset yet.
+     */
+    readonly demoImages?: readonly DemoImage[];
   };
 };
