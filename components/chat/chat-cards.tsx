@@ -43,17 +43,23 @@ import type { LinkChip } from "@/lib/chat/types";
  * scrollIntoView on a `display: none` ancestor does nothing — not an
  * error, just silently a no-op, which is exactly the symptom observed.
  *
- * Fix: don't guess a frame count. Poll (bounded, ~30 attempts at one rAF
- * apart, under a second worst case) until the target actually has layout
- * — `offsetParent !== null`, the standard "not display:none" check — then
- * scroll. This is correct regardless of how long React actually takes to
- * process the hash change, rather than hoping two frames is always enough.
+ * Fix: don't guess a frame count, and don't wait on requestAnimationFrame
+ * at all — a `setTimeout`-based poll (bounded, 16ms apart, ~500ms worst
+ * case) checks whether the target actually has layout (`offsetParent !==
+ * null`, the standard "not display:none" check) before scrolling. This is
+ * correct regardless of how long React actually takes to process the hash
+ * change, rather than hoping a fixed frame count is always enough — and
+ * `setTimeout` rather than `requestAnimationFrame` is deliberate: rAF is
+ * tied to the page's actual paint/compositing cycle, which is not
+ * guaranteed to run on every schedule (backgrounded or non-visible tabs
+ * throttle or suspend it) the way a timer isn't.
  *
  * Cross-page navigation (a chip clicked from any other route) is
  * untouched — that always remounts the case-study page fresh, and its own
  * mount-time syncToHash() call already handles it.
  */
-const MAX_SCROLL_WAIT_FRAMES = 30;
+const SCROLL_POLL_INTERVAL_MS = 16;
+const MAX_SCROLL_WAIT_MS = 500;
 
 export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
   const pathname = usePathname();
@@ -67,14 +73,14 @@ export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
     event.preventDefault();
     window.location.hash = hash;
 
-    let attempt = 0;
+    let elapsedMs = 0;
     function waitForLayoutThenScroll() {
       const target = document.getElementById(hash);
       const isLaidOut = target instanceof HTMLElement && target.offsetParent !== null;
 
-      if (!isLaidOut && attempt < MAX_SCROLL_WAIT_FRAMES) {
-        attempt += 1;
-        requestAnimationFrame(waitForLayoutThenScroll);
+      if (!isLaidOut && elapsedMs < MAX_SCROLL_WAIT_MS) {
+        elapsedMs += SCROLL_POLL_INTERVAL_MS;
+        setTimeout(waitForLayoutThenScroll, SCROLL_POLL_INTERVAL_MS);
         return;
       }
       if (!target) return;
@@ -82,7 +88,7 @@ export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
       target.scrollIntoView({ block: "start" });
       window.scrollBy(0, -HEADER_OFFSET);
     }
-    requestAnimationFrame(waitForLayoutThenScroll);
+    setTimeout(waitForLayoutThenScroll, SCROLL_POLL_INTERVAL_MS);
   }
 
   return (
