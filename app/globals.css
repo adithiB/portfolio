@@ -146,3 +146,52 @@
   stroke-dashoffset: 1;
   animation: stem-draw 900ms ease-out forwards;
 }
+
+/**
+ * Theme toggle "emerging from the icon" transition (ThemeToggle,
+ * components/theme/theme-toggle.tsx) — an explicit amendment to ADR-0002's
+ * "snap, not tween" for the nav toggle, requested directly rather than
+ * inferred from the spec.
+ *
+ * The View Transitions API cross-fades ::view-transition-old/new(root) by
+ * default; that default animation is disabled here so the only visible
+ * motion is the JS-driven clip-path circle grown from the click point
+ * (theme-toggle.tsx). Reduced motion is handled in JS before the
+ * transition is ever started (matches Reveal.tsx's own pattern: checked
+ * explicitly, not left to a global rule) — the browsers new enough to
+ * support View Transitions are also new enough that a wildcard `*` rule
+ * reliably reaching this UA-generated pseudo-element tree isn't
+ * guaranteed, so this isn't relied on as the reduced-motion safety net.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/**
+ * Themed scrollbar — spec §5 token-driven, no hardcoded colour. Applied to
+ * the chat widget's message log (components/chat/chat-panel.tsx); anything
+ * else with a visible internal scrollbar can reuse it.
+ */
+.themed-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.themed-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.themed-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.themed-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+.themed-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--brand-soft);
+}

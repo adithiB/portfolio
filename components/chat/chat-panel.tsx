@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, X } from "lucide-react";
+import { ArrowUp, Sprout, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { ChipRow, ErrorCard, OutOfScopeCard, RateLimitCard, ThinkingIndicator } from "@/components/chat/chat-cards";
@@ -13,7 +13,7 @@ const SCOPE_LINE = "Ask about Atlas, Cogent-AI, or my background.";
 function MessageBubble({ entry }: { entry: ChatEntry }) {
   if (entry.role === "user") {
     return (
-      <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-inset px-4 py-2.5 text-body text-text">
+      <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-inset px-4 py-2.5 text-sm text-text">
         {entry.text}
       </div>
     );
@@ -24,7 +24,7 @@ function MessageBubble({ entry }: { entry: ChatEntry }) {
     case "answered":
       return (
         <div className="mr-auto max-w-[90%]">
-          <div className="rounded-2xl rounded-bl-sm border border-border bg-surface px-4 py-2.5 text-body text-text">
+          <div className="rounded-2xl rounded-bl-sm border border-border-strong bg-surface px-4 py-2.5 text-sm text-text">
             {response.text}
           </div>
           <ChipRow chips={response.chips} />
@@ -94,9 +94,9 @@ export function ChatPanel({
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
-      hidden={!isOpen}
+      inert={!isOpen}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 flex h-[min(32rem,80vh)] flex-col rounded-t-2xl border border-border bg-bg shadow-2xl",
+        "fixed inset-x-0 bottom-0 z-50 flex h-[min(32rem,80vh)] flex-col rounded-t-2xl border border-border-strong bg-bg shadow-2xl",
         // top-16 (not top-0) matters: SiteHeader is h-16 and sticky, and this
         // panel's z-50 beats its z-40 — starting the panel at the very top
         // of the viewport doesn't just look wrong, it visually covers *and*
@@ -106,14 +106,27 @@ export function ChatPanel({
         // to elementFromPoint at the toggle's own coordinates returning this
         // panel's header instead of SiteHeader's nav.
         "lg:inset-x-auto lg:top-16 lg:right-0 lg:bottom-0 lg:h-auto lg:w-[26rem] lg:rounded-t-none lg:rounded-l-2xl lg:border-y-0 lg:border-r-0",
+        // Open/close motion: slide + fade, never `hidden` (which can't be
+        // transitioned to/from). `inert` above takes over hidden's job of
+        // removing the closed panel from focus/tab order and hit-testing,
+        // so nothing needs a separate pointer-events toggle. Killed outright
+        // by the site's global prefers-reduced-motion rule (globals.css),
+        // not just slowed.
+        "transition-[transform,opacity] duration-300 ease-out",
+        isOpen
+          ? "translate-y-0 opacity-100 lg:translate-x-0"
+          : "translate-y-full opacity-0 lg:translate-x-full lg:translate-y-0",
       )}
     >
-      <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
-        <div>
-          <h2 id={headingId} className="font-display text-lg font-semibold text-text">
-            Ask about my work
-          </h2>
-          <p className="mt-1 text-label text-text-muted">{SCOPE_LINE}</p>
+      <header className="flex items-start justify-between gap-3 border-b border-border-strong px-5 py-4">
+        <div className="flex items-start gap-2.5">
+          <Sprout aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
+          <div>
+            <h2 id={headingId} className="font-display text-lg font-semibold text-text">
+              Ask about my work
+            </h2>
+            <p className="mt-1 text-label text-text-muted">{SCOPE_LINE}</p>
+          </div>
         </div>
         <button
           type="button"
@@ -130,10 +143,11 @@ export function ChatPanel({
         role="log"
         aria-live="polite"
         aria-relevant="additions"
-        className="flex-1 space-y-3 overflow-y-auto px-5 py-4"
+        data-lenis-prevent
+        className="themed-scrollbar flex-1 space-y-3 overflow-y-auto px-5 py-4"
       >
         {entries.length === 0 && (
-          <p className="text-body text-text-muted">
+          <p className="text-sm text-text-muted">
             Try: &ldquo;How does Atlas handle Module Federation across frameworks?&rdquo;
           </p>
         )}
@@ -143,7 +157,7 @@ export function ChatPanel({
         {status === "thinking" && <ThinkingIndicator />}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t border-border p-4">
+      <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t border-border-strong p-4">
         <label htmlFor={inputId} className="sr-only">
           Ask a question about Atlas, Cogent-AI, or Adithi&rsquo;s background
         </label>
@@ -159,7 +173,7 @@ export function ChatPanel({
             }
           }}
           placeholder="Ask a question…"
-          className="max-h-32 flex-1 resize-none rounded-lg border border-border bg-surface px-3 py-2 text-body text-text placeholder:text-text-faint focus-visible:outline-2 focus-visible:outline-focus"
+          className="max-h-32 flex-1 resize-none rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-text placeholder:text-text-faint focus-visible:outline-2 focus-visible:outline-focus"
         />
         <button
           type="submit"

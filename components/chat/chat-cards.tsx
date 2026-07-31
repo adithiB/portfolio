@@ -121,14 +121,19 @@ function Card({
   return (
     <div
       className={cn(
-        "flex items-start gap-2.5 rounded-lg border-l-4 bg-surface px-4 py-3",
+        // Left border carries the semantic accent color (borderClassName);
+        // the other three sides stay a neutral, higher-contrast
+        // border-strong so the card reads as a card against bg, not just a
+        // colored bar — kept as separate directional utilities (not a
+        // shorthand `border-{color}`) so the two colors can't collide.
+        "flex items-start gap-2.5 rounded-lg border-y border-r border-l-4 border-border-strong bg-surface px-4 py-3",
         borderClassName,
       )}
     >
       <span aria-hidden="true" className="mt-0.5 shrink-0 text-text-muted">
         {icon}
       </span>
-      <p className="text-body text-text-muted">{children}</p>
+      <p className="text-sm text-text-muted">{children}</p>
     </div>
   );
 }
@@ -136,7 +141,7 @@ function Card({
 /** Distinct from an error — a graceful redirect, not a failure (spec §10). */
 export function OutOfScopeCard({ text }: { text: string }) {
   return (
-    <Card icon={<Compass className="size-4" />} borderClassName="border-brand-soft">
+    <Card icon={<Compass className="size-4" />} borderClassName="border-l-brand-soft">
       {text}
     </Card>
   );
@@ -145,7 +150,7 @@ export function OutOfScopeCard({ text }: { text: string }) {
 /** spec §10's RateLimitCard. */
 export function RateLimitCard({ text }: { text: string }) {
   return (
-    <Card icon={<CircleAlert className="size-4" />} borderClassName="border-highlight">
+    <Card icon={<CircleAlert className="size-4" />} borderClassName="border-l-highlight">
       {text}
     </Card>
   );
@@ -153,7 +158,7 @@ export function RateLimitCard({ text }: { text: string }) {
 
 export function ErrorCard({ text }: { text: string }) {
   return (
-    <Card icon={<CircleAlert className="size-4" />} borderClassName="border-border-strong">
+    <Card icon={<CircleAlert className="size-4" />} borderClassName="border-l-border-strong">
       {text}
     </Card>
   );
