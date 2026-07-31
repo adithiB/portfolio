@@ -192,6 +192,186 @@
 }
 
 /**
+ * Journey — List mode (spec §11.3), the stem/leaf layout and its light
+ * growth-on-scroll.
+ *
+ * Motion is CSS here, not Framer Motion, for the §13 reason: this page is
+ * about to gain an R3F scene on Day 5, so every kilobyte the *static* half
+ * doesn't spend is one the scene can. JS's only job is to set
+ * `data-revealed` (components/journey/journey-motion.tsx).
+ *
+ * The default (unrevealed) state is hidden, which raises the obvious
+ * question: what does someone see if that JS never runs? Three independent
+ * answers, because "the story is 100% available with motion off" is a
+ * requirement, not a nice-to-have:
+ *   1. `prefers-reduced-motion` — visible, static, no transition. Pure CSS,
+ *      so it holds even if the JS never executes.
+ *   2. `scripting: none` — visible. Covers JS disabled at the browser level.
+ *   3. `IntersectionObserver` missing, or reduced motion — journey-motion.tsx
+ *      reveals everything at mount instead of observing.
+ * The only uncovered case is "JS enabled but this one effect throws", which
+ * is also the case that can't be solved from CSS.
+ */
+.journey-list {
+  /* Marker diameter; also the width of the stem column. */
+  --journey-marker: 1.75rem;
+  /* Gap between the stem column and the text column. */
+  --journey-gutter: 0.875rem;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .journey-list {
+    --journey-marker: 2rem;
+    --journey-gutter: 1.25rem;
+  }
+}
+
+.journey-node {
+  position: relative;
+  padding-left: calc(var(--journey-marker) + var(--journey-gutter));
+  padding-bottom: 3rem;
+}
+
+@media (min-width: 640px) {
+  .journey-node {
+    padding-bottom: 4rem;
+  }
+}
+
+.journey-node:last-child {
+  padding-bottom: 0;
+}
+
+.journey-rail {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--journey-marker);
+  color: var(--brand-soft);
+}
+
+/* Runs from just under this milestone's marker to the next one's, so the
+   stem grows in the direction the visitor is travelling. `bottom: 0` is the
+   bottom of the milestone's padding box, which is exactly where the next
+   milestone's marker starts — that is what makes the segments join into one
+   continuous stem without anything being measured in JS. */
+.journey-segment {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--journey-marker) + 0.125rem);
+  bottom: 0;
+  opacity: 0.55;
+}
+
+.journey-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--journey-marker);
+  height: var(--journey-marker);
+}
+
+/* Vertically centres the date label against the marker, so the two share a
+   baseline at every breakpoint without a magic offset. */
+.journey-when {
+  display: flex;
+  align-items: center;
+  min-height: var(--journey-marker);
+}
+
+.journey-bud-glow {
+  position: absolute;
+  inset: -0.3rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--highlight) 0%, transparent 70%);
+  opacity: 0.35;
+  animation: bud-glow 3.5s ease-in-out infinite;
+}
+
+@keyframes bud-glow {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+}
+
+/* --- Growth-on-scroll: hidden by default, revealed on entry. --- */
+.journey-body {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 600ms ease-out,
+    transform 600ms ease-out;
+}
+
+.journey-marker {
+  opacity: 0;
+  /* Sprouts out of the stem rather than fading in place — the §4 "growth,
+     never a bounce" easing. */
+  transform: scale(0.55) rotate(-16deg);
+  transform-origin: 30% 70%;
+  transition:
+    opacity 400ms ease-out 120ms,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.journey-segment path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms ease-out 200ms;
+}
+
+.journey-node[data-revealed] .journey-body,
+.journey-node[data-revealed] .journey-marker {
+  opacity: 1;
+  transform: none;
+}
+
+.journey-node[data-revealed] .journey-segment path {
+  stroke-dashoffset: 0;
+}
+
+/* Path 1 — reduced motion: everything present, nothing animates, no sway. */
+@media (prefers-reduced-motion: reduce) {
+  .journey-body,
+  .journey-marker {
+    opacity: 1;
+    transform: none;
+  }
+
+  .journey-segment path {
+    stroke-dashoffset: 0;
+  }
+
+  .journey-bud-glow {
+    animation: none;
+  }
+}
+
+/* Path 2 — no scripting: nothing can ever set `data-revealed`, so don't
+   depend on it. */
+@media (scripting: none) {
+  .journey-body,
+  .journey-marker {
+    opacity: 1;
+    transform: none;
+  }
+
+  .journey-segment path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/**
  * Themed scrollbar — spec §5 token-driven, no hardcoded colour. Applied to
  * the chat widget's message log (components/chat/chat-panel.tsx); anything
  * else with a visible internal scrollbar can reuse it.

@@ -1,0 +1,130 @@
+import Link from "next/link";
+
+import { JourneyMotion } from "@/components/journey/journey-motion";
+import { JourneyRail } from "@/components/journey/journey-rail";
+import { JOURNEY_MILESTONES } from "@/lib/journey";
+
+/**
+ * Journey — List mode (spec §11.3), which is also the accessible path
+ * (§14, resolving §17.3).
+ *
+ * Structure, and why it is this shape:
+ *
+ * 1. It is a real `<ol>` of `<li>`s. The journey is an ordered sequence, so
+ *    it is marked up as one — assistive tech announces "list, 10 items,
+ *    item 3 of 10" and a screen-reader user knows where they are in a life
+ *    story without being able to see the stem. Milestone titles are `<h2>`s
+ *    under the page `<h1>`, so heading navigation alone walks the whole
+ *    timeline.
+ * 2. Connector notes nest INSIDE the milestone they follow rather than
+ *    becoming list items of their own. They are commentary on the gap
+ *    between two milestones, not milestones — putting them in the `<ol>`
+ *    would inflate the item count and claim they are steps in the sequence.
+ * 3. Nothing here is interactive except one real `<Link>`. There are no
+ *    hover-reveal details, which is the §11.4 trap avoided by construction
+ *    rather than by remembering to add a keyboard equivalent.
+ * 4. All decoration (stem, leaf, icon) lives in `JourneyRail`, `aria-hidden`,
+ *    in its own absolutely-positioned column. The content column never
+ *    depends on it — delete the rail and the story is unchanged.
+ *
+ * How Day 5 attaches to this without a rewrite (§9, additive layer):
+ *  - `#journey-timeline` sits inside `[data-journey-stage]`, a positioned
+ *    wrapper that exists purely as the mount point for an absolutely
+ *    positioned overlay (the tulip field / scroll-driven stem). Adding that
+ *    overlay is one sibling element — no milestone markup moves.
+ *  - Every node is addressable without knowing this component:
+ *    `[data-journey-node]` (kind), `data-journey-index`, `data-journey-id`,
+ *    plus `[data-journey-marker]` and `[data-journey-segment]` inside each.
+ *    Day 5 reads marker positions from the live DOM; it does not need to
+ *    re-derive layout or be handed refs.
+ *  - Reveal state is a DOM attribute (`data-revealed`) set by a component
+ *    that renders nothing, not React state inside the markup. A
+ *    scroll-coupled renderer can read it, ignore it, or replace its source
+ *    entirely by branching CSS off a flag on the root — none of which
+ *    requires touching the content DOM.
+ */
+export function JourneyTimeline() {
+  return (
+    <div data-journey-stage className="relative">
+      <JourneyMotion rootId="journey-timeline" />
+
+      <ol id="journey-timeline" data-journey-root className="journey-list">
+        {JOURNEY_MILESTONES.map((milestone, index) => {
+          const { id, kind, when, title, icon, body, link, connector } = milestone;
+
+          return (
+            <li
+              key={id}
+              id={id}
+              data-journey-node={kind}
+              data-journey-index={index}
+              data-journey-id={id}
+              className="journey-node scroll-mt-24"
+            >
+              <JourneyRail
+                kind={kind}
+                icon={icon}
+                hasSegment={index < JOURNEY_MILESTONES.length - 1}
+              />
+
+              <div className="journey-body">
+                <p className="journey-when font-mono text-label tracking-widest text-text-muted uppercase">
+                  {when}
+                </p>
+
+                <h2 className="mt-1 font-display text-xl font-semibold text-text sm:text-2xl">
+                  {title}
+                </h2>
+
+                {body.map((paragraph, paragraphIndex) => (
+                  <p key={paragraphIndex} className="mt-3 max-w-prose text-text-muted">
+                    {paragraph}
+                  </p>
+                ))}
+
+                {link ? (
+                  <Link
+                    href={link.href}
+                    className="mt-4 inline-flex items-center gap-1.5 text-body font-medium text-brand transition-colors hover:text-brand-ink"
+                  >
+                    {link.label}
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                ) : null}
+
+                {connector ? (
+                  // `bg-surface`, not `bg-inset`: --text-muted on --inset
+                  // measures 4.46:1 in the light theme, under AA's 4.5:1, and
+                  // this block is real prose rather than chrome. On --surface
+                  // the same pair measures 5.13:1 light / 5.86:1 dark. Same
+                  // class of finding as
+                  // the Day-2 `text-faint` one — caught by measuring the pair
+                  // rather than by looking at it.
+                  <div className="mt-6 max-w-prose rounded-lg border border-border bg-surface p-5">
+                    {/* The spaces around the separator are deliberate: without
+                        them the accessible name concatenates to
+                        "2020 — 2024·University" and a screen reader runs the
+                        year into the word. Found in the a11y tree, not by eye. */}
+                    <h3 className="font-mono text-label tracking-widest text-text-muted uppercase">
+                      {connector.span} <span aria-hidden="true">&middot;</span>{" "}
+                      {connector.title}
+                    </h3>
+                    {/* Bullets and the separator inherit --text-muted rather
+                        than taking --brand-soft: sage measures 2.47:1 on this
+                        surface in the light theme, and a list bullet is close
+                        enough to structural to not want to defend that. */}
+                    <ul className="mt-3 list-disc space-y-2 pl-5 text-text-muted">
+                      {connector.notes.map((note, noteIndex) => (
+                        <li key={noteIndex}>{note}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
