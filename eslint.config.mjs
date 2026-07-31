@@ -15,6 +15,11 @@ const eslintConfig = [
     ignores: [
       "node_modules/**",
       ".next/**",
+      // Agent worktrees carry their own `.next/build` output, which the
+      // `.next/**` glob above does not reach (it is anchored at the repo
+      // root). Without this, `npm run lint` fails on bundled vendor code
+      // that is not project source at all.
+      ".claude/**",
       "out/**",
       "build/**",
       "next-env.d.ts",
