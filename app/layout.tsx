@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -48,6 +49,7 @@ export default function RootLayout({
               {children}
             </main>
             <SiteFooter />
+            <ChatWidget />
           </SmoothScroll>
         </ThemeProvider>
       </body>

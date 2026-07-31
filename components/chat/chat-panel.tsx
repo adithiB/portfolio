@@ -1,0 +1,167 @@
+"use client";
+
+import { ArrowUp, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+
+import { ChipRow, ErrorCard, OutOfScopeCard, RateLimitCard, ThinkingIndicator } from "@/components/chat/chat-cards";
+import { useFocusTrap } from "@/components/chat/use-focus-trap";
+import { cn } from "@/lib/cn";
+import type { ChatEntry } from "@/lib/chat/use-chat";
+
+const SCOPE_LINE = "Ask about Atlas, Cogent-AI, or my background.";
+
+function MessageBubble({ entry }: { entry: ChatEntry }) {
+  if (entry.role === "user") {
+    return (
+      <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-inset px-4 py-2.5 text-body text-text">
+        {entry.text}
+      </div>
+    );
+  }
+
+  const { response } = entry;
+  switch (response.kind) {
+    case "answered":
+      return (
+        <div className="mr-auto max-w-[90%]">
+          <div className="rounded-2xl rounded-bl-sm border border-border bg-surface px-4 py-2.5 text-body text-text">
+            {response.text}
+          </div>
+          <ChipRow chips={response.chips} />
+        </div>
+      );
+    case "out-of-scope":
+      return (
+        <div className="mr-auto max-w-[90%]">
+          <OutOfScopeCard text={response.text} />
+        </div>
+      );
+    case "rate-limited":
+      return (
+        <div className="mr-auto max-w-[90%]">
+          <RateLimitCard text={response.text} />
+        </div>
+      );
+    case "error":
+      return (
+        <div className="mr-auto max-w-[90%]">
+          <ErrorCard text={response.text} />
+        </div>
+      );
+  }
+}
+
+export function ChatPanel({
+  id,
+  isOpen,
+  onClose,
+  entries,
+  status,
+  onSend,
+}: {
+  id: string;
+  isOpen: boolean;
+  onClose: () => void;
+  entries: readonly ChatEntry[];
+  status: "idle" | "thinking";
+  onSend: (message: string) => void;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const [inputValue, setInputValue] = useState("");
+  const headingId = useId();
+  const inputId = useId();
+
+  useFocusTrap(panelRef, isOpen, onClose);
+
+  // Keep the log scrolled to the latest turn as entries/status change.
+  useEffect(() => {
+    const node = logRef.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [entries, status]);
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!inputValue.trim() || status === "thinking") return;
+    onSend(inputValue);
+    setInputValue("");
+  }
+
+  return (
+    <div
+      ref={panelRef}
+      id={id}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={headingId}
+      hidden={!isOpen}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-50 flex h-[min(32rem,80vh)] flex-col rounded-t-2xl border border-border bg-bg shadow-2xl",
+        "lg:inset-x-auto lg:top-0 lg:right-0 lg:bottom-0 lg:h-auto lg:w-[26rem] lg:rounded-t-none lg:rounded-l-2xl lg:border-y-0 lg:border-r-0",
+      )}
+    >
+      <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+        <div>
+          <h2 id={headingId} className="font-display text-lg font-semibold text-text">
+            Ask about my work
+          </h2>
+          <p className="mt-1 text-label text-text-muted">{SCOPE_LINE}</p>
+        </div>
+        <button
+          type="button"
+          aria-label="Close chat"
+          onClick={onClose}
+          className="shrink-0 rounded-full p-1.5 text-text-muted transition-colors hover:bg-inset hover:text-text"
+        >
+          <X aria-hidden="true" className="size-4" />
+        </button>
+      </header>
+
+      <div
+        ref={logRef}
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        className="flex-1 space-y-3 overflow-y-auto px-5 py-4"
+      >
+        {entries.length === 0 && (
+          <p className="text-body text-text-muted">
+            Try: &ldquo;How does Atlas handle Module Federation across frameworks?&rdquo;
+          </p>
+        )}
+        {entries.map((entry) => (
+          <MessageBubble key={entry.id} entry={entry} />
+        ))}
+        {status === "thinking" && <ThinkingIndicator />}
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t border-border p-4">
+        <label htmlFor={inputId} className="sr-only">
+          Ask a question about Atlas, Cogent-AI, or Adithi&rsquo;s background
+        </label>
+        <textarea
+          id={inputId}
+          rows={1}
+          value={inputValue}
+          onChange={(event) => setInputValue(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              handleSubmit(event);
+            }
+          }}
+          placeholder="Ask a question…"
+          className="max-h-32 flex-1 resize-none rounded-lg border border-border bg-surface px-3 py-2 text-body text-text placeholder:text-text-faint focus-visible:outline-2 focus-visible:outline-focus"
+        />
+        <button
+          type="submit"
+          disabled={!inputValue.trim() || status === "thinking"}
+          aria-label="Send message"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition-colors hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <ArrowUp aria-hidden="true" className="size-4" />
+        </button>
+      </form>
+    </div>
+  );
+}
