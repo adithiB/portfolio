@@ -217,6 +217,32 @@ pure data-transformation bug) and reproduced/fixed live in the browser.
   involvement needed for what isn't actually a route change. Cross-page chip
   clicks are untouched; the case-study page's own mount-time `syncToHash()`
   (df81d92) already covers that path.
+- The tab switch from that hash assignment worked immediately and
+  consistently. The *scroll* half took four iterations to get right, each
+  disproven by a live deployed test rather than reasoning from the code:
+  (1) trusting the tab switcher's own `hashchange`-triggered scroll to also
+  run — it didn't, for this trigger path specifically; (2) `ChipRow` calling
+  `lenis.scrollTo(target, { offset, immediate: true })` itself, mirroring
+  the tab switcher — silently no-op'd, most likely Lenis's cached scroll
+  bounds not yet recalculated for the just-taller document; (3) swapping to
+  native `target.scrollIntoView()` behind a fixed two-`requestAnimationFrame`
+  delay — still didn't scroll when triggered by a real click, though the
+  identical code always worked when run as a standalone script, pointing at
+  a timing gap between the async `hashchange`-driven re-render and a fixed
+  frame count; (4) polling every `requestAnimationFrame` (up to 30 attempts)
+  for the target to actually have layout before scrolling — *also* didn't
+  fire reliably from a real click. What finally worked: the same polling
+  logic on a `setTimeout` cadence instead of `requestAnimationFrame`.
+  `rAF` is tied to the page's paint/compositing cycle; a plain timer isn't
+  restricted the same way, which reconciles why manual, script-driven
+  reproductions of every earlier attempt kept succeeding while the real
+  click kept failing in this specific browser-automation environment. Final
+  state: `ChipRow` sets the hash, then polls on a 16ms `setTimeout` (bounded
+  to 500ms) until `target.offsetParent !== null`, then calls
+  `scrollIntoView()` plus a corrective `scrollBy(0, -HEADER_OFFSET)`
+  (`HEADER_OFFSET` now exported from `tab-switcher.tsx` as the one source of
+  truth). Confirmed live, twice, via a real click: tab switched and
+  `window.scrollY` moved off 0 to land the target section in view.
 
 ## Verification
 
