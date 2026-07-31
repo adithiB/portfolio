@@ -13,17 +13,25 @@ import { cn } from "@/lib/cn";
  * duration-zero rule in globals.css) so the element also skips the
  * translate-y offset entirely rather than snapping through it — a snap is
  * still a motion event under a reduce-motion request.
+ *
+ * `as` defaults to "div" but must be set to "li" when wrapping a list item —
+ * found via Lighthouse on the deployed Landing: wrapping each card's `<li>`
+ * in a `<div>` put a `<div>` directly between `<ul>` and `<li>`, which
+ * breaks the list semantics assistive tech relies on (Lighthouse's
+ * `list`/`listitem` audits, not a cosmetic finding).
  */
 export function Reveal({
+  as: Tag = "div",
   children,
   className,
   delayMs = 0,
 }: {
+  as?: "div" | "li";
   children: React.ReactNode;
   className?: string;
   delayMs?: number;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement & HTMLLIElement>(null);
   const [revealed, setRevealed] = useState(false);
   const [skipMotion, setSkipMotion] = useState(false);
 
@@ -51,7 +59,7 @@ export function Reveal({
   }, []);
 
   return (
-    <div
+    <Tag
       ref={ref}
       style={delayMs && !skipMotion ? { transitionDelay: `${delayMs}ms` } : undefined}
       className={cn(
@@ -61,6 +69,6 @@ export function Reveal({
       )}
     >
       {children}
-    </div>
+    </Tag>
   );
 }

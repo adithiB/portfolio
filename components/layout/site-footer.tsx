@@ -17,7 +17,10 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p className="font-mono text-label text-text-faint">
+        {/* text-muted, not text-faint: measured contrast on --bg is 2.83:1 in
+            light mode, below WCAG AA's 4.5:1 floor for body-size text (spec
+            §14) — found via Lighthouse on the deployed Landing, not by eye. */}
+        <p className="font-mono text-label text-text-muted">
           © {new Date().getFullYear()} {SITE_NAME}
         </p>
 

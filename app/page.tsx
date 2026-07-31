@@ -89,8 +89,7 @@ export default function LandingPage() {
 
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
             {PROJECTS.map(({ slug, name, category, techChips, oneLiner }, index) => (
-              <Reveal key={slug} delayMs={index * 120} className="h-full">
-                <li className="h-full list-none">
+              <Reveal as="li" key={slug} delayMs={index * 120} className="h-full list-none">
                   <article className="flex h-full flex-col rounded-lg border border-border bg-surface p-6 transition-transform duration-300 ease-out hover:-translate-y-1">
                     <p className="font-mono text-label tracking-wide text-accent uppercase">
                       {category}
@@ -121,7 +120,6 @@ export default function LandingPage() {
                       <ArrowRight aria-hidden="true" className="size-4" />
                     </Link>
                   </article>
-                </li>
               </Reveal>
             ))}
           </ul>

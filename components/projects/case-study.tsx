@@ -42,7 +42,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
       >
         <h2
           id={`${caseStudySectionId(slug, "problem")}-heading`}
-          className="font-mono text-label tracking-widest text-text-faint uppercase"
+          className="font-mono text-label tracking-widest text-text-muted uppercase"
         >
           {CASE_STUDY_SECTIONS[0].label}
         </h2>
@@ -57,7 +57,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
       >
         <h2
           id={`${caseStudySectionId(slug, "architecture")}-heading`}
-          className="font-mono text-label tracking-widest text-text-faint uppercase"
+          className="font-mono text-label tracking-widest text-text-muted uppercase"
         >
           {CASE_STUDY_SECTIONS[1].label}
         </h2>
@@ -75,7 +75,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
       >
         <h2
           id={`${caseStudySectionId(slug, "decisions")}-heading`}
-          className="font-mono text-label tracking-widest text-text-faint uppercase"
+          className="font-mono text-label tracking-widest text-text-muted uppercase"
         >
           {CASE_STUDY_SECTIONS[2].label}
         </h2>
@@ -108,7 +108,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
       >
         <h2
           id={`${caseStudySectionId(slug, "tradeoffs")}-heading`}
-          className="font-mono text-label tracking-widest text-text-faint uppercase"
+          className="font-mono text-label tracking-widest text-text-muted uppercase"
         >
           {CASE_STUDY_SECTIONS[3].label}
         </h2>
@@ -129,7 +129,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
       >
         <h2
           id={`${caseStudySectionId(slug, "results")}-heading`}
-          className="font-mono text-label tracking-widest text-text-faint uppercase"
+          className="font-mono text-label tracking-widest text-text-muted uppercase"
         >
           {CASE_STUDY_SECTIONS[4].label}
         </h2>
@@ -172,7 +172,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
           ))}
         </ul>
 
-        <h3 className="mt-8 font-mono text-label tracking-widest text-text-faint uppercase">
+        <h3 className="mt-8 font-mono text-label tracking-widest text-text-muted uppercase">
           Résumé bullets
         </h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-text-muted">

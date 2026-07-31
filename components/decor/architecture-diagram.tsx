@@ -30,7 +30,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
               >
                 <p className="font-mono text-label font-medium text-text">{node.label}</p>
                 {node.sublabel ? (
-                  <p className="mt-1 text-label text-text-faint">{node.sublabel}</p>
+                  <p className="mt-1 text-label text-text-muted">{node.sublabel}</p>
                 ) : null}
               </div>
             ))}
@@ -46,7 +46,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
               <span className="text-text">{edge.from}</span>
               {" → "}
               <span className="text-text">{edge.to}</span>
-              {edge.label ? <span className="text-text-faint"> — {edge.label}</span> : null}
+              {edge.label ? <span className="text-text-muted"> — {edge.label}</span> : null}
             </li>
           ))}
         </ul>
@@ -61,7 +61,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
         .
       </span>
 
-      <figcaption className="mt-3 text-center font-mono text-label text-text-faint">
+      <figcaption className="mt-3 text-center font-mono text-label text-text-muted">
         {diagram.caption}
       </figcaption>
     </figure>
