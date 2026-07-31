@@ -36,14 +36,19 @@ app/
   projects/         case studies
   journey/          timeline + tulip field
   playground/       technical toys
+  api/chat/         chat widget route handler (server-only, spec §10)
 components/
   layout/           header, nav, skip link, footer, page shell
   theme/            theme provider + nav toggle
   motion/           Lenis wrapper
+  projects/         case-study spine, tab switcher
+  chat/             "ask about my work" widget — launcher, panel, cards
 lib/
   fonts.ts          the three self-hosted faces
-  site.ts           nav config, route matching
+  site.ts           nav config, route matching, case-study section-ID contract
   cn.ts             classname joiner
+  case-studies/     Atlas / Cogent-AI case-study content (typed)
+  chat/             grounding corpus, Gemini client, tool loop, rate limit
 docs/adr/           architecture decision records
 ```
 
@@ -73,6 +78,7 @@ convention.
 - [ADR 0001](docs/adr/0001-css-variable-tokens-with-tailwind-theme-inline.md) — tokens as CSS variables, `@theme inline`, and the measured contrast table
 - [ADR 0002](docs/adr/0002-theme-store-next-themes.md) — one theme store, light default, snap before tween
 - [ADR 0003](docs/adr/0003-lenis-at-shell-root.md) — one Lenis instance, vertical only, unmounted under reduced motion
+- [ADR 0004](docs/adr/0004-chat-widget-guardrails-and-history-pairing.md) — chat widget guardrails: layered rate limiting, bounded tool loop, paired history
 
 ## Accessibility floor
 
