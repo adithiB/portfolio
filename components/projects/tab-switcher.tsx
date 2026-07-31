@@ -39,30 +39,41 @@ export function TabSwitcher({
   const lenis = useLenis();
 
   useLayoutEffect(() => {
-    const hash = window.location.hash.replace("#", "");
-    if (!hash) return;
+    // Named so it can run both on mount (the page's initial URL) and again
+    // on `hashchange` — a same-page navigation to a new hash (browser
+    // back/forward, or a client-side deep link fired while already on
+    // /projects, which is exactly how Day 3's AI widget will behave if the
+    // chat panel is open on this page) does NOT remount this component or
+    // reload the document, so a mount-only effect silently stops tracking
+    // the URL after the first hash. Caught by testing a second same-page
+    // hash navigation on the deployed site, not by reasoning about it.
+    function syncToHash() {
+      const hash = window.location.hash.replace("#", "");
+      if (!hash) return;
 
-    const matchedProject = PROJECTS.find(({ slug }) => hash.startsWith(slug));
-    if (!matchedProject) return;
+      const matchedProject = PROJECTS.find(({ slug }) => hash.startsWith(slug));
+      if (!matchedProject) return;
 
-    setActiveSlug(matchedProject.slug);
+      setActiveSlug(matchedProject.slug);
 
-    // Wait one frame for the now-unhidden panel to actually lay out before
-    // asking the browser (or Lenis) to scroll to something inside it.
-    requestAnimationFrame(() => {
-      const target = document.getElementById(hash);
-      if (!target) return;
+      // Wait one frame for the now-unhidden panel to actually lay out
+      // before asking the browser (or Lenis) to scroll to something inside it.
+      requestAnimationFrame(() => {
+        const target = document.getElementById(hash);
+        if (!target) return;
 
-      if (lenis) {
-        lenis.scrollTo(target, { offset: -HEADER_OFFSET, immediate: true });
-      } else {
-        target.scrollIntoView({ block: "start" });
-      }
-    });
-    // Runs once on mount only — this handles the page's initial URL, not
-    // subsequent client-side tab clicks (those are plain state changes).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+        if (lenis) {
+          lenis.scrollTo(target, { offset: -HEADER_OFFSET, immediate: true });
+        } else {
+          target.scrollIntoView({ block: "start" });
+        }
+      });
+    }
+
+    syncToHash();
+    window.addEventListener("hashchange", syncToHash);
+    return () => window.removeEventListener("hashchange", syncToHash);
+  }, [lenis]);
 
   return (
     <div>
