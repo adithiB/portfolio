@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, CircleAlert, Compass } from "lucide-react";
-import { useLenis } from "lenis/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -21,20 +20,26 @@ import type { LinkChip } from "@/lib/chat/types";
  * scenario; the click *looked* like it worked in one earlier test only
  * because the target happened to already be the active tab.
  *
- * Second layer, also measured, not assumed: directly assigning
- * `window.location.hash` correctly fires `hashchange` and switches the tab
- * (confirmed on the deployed site) — but the *scroll* half of the tab
- * switcher's own hashchange handler did not reliably fire when the hash was
- * set from inside a real click event specifically, even though the exact
- * same assignment run from a bare script worked every time. Rather than
- * keep chasing that one trigger-path timing difference, this chip owns its
- * own scroll outright: it sets the hash (so the tab switch still goes
- * through the existing, already-proven hashchange listener), then — after
- * two animation frames, so the newly-unhidden panel has actually been laid
- * out — scrolls to the target itself with the same header offset the tab
- * switcher uses. Redundant with the tab switcher's own scroll attempt in
- * the cases where that one does fire, but a second scroll to the same
- * position is not visible to a user; a missing one is.
+ * Second layer, also measured: directly assigning `window.location.hash`
+ * correctly fires `hashchange` and switches the tab (confirmed on the
+ * deployed site) — but the *scroll* half of the tab switcher's own
+ * hashchange handler did not reliably fire when the hash was set from
+ * inside a real click event, even though the identical assignment run from
+ * a bare script worked every time. So this chip owns its own scroll.
+ *
+ * Third layer, also measured: the first attempt at owning the scroll used
+ * `lenis.scrollTo(target, { offset, immediate: true })`, mirroring the tab
+ * switcher's own approach — and it *also* silently no-op'd, confirmed by
+ * sampling `window.scrollY` every 50ms across a full second after the
+ * click (it never moved off 0). Plain native `target.scrollIntoView()`,
+ * called at the exact same moment in the exact same state, worked
+ * immediately. Likely cause: Lenis caches its scroll bounds and hasn't
+ * recalculated them yet immediately after the newly-unhidden panel changes
+ * document height, so an `immediate: true` jump gets clamped against a
+ * stale limit. `scrollIntoView` has no such cache — it scrolls against
+ * current layout, unconditionally. The corrective `scrollBy` after it
+ * reproduces the tab switcher's header-offset behavior without needing
+ * Lenis involved in this one programmatic jump at all.
  *
  * Cross-page navigation (a chip clicked from any other route) is
  * untouched — that always remounts the case-study page fresh, and its own
@@ -42,7 +47,6 @@ import type { LinkChip } from "@/lib/chat/types";
  */
 export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
   const pathname = usePathname();
-  const lenis = useLenis();
 
   if (chips.length === 0) return null;
 
@@ -57,11 +61,8 @@ export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
       requestAnimationFrame(() => {
         const target = document.getElementById(hash);
         if (!target) return;
-        if (lenis) {
-          lenis.scrollTo(target, { offset: -HEADER_OFFSET, immediate: true });
-        } else {
-          target.scrollIntoView({ block: "start" });
-        }
+        target.scrollIntoView({ block: "start" });
+        window.scrollBy(0, -HEADER_OFFSET);
       });
     });
   }
