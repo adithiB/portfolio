@@ -27,24 +27,34 @@ import type { LinkChip } from "@/lib/chat/types";
  * inside a real click event, even though the identical assignment run from
  * a bare script worked every time. So this chip owns its own scroll.
  *
- * Third layer, also measured: the first attempt at owning the scroll used
- * `lenis.scrollTo(target, { offset, immediate: true })`, mirroring the tab
- * switcher's own approach — and it *also* silently no-op'd, confirmed by
- * sampling `window.scrollY` every 50ms across a full second after the
- * click (it never moved off 0). Plain native `target.scrollIntoView()`,
- * called at the exact same moment in the exact same state, worked
- * immediately. Likely cause: Lenis caches its scroll bounds and hasn't
- * recalculated them yet immediately after the newly-unhidden panel changes
- * document height, so an `immediate: true` jump gets clamped against a
- * stale limit. `scrollIntoView` has no such cache — it scrolls against
- * current layout, unconditionally. The corrective `scrollBy` after it
- * reproduces the tab switcher's header-offset behavior without needing
- * Lenis involved in this one programmatic jump at all.
+ * Third layer, also measured: replacing `lenis.scrollTo` with plain
+ * `target.scrollIntoView()` — reasoning Lenis's cached scroll bounds were
+ * stale right after the panel's height changed — still didn't fix it when
+ * triggered by a real click, even though the identical scrollIntoView call
+ * worked when run manually. The tell: a manual reproduction always
+ * consisted of *two separate script executions* (set the hash, then
+ * separately run the scroll code), with real round-trip latency between
+ * them. A real click fires both in the same synchronous tick. `hashchange`
+ * is dispatched as a browser task, not synchronously — so two
+ * requestAnimationFrame callbacks scheduled in the *same tick* as the hash
+ * assignment can fire before that task (and the React re-render it
+ * triggers) has actually run, meaning `document.getElementById(hash)`
+ * still points at an element inside the still-hidden previous tab's panel.
+ * scrollIntoView on a `display: none` ancestor does nothing — not an
+ * error, just silently a no-op, which is exactly the symptom observed.
+ *
+ * Fix: don't guess a frame count. Poll (bounded, ~30 attempts at one rAF
+ * apart, under a second worst case) until the target actually has layout
+ * — `offsetParent !== null`, the standard "not display:none" check — then
+ * scroll. This is correct regardless of how long React actually takes to
+ * process the hash change, rather than hoping two frames is always enough.
  *
  * Cross-page navigation (a chip clicked from any other route) is
  * untouched — that always remounts the case-study page fresh, and its own
  * mount-time syncToHash() call already handles it.
  */
+const MAX_SCROLL_WAIT_FRAMES = 30;
+
 export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
   const pathname = usePathname();
 
@@ -57,14 +67,22 @@ export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
     event.preventDefault();
     window.location.hash = hash;
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const target = document.getElementById(hash);
-        if (!target) return;
-        target.scrollIntoView({ block: "start" });
-        window.scrollBy(0, -HEADER_OFFSET);
-      });
-    });
+    let attempt = 0;
+    function waitForLayoutThenScroll() {
+      const target = document.getElementById(hash);
+      const isLaidOut = target instanceof HTMLElement && target.offsetParent !== null;
+
+      if (!isLaidOut && attempt < MAX_SCROLL_WAIT_FRAMES) {
+        attempt += 1;
+        requestAnimationFrame(waitForLayoutThenScroll);
+        return;
+      }
+      if (!target) return;
+
+      target.scrollIntoView({ block: "start" });
+      window.scrollBy(0, -HEADER_OFFSET);
+    }
+    requestAnimationFrame(waitForLayoutThenScroll);
   }
 
   return (
