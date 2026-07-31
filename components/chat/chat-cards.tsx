@@ -1,9 +1,11 @@
 "use client";
 
 import { ArrowRight, CircleAlert, Compass } from "lucide-react";
+import { useLenis } from "lenis/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { HEADER_OFFSET } from "@/components/projects/tab-switcher";
 import { cn } from "@/lib/cn";
 import type { LinkChip } from "@/lib/chat/types";
 
@@ -19,14 +21,20 @@ import type { LinkChip } from "@/lib/chat/types";
  * scenario; the click *looked* like it worked in one earlier test only
  * because the target happened to already be the active tab.
  *
- * First fix attempt — `router.push()` then a manual `dispatchEvent` — was
- * itself wrong: `router.push` doesn't update `window.location.hash`
- * synchronously, so the dispatched event fired before the hash actually
- * changed and the listener read the stale value (confirmed: the event
- * fired, the tab still didn't switch). Directly assigning
- * `window.location.hash` is a single synchronous native operation that
- * updates the hash and reliably fires a real `hashchange` on its own — no
- * router involvement needed for what's fundamentally not a route change.
+ * Second layer, also measured, not assumed: directly assigning
+ * `window.location.hash` correctly fires `hashchange` and switches the tab
+ * (confirmed on the deployed site) — but the *scroll* half of the tab
+ * switcher's own hashchange handler did not reliably fire when the hash was
+ * set from inside a real click event specifically, even though the exact
+ * same assignment run from a bare script worked every time. Rather than
+ * keep chasing that one trigger-path timing difference, this chip owns its
+ * own scroll outright: it sets the hash (so the tab switch still goes
+ * through the existing, already-proven hashchange listener), then — after
+ * two animation frames, so the newly-unhidden panel has actually been laid
+ * out — scrolls to the target itself with the same header offset the tab
+ * switcher uses. Redundant with the tab switcher's own scroll attempt in
+ * the cases where that one does fire, but a second scroll to the same
+ * position is not visible to a user; a missing one is.
  *
  * Cross-page navigation (a chip clicked from any other route) is
  * untouched — that always remounts the case-study page fresh, and its own
@@ -34,6 +42,7 @@ import type { LinkChip } from "@/lib/chat/types";
  */
 export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
   const pathname = usePathname();
+  const lenis = useLenis();
 
   if (chips.length === 0) return null;
 
@@ -43,6 +52,18 @@ export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
 
     event.preventDefault();
     window.location.hash = hash;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(hash);
+        if (!target) return;
+        if (lenis) {
+          lenis.scrollTo(target, { offset: -HEADER_OFFSET, immediate: true });
+        } else {
+          target.scrollIntoView({ block: "start" });
+        }
+      });
+    });
   }
 
   return (

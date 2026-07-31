@@ -8,8 +8,13 @@ import { cn } from "@/lib/cn";
 import { PROJECTS, type ProjectSlug } from "@/lib/site";
 import type { CaseStudyContent } from "@/lib/case-studies/types";
 
-/** Height of the sticky header (h-16), so a scrolled-to section isn't tucked under it. */
-const HEADER_OFFSET = 72;
+/**
+ * Height of the sticky header (h-16), so a scrolled-to section isn't tucked
+ * under it. Exported: the chat widget's chips (components/chat/chat-cards.tsx)
+ * need the same offset for their own same-page scroll, so this is the one
+ * source of truth rather than a second hardcoded copy.
+ */
+export const HEADER_OFFSET = 72;
 
 /**
  * Atlas / Cogent-AI tab switcher — spec §11.2.
