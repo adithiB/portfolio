@@ -179,3 +179,117 @@ Deployed: [83ef34e](https://github.com/adithiB/portfolio/commit/83ef34e).
 **Tracked, re-confirmed still open, not touched today:** Journey's own PSI/Lighthouse baseline; Atlas working-AI-demo recording; the "(AWS)" skills-table wording; `atlas/0002`'s stale mechanism + Cognito references; the Aug-4 ADR reconciliation sweep.
 
 **LinkedIn candidate:** the ADR reversal itself. "This morning I wrote down, in an ADR, exactly why I wasn't building a Three.js scene today — runway, bundle cost, a feature I could defend on a whiteboard versus one that partly lives in a third-party renderer. This afternoon I built the feature anyway, on request, and the reasoning didn't change — I just applied it to *how*, not *whether*. Same SVG-and-CSS discipline, applied to a bigger feature, with the original ADR amended (not rewritten) to say so. The decision was never 'no 3D.' It was 'no risk I can't afford today' — and that's still true this afternoon, so the answer to the same question changed for a real reason, not a mood."
+
+---
+
+## 2026-08-01 — Day 5, cleanup: restoring the stem after both layers disappeared
+
+The previous pass collapsed Journey to one visual layer by setting
+`data-journey-scene-active` and hiding the Day-4 rail's `.journey-marker` /
+`.journey-segment` with `display: none`. On the deployed page the result was
+that **both** layers disappeared — no stem, no flowers, no leaves anywhere
+down the timeline.
+
+**The root cause, and why it's worth remembering.** Not z-index, not opacity,
+not a failed mount. `JourneyStemScene` derived one hundred percent of its
+geometry from `[data-journey-marker]` via `getBoundingClientRect()` — the
+exact elements the new rule hides. A `display: none` element has no box, so
+every marker measured `{0, 0, 0, 0}`, and the scene's own `ResizeObserver`
+(whose initial callback fires one frame *after* the flag is set, by design)
+re-ran `measureLayout()` and collapsed all ten anchors onto a single
+off-stage point. **The layer hid the thing it measured.** Confirmed by direct
+measurement before writing any fix, not inferred: marker rect `[0,0,0,0]`,
+derived stage-relative anchor `(-88.3, -426.2)`, radius `0`, against the same
+rail measuring `[88.3, 426.2, 32, 171.6]` a line later.
+
+The fix is neither un-hiding the chips nor adding a third layer: geometry now
+comes from `[data-journey-rail]`, the always-present positioned column that
+*owns* the marker, and the marker's centre is derived from it by construction
+(`.journey-rail` and `.journey-marker` share a width and an origin) rather
+than by observation. `globals.css` now carries the invariant on the hiding
+rule itself: nothing that selector hides may ever be something the scene
+measures. Unrelated payoff — the rail carries no `transform`, whereas the
+marker carries the reveal animation's `scale(0.55) rotate(-16deg)` while
+unrevealed, so the old code was reading a mid-animation bounding box and
+landing ~4px off even in the frames where it worked at all.
+
+**A second, independent bug found in the same file.** The effect applied
+scroll progress once, inline, at a moment when the component still rendered
+`null` (the `anchors.length === 0` guard) and no `<path>` existed for the ref
+to point at — logged as literally `stemPathRef = null`. Development
+StrictMode's second pass masked it entirely; in production it meant the stem
+sat at `strokeDashoffset: 1` — present, correct, wholly undrawn — until the
+visitor's first scroll event. A `[anchors]` effect now draws the first frame
+once the refs exist. On the deployed page the stem is 9.7% drawn before any
+scroll happens.
+
+**What the layer was always meant to look like, now that nothing is under
+it:** one flower centred *on* the stem per main milestone (the sideways
+offset existed only to clear a chip that no longer paints), one leaf
+branching off the line at each connector block, and the stem starting a clean
+16px below the root rather than through it. Nine of the eleven decorations sit
+at stage x=16 — the stem centreline exactly — and the two leaves at x=4 and
+x=28.
+
+**Reduced motion changed from a bail-out to a success path.** It used to
+return before measuring anything, leaving the Day-4 chips as the visual. It
+now renders the same stem fully grown and static, with no scroll listener
+ever attached. Verified for real by forcing the branch on and reloading, not
+by reading the code: stem drawn 1.0, turn drawn 1.0, all 11 icons at opacity
+1, no pulse class, no animation, and scrolling changes nothing.
+
+**Also removed:** the tulip field's row of ten flower/leaf glyphs. Pinned at
+`position: fixed`, they trailed the reader down the page as scattered icons
+rather than reading as a field, and they were the only other flower shapes on
+screen while the whole point of this pass was judging whether the timeline
+carries one crisp stem. Removed rather than retuned — the field's rebuild as
+a soft, blurred, blended silhouette band behind the stem is its own later
+task, and half-tuning it here would have been a third consecutive pass
+spending effort on the wrong layer.
+
+**Numbers, deployed.** Lighthouse on `/journey`: Performance 94 and 95 across
+two runs, Accessibility 100, Best Practices 100, SEO 100, CLS 0 (`npx
+lighthouse`, local headless Chrome, `--only-categories=accessibility,
+performance,best-practices,seo`). That performance figure is well above the
+73–74 the previous two passes recorded on the same URL with the same tool;
+the glyph removal is the obvious candidate, but this is two runs on one
+machine on one afternoon and the honest statement is "measured 94/95 today
+under these conditions", not "the fix bought 21 points". Bundle: `/journey`
+3.91 kB / 143 kB First Load. Landing (565 B) and Projects (268 B) unchanged —
+and structurally so: only three files changed, two of them Journey-only
+components, and the one shared file (`globals.css`) gained exactly one
+three-declaration media query scoped to a Journey-only class.
+
+**Verified structurally on the deployed origin:** the scene mounts, the flag
+is set, the Day-4 markers compute to `display: none`, the stem path is a real
+2221px-tall curve with `stroke: rgb(63,81,55)`, `opacity: 1`,
+`visibility: visible`, and nothing with a non-transparent background anywhere
+in the paint stack above it (the only backgrounded ancestor is `<body>`
+itself, which paints below). Growth measured across scroll depth: 0.097 →
+0.458 → 0.852 → 1.0, with the turn-to-bud path drawing last and decorations
+opening 1 → 4 → 9 → 11. All 10 milestones in the prerendered HTML, `<ol>` with
+10 `<li>`, 10 `<h2>`s, one keyboard stop (the real `<Link>`), scene
+`aria-hidden` with zero focusables. Zero console errors in the production
+build.
+
+**What the harness still cannot answer, and why.** The Browser pane never
+composites in this environment — `document.visibilityState` stays `"hidden"`,
+so `requestAnimationFrame` never fires and screenshots time out. Every growth
+number above was obtained by making `rAF` synchronous and dispatching scroll
+events, which exercises the real handler but proves nothing about how it
+*looks*. The three previous passes all reported passing measurements while
+the page looked wrong, so the sign-off on this one is explicitly Adithi's
+eyes on the deployed URL, not this file.
+
+**LinkedIn candidate:** "A decorative layer on my portfolio disappeared, and
+the cause turned out to be a loop I'd built myself: to stop drawing two
+overlapping timelines I hid one of them with `display: none` — and the
+surviving layer measured its entire geometry from the elements I'd just
+hidden. A `display: none` element has no box, so every anchor collapsed to a
+single off-screen point and *both* layers vanished. The fix wasn't the CSS or
+the z-index; it was moving the measurement onto an element that is never
+hidden, and writing the invariant next to the rule that broke it: nothing
+this selector hides may ever be something that layer measures. The
+interesting part is that three passes of measurements had all come back green
+beforehand — because they measured whether two layers aligned, not whether
+one of them was visible."
