@@ -1,6 +1,6 @@
 "use client";
 
-import { Leaf } from "lucide-react";
+import { Flower, Flower2, Leaf } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { JourneyNodeKind } from "@/lib/journey";
@@ -34,6 +34,13 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
+/** Eased 0→1 ramp between two edges — used so the bloom opens with a soft
+ * finish rather than a linear reveal. */
+function smoothstep(value: number, edge0: number, edge1: number): number {
+  const t = clamp01((value - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
 /**
  * A gentle alternating S-curve through a series of points, in the language
  * of `HeroStem` / `JourneyRail` (`pathLength`-normalized stroke-draw, a
@@ -65,9 +72,11 @@ function buildStemPath(points: readonly Point[]): string {
 
 /**
  * Journey Signature layer — spec §9, §11.3, §4, §14. The scroll-coupled
- * growing stem: RUNGS 1–2 of the Day-5 cut ladder (session notes,
- * 2026-08-01) — the main stem draw, and leaves sprouting off it as the
- * drawn tip passes each `leaf`-kind milestone.
+ * growing stem: RUNGS 1–3 of the Day-5 cut ladder (session notes,
+ * 2026-08-01) — the main stem draw, leaves sprouting off it as the drawn
+ * tip passes each `leaf`-kind milestone, the Present bloom opening, and a
+ * short second stem segment that turns toward the final `bud`-kind
+ * milestone rather than the drawing simply stopping at Present.
  *
  * Additive-layer contract, non-negotiable:
  *  - Mounts as a sibling inside `[data-journey-stage]` (see
@@ -109,9 +118,13 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
 
   const markerElsRef = useRef<HTMLElement[]>([]);
   const presentIndexRef = useRef(-1);
+  const budIndexRef = useRef(-1);
   const leafIndicesRef = useRef<number[]>([]);
   const stemPathRef = useRef<SVGPathElement | null>(null);
+  const turnPathRef = useRef<SVGPathElement | null>(null);
   const leafRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const bloomRef = useRef<HTMLSpanElement | null>(null);
+  const budRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     try {
@@ -154,6 +167,18 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         setHidden(true);
         return;
       }
+
+      // The bud only gets its own "turn" treatment when it is the very
+      // last milestone, after Present — matching the content's actual
+      // shape (lib/journey.ts's "whats-next" bud follows "present"
+      // directly) without hardcoding that assumption. Any other layout
+      // just means Rung 3's bud/turn segment quietly doesn't render; the
+      // main stem and leaves are unaffected.
+      const lastIndex = kinds.length - 1;
+      budIndexRef.current =
+        kinds[lastIndex] === "bud" && lastIndex > presentIndexRef.current
+          ? lastIndex
+          : -1;
 
       const measureLayout = () => {
         const stageRect = stage.getBoundingClientRect();
@@ -213,6 +238,33 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           el.style.opacity = String(t);
           el.style.transform = `scale(${scale}) rotate(${rotate}deg)`;
         });
+
+        const bloomOpen = smoothstep(stemProgress, 0.8, 1);
+        if (bloomRef.current) {
+          const scale = 0.4 + 0.6 * bloomOpen;
+          const rotate = (1 - bloomOpen) * -30;
+          bloomRef.current.style.opacity = String(bloomOpen);
+          bloomRef.current.style.transform = `scale(${scale}) rotate(${rotate}deg)`;
+        }
+
+        const budIndex = budIndexRef.current;
+        if (budIndex > presentIndex) {
+          const turnProgress = clamp01(
+            (continuousIndex - presentIndex) / (budIndex - presentIndex),
+          );
+          if (turnPathRef.current) {
+            turnPathRef.current.style.strokeDashoffset = String(1 - turnProgress);
+          }
+          if (budRef.current) {
+            const scale = 0.5 + 0.5 * turnProgress;
+            budRef.current.style.opacity = String(turnProgress);
+            budRef.current.style.transform = `scale(${scale})`;
+            budRef.current.classList.toggle(
+              "journey-scene-bud--active",
+              turnProgress >= 0.98,
+            );
+          }
+        }
       };
 
       measureLayout();
@@ -252,12 +304,19 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
   if (hidden || anchors.length === 0) return null;
 
   const presentIndex = presentIndexRef.current;
+  const budIndex = budIndexRef.current;
   const stemPoints = anchors.slice(0, presentIndex + 1);
   const stemPathD = buildStemPath(stemPoints);
+  const turnPathD =
+    budIndex > presentIndex
+      ? buildStemPath([anchors[presentIndex]!, anchors[budIndex]!])
+      : "";
   const leafAnchors = leafIndicesRef.current.map((nodeIndex) => ({
     nodeIndex,
     anchor: anchors[nodeIndex]!,
   }));
+  const bloomAnchor = anchors[presentIndex];
+  const budAnchor = budIndex > presentIndex ? anchors[budIndex] : null;
 
   return (
     <div
@@ -279,6 +338,17 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           strokeLinecap="round"
           style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
         />
+        {turnPathD ? (
+          <path
+            ref={turnPathRef}
+            d={turnPathD}
+            pathLength={1}
+            stroke="var(--brand)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
+          />
+        ) : null}
       </svg>
 
       {leafAnchors.map(({ nodeIndex, anchor }, leafPosition) => {
@@ -303,6 +373,40 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           </span>
         );
       })}
+
+      {bloomAnchor ? (
+        <span
+          ref={bloomRef}
+          className="absolute text-accent"
+          style={{
+            left: bloomAnchor.x,
+            top: bloomAnchor.y,
+            transform: "scale(0.4) rotate(-30deg)",
+            transformOrigin: "50% 50%",
+            opacity: 0,
+            translate: "-50% -50%",
+          }}
+        >
+          <Flower2 size={26} strokeWidth={1.5} />
+        </span>
+      ) : null}
+
+      {budAnchor ? (
+        <span
+          ref={budRef}
+          className="absolute text-highlight"
+          style={{
+            left: budAnchor.x,
+            top: budAnchor.y,
+            transform: "scale(0.5)",
+            transformOrigin: "50% 50%",
+            opacity: 0,
+            translate: "-50% -50%",
+          }}
+        >
+          <Flower size={18} strokeWidth={1.5} />
+        </span>
+      ) : null}
     </div>
   );
 }

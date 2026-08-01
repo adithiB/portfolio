@@ -312,6 +312,32 @@
   }
 }
 
+/**
+ * The Day-5 scene's own bud icon (components/journey/journey-stem-scene.tsx)
+ * — a separate element from `.journey-bud-glow` above, which is Day-4's
+ * always-present marker glow. This one only starts once the scroll-coupled
+ * stem has actually turned toward it (`journey-scene-bud--active`, toggled
+ * in JS), spec §9's "idle glow/pulse... symbolizing the open next chapter."
+ * Unreachable under reduced motion (the scene never mounts at all), but the
+ * override below is kept anyway for the same belt-and-suspenders reason
+ * `.journey-bud-glow`'s own override exists.
+ */
+.journey-scene-bud--active {
+  animation: journey-scene-bud-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes journey-scene-bud-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
 /* --- Growth-on-scroll: hidden by default, revealed on entry. --- */
 .journey-body {
   opacity: 0;
