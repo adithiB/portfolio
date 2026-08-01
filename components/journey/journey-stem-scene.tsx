@@ -1,0 +1,250 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import type { JourneyNodeKind } from "@/lib/journey";
+
+type Point = { x: number; y: number };
+type Anchor = Point & { kind: JourneyNodeKind };
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+/**
+ * A milestone is "reached" once it crosses this fraction of the viewport
+ * height, measured from the top. Deliberately not tied to `JourneyMotion`'s
+ * IntersectionObserver threshold — that fires reveal once, this reads a
+ * continuous position every frame — but the same rough "most of the way up
+ * the screen" feel keeps the stem tip and the List-mode reveal in the same
+ * neighbourhood as a visitor scrolls.
+ */
+const READING_LINE_FRACTION = 0.8;
+
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * A gentle alternating S-curve through a series of points, in the language
+ * of `HeroStem` / `JourneyRail` (`pathLength`-normalized stroke-draw, a
+ * curve rather than a straight line). Bow direction alternates per segment
+ * so consecutive curves read as one continuous wandering stem rather than a
+ * zigzag.
+ */
+function buildStemPath(points: readonly Point[]): string {
+  if (points.length === 0) return "";
+  if (points.length === 1) return `M ${points[0]!.x} ${points[0]!.y}`;
+
+  const bowPx = 14;
+  let d = `M ${points[0]!.x} ${points[0]!.y}`;
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i]!;
+    const p1 = points[i + 1]!;
+    const dy = p1.y - p0.y;
+    const bow = i % 2 === 0 ? bowPx : -bowPx;
+    const c1x = p0.x + bow;
+    const c1y = p0.y + dy * 0.33;
+    const c2x = p1.x - bow;
+    const c2y = p0.y + dy * 0.66;
+    d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p1.x} ${p1.y}`;
+  }
+
+  return d;
+}
+
+/**
+ * Journey Signature layer — spec §9, §11.3, §4, §14. The scroll-coupled
+ * growing stem: RUNG 1 of the Day-5 cut ladder (session notes, 2026-08-01).
+ *
+ * Additive-layer contract, non-negotiable:
+ *  - Mounts as a sibling inside `[data-journey-stage]` (see
+ *    `journey-timeline.tsx`). Never touches milestone markup.
+ *  - Entirely `aria-hidden`, `pointer-events: none`. It reads
+ *    `[data-journey-marker]` positions from the live DOM; it does not own
+ *    content, and content has no dependency on it.
+ *  - `prefers-reduced-motion` → renders nothing at all (checked before any
+ *    DOM query below, so no listener is ever attached). The Day-4 reveal is
+ *    what a reduced-motion visitor sees; there is no static fallback
+ *    drawing to keep in sync, which is the simplest way to guarantee it
+ *    never drifts from that rule.
+ *  - Any failure during init is caught and the component hides itself
+ *    (paired with `SilentErrorBoundary` for render-phase throws).
+ *  - No Lenis coupling, no scroll hijacking: a passive `scroll` listener
+ *    only ever reads position, never calls `scrollTo`.
+ *
+ * Progress model. The stem's growth is driven by one number: how far a
+ * fixed "reading line" (80% down the viewport) has travelled through the
+ * ordered list of milestone markers, expressed as a continuous index
+ * (e.g. 2.4 == 40% of the way from marker 2 to marker 3). That one number
+ * is reparameterized for each visual: `continuousIndex / presentIndex`
+ * for the main stem (so it reaches 1 exactly at the Present/bloom node,
+ * per Rung 1's "reaches full height at Present"), leaving room for a
+ * `presentIndex..lastIndex` remainder later for the bud (Rung 3).
+ *
+ * Marker layout (x, y in `[data-journey-stage]`-local pixels) is read once
+ * on mount and on resize — it does not change between those events, since
+ * `getBoundingClientRect()` on both the marker and its stage move together
+ * during a scroll and cancel out. Only the reading-line comparison, which
+ * is deliberately left in raw viewport coordinates, needs a fresh read on
+ * every scroll frame. That split is what keeps this to one passive
+ * listener + rAF loop rather than a full remeasure per frame.
+ */
+export function JourneyStemScene({ rootId }: { rootId: string }) {
+  const [hidden, setHidden] = useState(false);
+  const [anchors, setAnchors] = useState<Anchor[]>([]);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+
+  const markerElsRef = useRef<HTMLElement[]>([]);
+  const presentIndexRef = useRef(-1);
+  const stemPathRef = useRef<SVGPathElement | null>(null);
+
+  useEffect(() => {
+    try {
+      if (window.matchMedia(REDUCED_MOTION_QUERY).matches) {
+        return;
+      }
+
+      const root = document.getElementById(rootId);
+      const stage = root?.closest<HTMLElement>("[data-journey-stage]") ?? null;
+      if (!root || !stage) {
+        setHidden(true);
+        return;
+      }
+
+      const nodeEls = Array.from(
+        root.querySelectorAll<HTMLElement>("[data-journey-node]"),
+      );
+      const markerEls = nodeEls.map((node) =>
+        node.querySelector<HTMLElement>("[data-journey-marker]"),
+      );
+
+      if (nodeEls.length === 0 || markerEls.some((el) => el === null)) {
+        setHidden(true);
+        return;
+      }
+
+      markerElsRef.current = markerEls as HTMLElement[];
+      const kinds = nodeEls.map(
+        (node) => node.dataset.journeyNode as JourneyNodeKind,
+      );
+      presentIndexRef.current = kinds.indexOf("bloom");
+
+      if (presentIndexRef.current <= 0) {
+        // No bloom node, or it's the very first node — the stem has
+        // nothing meaningful to grow toward. Degrade to absent rather than
+        // divide by zero or draw a stem to nowhere.
+        setHidden(true);
+        return;
+      }
+
+      const measureLayout = () => {
+        const stageRect = stage.getBoundingClientRect();
+        setStageSize({ width: stageRect.width, height: stageRect.height });
+        setAnchors(
+          markerElsRef.current.map((el, index) => {
+            const r = el.getBoundingClientRect();
+            return {
+              x: r.left + r.width / 2 - stageRect.left,
+              y: r.top + r.height / 2 - stageRect.top,
+              kind: kinds[index]!,
+            };
+          }),
+        );
+      };
+
+      const applyScrollProgress = () => {
+        const markers = markerElsRef.current;
+        const presentIndex = presentIndexRef.current;
+        if (!markers.length || presentIndex <= 0) return;
+
+        const readingLineY = window.innerHeight * READING_LINE_FRACTION;
+        const ys = markers.map(
+          (el) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2,
+        );
+
+        let passed = -1;
+        for (let i = 0; i < ys.length; i++) {
+          if (ys[i]! <= readingLineY) passed = i;
+        }
+
+        let continuousIndex: number;
+        if (passed === -1) {
+          continuousIndex = 0;
+        } else if (passed >= ys.length - 1) {
+          continuousIndex = ys.length - 1;
+        } else {
+          const span = ys[passed + 1]! - ys[passed]!;
+          const t = span !== 0 ? (readingLineY - ys[passed]!) / span : 0;
+          continuousIndex = passed + clamp01(t);
+        }
+
+        const stemProgress = clamp01(continuousIndex / presentIndex);
+
+        if (stemPathRef.current) {
+          stemPathRef.current.style.strokeDashoffset = String(1 - stemProgress);
+        }
+      };
+
+      measureLayout();
+      applyScrollProgress();
+
+      let scheduled = false;
+      const requestUpdate = () => {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(() => {
+          scheduled = false;
+          applyScrollProgress();
+        });
+      };
+
+      window.addEventListener("scroll", requestUpdate, { passive: true });
+
+      const resizeObserver = new ResizeObserver(() => {
+        measureLayout();
+        requestUpdate();
+      });
+      resizeObserver.observe(stage);
+
+      return () => {
+        window.removeEventListener("scroll", requestUpdate);
+        resizeObserver.disconnect();
+      };
+    } catch (error) {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("[journey-stem-scene] disabled after init error:", error);
+      }
+      setHidden(true);
+      return;
+    }
+  }, [rootId]);
+
+  if (hidden || anchors.length === 0) return null;
+
+  const presentIndex = presentIndexRef.current;
+  const stemPoints = anchors.slice(0, presentIndex + 1);
+  const stemPathD = buildStemPath(stemPoints);
+
+  return (
+    <div
+      aria-hidden="true"
+      data-journey-scene
+      className="pointer-events-none absolute inset-0 overflow-visible"
+    >
+      <svg
+        className="absolute inset-0 h-full w-full"
+        viewBox={`0 0 ${Math.max(stageSize.width, 1)} ${Math.max(stageSize.height, 1)}`}
+        fill="none"
+      >
+        <path
+          ref={stemPathRef}
+          d={stemPathD}
+          pathLength={1}
+          stroke="var(--brand)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
+        />
+      </svg>
+    </div>
+  );
+}

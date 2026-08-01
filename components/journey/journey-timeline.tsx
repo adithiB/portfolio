@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { JourneyMotion } from "@/components/journey/journey-motion";
 import { JourneyRail } from "@/components/journey/journey-rail";
+import { JourneyStemScene } from "@/components/journey/journey-stem-scene";
+import { SilentErrorBoundary } from "@/components/journey/silent-error-boundary";
 import { JOURNEY_MILESTONES } from "@/lib/journey";
 
 /**
@@ -47,6 +49,9 @@ export function JourneyTimeline() {
   return (
     <div data-journey-stage className="relative">
       <JourneyMotion rootId="journey-timeline" />
+      <SilentErrorBoundary>
+        <JourneyStemScene rootId="journey-timeline" />
+      </SilentErrorBoundary>
 
       <ol id="journey-timeline" data-journey-root className="journey-list">
         {JOURNEY_MILESTONES.map((milestone, index) => {
