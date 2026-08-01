@@ -1,6 +1,5 @@
 "use client";
 
-import { Flower, Flower2, Leaf } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
@@ -36,32 +35,6 @@ function mixColor(hexA: string, hexB: string, t: number): string {
   return `rgb(${r} ${g} ${b})`;
 }
 
-// Fixed positions (x fraction of the band width) and a small y jitter so
-// the row doesn't look ruled off with a straightedge. `icon` and `tone`
-// reuse the exact same glyphs and color tokens `journey-stem-scene.tsx`
-// uses for its own flowers/leaves — "one visual world," not a second
-// tulip style: same shapes, same `text-brand`/`text-brand-soft` classes,
-// so they recolor in the same instant the rest of the page's chrome does
-// rather than drifting out of sync with a separately-tweened tint.
-const GROUND_FLOWERS: readonly {
-  xFrac: number;
-  yJitter: number;
-  icon: typeof Flower;
-  tone: string;
-  size: number;
-}[] = [
-  { xFrac: 0.05, yJitter: 2, icon: Leaf, tone: "text-brand-soft", size: 14 },
-  { xFrac: 0.14, yJitter: -3, icon: Flower, tone: "text-brand", size: 18 },
-  { xFrac: 0.24, yJitter: 1, icon: Leaf, tone: "text-brand-soft", size: 13 },
-  { xFrac: 0.34, yJitter: -2, icon: Flower2, tone: "text-accent", size: 20 },
-  { xFrac: 0.45, yJitter: 3, icon: Flower, tone: "text-brand", size: 16 },
-  { xFrac: 0.56, yJitter: -1, icon: Leaf, tone: "text-brand-soft", size: 14 },
-  { xFrac: 0.66, yJitter: 2, icon: Flower, tone: "text-brand", size: 19 },
-  { xFrac: 0.76, yJitter: -3, icon: Flower2, tone: "text-accent", size: 17 },
-  { xFrac: 0.86, yJitter: 1, icon: Leaf, tone: "text-brand-soft", size: 13 },
-  { xFrac: 0.95, yJitter: -2, icon: Flower, tone: "text-brand", size: 18 },
-];
-
 const FIREFLIES: readonly { xFrac: number; yFrac: number; delay: number }[] = [
   { xFrac: 0.2, yFrac: 0.3, delay: 0 },
   { xFrac: 0.4, yFrac: 0.55, delay: 0.6 },
@@ -92,12 +65,22 @@ const FIREFLIES: readonly { xFrac: number; yFrac: number; delay: number }[] = [
  * no sky, no bordered container, no solid fill — only a ground-color
  * gradient that fades to fully transparent well before the top of the
  * band (the "feathered edge, melts into the page" requirement, and the
- * *same* mechanism, not two), a handful of low-opacity flower/leaf icons,
- * and, at night only, a few soft fireflies. If it ever reads as competing
- * with the content above it, the fix is turning it down further, not
- * adding a backdrop behind the text — the copy above it already has its
- * own `--surface` cards and prose color for contrast; this band is not
- * allowed to be the reason that stops being true.
+ * *same* mechanism, not two) and, at night only, a few soft fireflies. If
+ * it ever reads as competing with the content above it, the fix is turning
+ * it down further, not adding a backdrop behind the text — the copy above
+ * it already has its own `--surface` cards and prose color for contrast;
+ * this band is not allowed to be the reason that stops being true.
+ *
+ * The row of ten flower/leaf glyphs that used to sit along the bottom of
+ * this band is gone (session notes, 2026-08-01, stem-restoration pass).
+ * Pinned to the viewport at `position: fixed`, they read as scattered icons
+ * following the reader down the page rather than as a field, and — the
+ * reason they came out in this pass specifically — they were the only other
+ * flower shapes on screen while the whole point of the pass was judging
+ * whether the timeline now carries ONE crisp stem. Removed rather than
+ * redesigned: the field's rebuild as a soft, blurred, blended silhouette
+ * band behind the stem is its own later task, and half-tuning it here would
+ * have been the third pass in a row spending effort on the wrong layer.
  *
  * No in-field sun/moon this time. The original scene had a sky for one to
  * hang in; a thin, mostly-transparent ground strip with no sky has no
@@ -114,11 +97,9 @@ const FIREFLIES: readonly { xFrac: number; yFrac: number; delay: number }[] = [
  * being reduced motion, which always snaps, and the very first paint,
  * which must render the current theme's resting state directly rather
  * than animate into it). No `IntersectionObserver` is needed any more.
- * Only the ground gradient is still hand-tweened via `requestAnimationFrame`
- * — the flower/leaf icons use the same static `text-brand`/`text-accent`
- * tokens the stem's own flowers do, so they recolor in the same instant
- * as the rest of the page's chrome (§12's site-wide "snap" default)
- * instead of lagging a separate 1.5s behind it.
+ * Only the ground gradient is hand-tweened via `requestAnimationFrame`; the
+ * fireflies are gated on the same tween value and otherwise ride the site's
+ * own tokens (§12's site-wide "snap" default).
  */
 export function TulipField() {
   const { resolvedTheme } = useTheme();
@@ -237,23 +218,6 @@ export function TulipField() {
         </div>
       ) : null}
 
-      <div className="absolute inset-x-0 bottom-0 h-full">
-        {GROUND_FLOWERS.map((flower, i) => {
-          const Icon = flower.icon;
-          return (
-            <span
-              key={i}
-              className={`absolute bottom-[10%] opacity-35 ${flower.tone}`}
-              style={{
-                left: `${flower.xFrac * 100}%`,
-                transform: `translate(-50%, ${flower.yJitter}px)`,
-              }}
-            >
-              <Icon size={flower.size} strokeWidth={1.6} />
-            </span>
-          );
-        })}
-      </div>
     </div>
   );
 }
