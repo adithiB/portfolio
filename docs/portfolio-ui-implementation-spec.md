@@ -155,6 +155,8 @@ Default action = **bordered `--brand`** (border + text, transparent fill) with a
 
 ## 9. Signature interaction — the tulip field (Signature tier)
 
+> **Amendment, 2026-08-01 (Day 5):** what actually shipped as Journey's Signature moment is a scroll-coupled growing stem (SVG/CSS, zero new dependencies) — not the R3F tulip field this section describes. See `docs/adr/0006-journey-scroll-stem-not-tulip-field.md` for the decision and why. The prose below is left as the original design intent, not edited to match reality after the fact — same discipline as ADR-0005's own amendments.
+
 Lives on Journey, beneath the timeline. **Ambient and interaction-driven, not a mode the visitor must enter.**
 
 - **Instanced meshes**, fixed tulip count; scene loaded behind an interaction / on route (via `next/dynamic`), never in the Landing/Projects bundle. Idle sway via `useFrame`.
