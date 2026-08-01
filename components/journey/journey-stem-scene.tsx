@@ -1,5 +1,6 @@
 "use client";
 
+import { Leaf } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { JourneyNodeKind } from "@/lib/journey";
@@ -17,6 +18,17 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
  * neighbourhood as a visitor scrolls.
  */
 const READING_LINE_FRACTION = 0.8;
+/**
+ * How many index-units before a leaf's own marker its sprout-in begins —
+ * Rung 2 (session notes, 2026-08-01): "keyed to the stem passing its
+ * marker." The window ends exactly at the leaf's index, so it finishes
+ * sprouting the instant the drawn stem tip reaches it.
+ */
+const LEAF_SPROUT_WINDOW = 0.6;
+/** Sideways offset for a sprouting leaf, alternating by node index so it
+ * reads as branching off the stem rather than sitting on top of the
+ * Day-4 marker icon already occupying that exact point. */
+const LEAF_OFFSET_X = 15;
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -53,7 +65,9 @@ function buildStemPath(points: readonly Point[]): string {
 
 /**
  * Journey Signature layer — spec §9, §11.3, §4, §14. The scroll-coupled
- * growing stem: RUNG 1 of the Day-5 cut ladder (session notes, 2026-08-01).
+ * growing stem: RUNGS 1–2 of the Day-5 cut ladder (session notes,
+ * 2026-08-01) — the main stem draw, and leaves sprouting off it as the
+ * drawn tip passes each `leaf`-kind milestone.
  *
  * Additive-layer contract, non-negotiable:
  *  - Mounts as a sibling inside `[data-journey-stage]` (see
@@ -95,7 +109,9 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
 
   const markerElsRef = useRef<HTMLElement[]>([]);
   const presentIndexRef = useRef(-1);
+  const leafIndicesRef = useRef<number[]>([]);
   const stemPathRef = useRef<SVGPathElement | null>(null);
+  const leafRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   useEffect(() => {
     try {
@@ -127,6 +143,9 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         (node) => node.dataset.journeyNode as JourneyNodeKind,
       );
       presentIndexRef.current = kinds.indexOf("bloom");
+      leafIndicesRef.current = kinds
+        .map((kind, index) => (kind === "leaf" ? index : -1))
+        .filter((index) => index !== -1);
 
       if (presentIndexRef.current <= 0) {
         // No bloom node, or it's the very first node — the stem has
@@ -182,6 +201,18 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         if (stemPathRef.current) {
           stemPathRef.current.style.strokeDashoffset = String(1 - stemProgress);
         }
+
+        leafIndicesRef.current.forEach((nodeIndex, leafPosition) => {
+          const el = leafRefs.current[leafPosition];
+          if (!el) return;
+          const t = clamp01(
+            (continuousIndex - (nodeIndex - LEAF_SPROUT_WINDOW)) / LEAF_SPROUT_WINDOW,
+          );
+          const scale = 0.5 + 0.5 * t;
+          const rotate = (1 - t) * -18;
+          el.style.opacity = String(t);
+          el.style.transform = `scale(${scale}) rotate(${rotate}deg)`;
+        });
       };
 
       measureLayout();
@@ -223,6 +254,10 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
   const presentIndex = presentIndexRef.current;
   const stemPoints = anchors.slice(0, presentIndex + 1);
   const stemPathD = buildStemPath(stemPoints);
+  const leafAnchors = leafIndicesRef.current.map((nodeIndex) => ({
+    nodeIndex,
+    anchor: anchors[nodeIndex]!,
+  }));
 
   return (
     <div
@@ -245,6 +280,29 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
         />
       </svg>
+
+      {leafAnchors.map(({ nodeIndex, anchor }, leafPosition) => {
+        const side = nodeIndex % 2 === 0 ? 1 : -1;
+        return (
+          <span
+            key={nodeIndex}
+            ref={(el) => {
+              leafRefs.current[leafPosition] = el;
+            }}
+            className="absolute text-brand-soft"
+            style={{
+              left: anchor.x + side * LEAF_OFFSET_X,
+              top: anchor.y,
+              transform: "scale(0.5) rotate(-18deg)",
+              transformOrigin: "50% 50%",
+              opacity: 0,
+              translate: "-50% -50%",
+            }}
+          >
+            <Leaf size={14} strokeWidth={1.75} />
+          </span>
+        );
+      })}
     </div>
   );
 }
