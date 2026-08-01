@@ -102,7 +102,8 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "Software Engineer Intern, Samsung Electro-Mechanics",
     icon: Building2,
     body: [
-      "The first step into professional engineering: real users, real review, and code that had to survive someone else reading it.",
+      "The headline from the internship: a dynamic-charts feature taken end to end across roughly sixteen conditional states — the first time I owned something that size myself, from design through every state, not just the happy path.",
+      "The first step into professional engineering, more broadly: real users, real review, and code that had to survive someone else reading it.",
     ],
   },
   {
@@ -118,7 +119,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
       span: "2024 — 2026",
       title: "What shipped",
       notes: [
-        "During the internship: a dynamic-charts feature taken end to end across roughly sixteen conditional states, and a Kubernetes resource-monitoring page I proposed and then built.",
+        "During the internship: a Kubernetes resource-monitoring page I proposed and then built.",
         "As a full-time engineer: ownership of two flagship modules — an LLM chatbot and the model-store micro-frontend — from architecture through release.",
       ],
     },
