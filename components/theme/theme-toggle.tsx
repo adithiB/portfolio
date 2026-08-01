@@ -52,39 +52,46 @@ type ViewTransitionDocument = Document & {
  * bounding-rect center for that case is what keeps this control's motion
  * correct for the exact input method (0, 0) would otherwise blindsight.
  *
- * The circle's center is expressed as a PERCENTAGE of the viewport (written
- * to the --reveal-x/--reveal-y custom properties consumed by the static
- * clip-path in globals.css), not raw pixels — found by recording the
- * actual transition and measuring the result: the circle consistently
- * opened ~385 CSS px to the left of the real click point, with the
- * vertical position matching almost exactly. A pure horizontal offset like
- * that isn't explained by a wrong click coordinate (clientX/clientY were
- * confirmed correct at capture time in both this version and the
- * getBoundingClientRect() version before it) — it points at the browser
- * scaling or resizing the `::view-transition-new(root)` snapshot relative
- * to the live viewport (a documented gotcha of this API when the old/new
- * root's dimensions don't match exactly), which silently distorts absolute
- * pixel coordinates but leaves percentages correct, since a percentage
- * resolves against whatever box the browser actually renders — center and
- * box scale together.
+ * The circle's center is expressed as a PERCENTAGE of the viewport, not raw
+ * pixels — found by recording the actual transition and measuring the
+ * result: the circle consistently opened ~385 CSS px to the left of the
+ * real click point, with the vertical position matching almost exactly. A
+ * pure horizontal offset like that isn't explained by a wrong click
+ * coordinate (clientX/clientY were confirmed correct at capture time in
+ * both this version and the getBoundingClientRect() version before it) —
+ * it points at the browser scaling or resizing the
+ * `::view-transition-new(root)` snapshot relative to the live viewport
+ * (a documented gotcha of this API when the old/new root's dimensions
+ * don't match exactly), which silently distorts absolute pixel coordinates
+ * but leaves percentages correct, since a percentage resolves against
+ * whatever box the browser actually renders — center and box scale
+ * together.
  *
- * The reveal is a `transform: scale()` animation, not an animated
- * `clip-path`, for a reason found the same way — by recording, then
- * measuring frame-by-frame with the actual pixel data, not by guessing.
- * `will-change: clip-path` (an earlier attempt) measurably removed the
- * frame drop that used to sit at the very start of the transition, but two
- * more zero-growth frames still showed up further in (measured at roughly
- * 21% and 43% through a 500ms transition, the second one large enough to
- * read as a mid-transition "hang" — which is exactly what got reported).
- * `clip-path` is not GPU-compositable regardless of `will-change`: growing
- * it still forces the browser to rasterize the newly-revealed region on
- * every single frame, and that repaint keeps contending with the page-wide
- * style recalc the theme flip itself triggers. `transform: scale()` is
- * compositor-only — the clip-path here is set ONCE, statically, in
- * globals.css, sized generously (150%, safely past `farthest-corner`'s own
- * 100%) to cover the viewport from any click position; only the scale
- * factor animates, which is a GPU operation with nothing left for the main
- * thread to repaint frame-to-frame.
+ * `clip-path` and `transform` are animated TOGETHER in one call, and that
+ * pairing is deliberate, not incidental — found by recording, then
+ * measuring frame-by-frame with the actual pixel data, twice over:
+ *   1. An animated `clip-path` circle alone measurably dropped frames.
+ *      `will-change: clip-path` moved the drop later in the animation
+ *      instead of removing it (still measured, on a fresh recording, at
+ *      ~21% and ~43% through) — `clip-path` isn't GPU-compositable
+ *      regardless of `will-change`, so growing it forces a real repaint of
+ *      the newly-revealed region every frame, contending with the
+ *      synchronous style recalc the theme flip itself triggers.
+ *   2. Moving to a STATIC clip-path (set once in a stylesheet) plus an
+ *      animated `transform: scale()` looked right in theory — but recording
+ *      it showed the entire, unclipped page shrinking into a plain
+ *      rectangle: `clip-path` set as a plain (non-animated) declaration is
+ *      silently ignored on `::view-transition-new(root)` — this
+ *      pseudo-element only respects clip-path when it's part of an
+ *      animation, a documented quirk of how it draws into its own
+ *      stacking context (github.com/w3c/csswg-drafts, view-transitions-2
+ *      thread on view-transition-group and the root element).
+ * The fix satisfies both constraints: clip-path is included in the SAME
+ * `.animate()` call as transform (so it counts as "animated" and actually
+ * takes effect), but with two IDENTICAL keyframes — its value never
+ * changes, so there is nothing for the browser to interpolate or repaint
+ * frame-to-frame for that property. `transform: scale()` is the only thing
+ * that actually changes, and that one is compositor-only.
  */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -119,8 +126,9 @@ export function ThemeToggle() {
 
     const xPercent = (x / window.innerWidth) * 100;
     const yPercent = (y / window.innerHeight) * 100;
-    document.documentElement.style.setProperty("--reveal-x", `${xPercent}%`);
-    document.documentElement.style.setProperty("--reveal-y", `${yPercent}%`);
+    // Comfortably past `farthest-corner`'s own 100%, so this covers the
+    // viewport regardless of click position — never changes, see above.
+    const clip = `circle(150% at ${xPercent}% ${yPercent}%)`;
 
     const transition = doc.startViewTransition(() => {
       flushSync(() => setTheme(next));
@@ -128,7 +136,11 @@ export function ThemeToggle() {
 
     transition.ready.then(() => {
       document.documentElement.animate(
-        { transform: ["scale(0)", "scale(1)"] },
+        {
+          clipPath: [clip, clip],
+          transform: ["scale(0)", "scale(1)"],
+          transformOrigin: [`${xPercent}% ${yPercent}%`, `${xPercent}% ${yPercent}%`],
+        },
         { duration: 500, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
       );
     });
