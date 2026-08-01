@@ -3,9 +3,12 @@
 Personal portfolio site — Next.js 15 (App Router), TypeScript, Tailwind v4.
 
 Built on a garden metaphor: felt everywhere through motion and line-work, drawn
-literally in exactly one place (the tulip field on Journey). The full design
-spec is [`docs/portfolio-ui-implementation-spec.md`](docs/portfolio-ui-implementation-spec.md);
-it is the source of truth and takes precedence over the other planning docs.
+literally in exactly one place (Journey's scroll-coupled growing stem). The
+full design spec is [`docs/portfolio-ui-implementation-spec.md`](docs/portfolio-ui-implementation-spec.md);
+it is the source of truth and takes precedence over the other planning docs,
+except where an ADR records a later amendment — see
+[ADR 0006](docs/adr/0006-journey-scroll-stem-not-tulip-field.md) for why
+Journey's signature moment isn't the R3F tulip field spec §9 describes.
 
 ## Commands
 
@@ -34,7 +37,7 @@ app/
   globals.css       Tailwind <- token bridge, base layer, type scale
   page.tsx          Landing
   projects/         case studies
-  journey/          timeline + tulip field
+  journey/          timeline + the scroll-coupled stem overlay
   playground/       technical toys
   api/chat/         chat widget route handler (server-only, spec §10)
 components/
@@ -42,11 +45,13 @@ components/
   theme/            theme provider + nav toggle
   motion/           Lenis wrapper
   projects/         case-study spine, tab switcher
+  journey/          timeline rail, reveal-on-scroll, the stem scene + its error boundary
   chat/             "ask about my work" widget — launcher, panel, cards
 lib/
   fonts.ts          the three self-hosted faces
   site.ts           nav config, route matching, case-study section-ID contract
   cn.ts             classname joiner
+  journey.ts        Journey milestone content (typed data, not markup)
   case-studies/     Atlas / Cogent-AI case-study content (typed)
   chat/             grounding corpus, Gemini client, tool loop, rate limit
 docs/adr/           architecture decision records
@@ -68,10 +73,12 @@ the theme store.
 
 ### Route splitting
 
-Heavy dependencies (R3F/Drei on Journey, canvas toys on Playground) load via
-`next/dynamic` on their own route and must never reach the Landing or Projects
-bundles — this is a structural guarantee of the §13 performance budget, not a
-convention.
+Any heavy dependency added to Journey or Playground must load via
+`next/dynamic` on its own route and never reach the Landing or Projects
+bundles — a structural guarantee of the §13 performance budget, not a
+convention. Nothing heavy has been added to either yet: Journey's stem scene
+is plain SVG/CSS (ADR-0006), so ordinary per-route code splitting already
+isolates it without a dynamic import.
 
 ### Decisions
 
@@ -79,6 +86,8 @@ convention.
 - [ADR 0002](docs/adr/0002-theme-store-next-themes.md) — one theme store, light default, snap before tween
 - [ADR 0003](docs/adr/0003-lenis-at-shell-root.md) — one Lenis instance, vertical only, unmounted under reduced motion
 - [ADR 0004](docs/adr/0004-chat-widget-guardrails-and-history-pairing.md) — chat widget guardrails: layered rate limiting, bounded tool loop, paired history
+- [ADR 0005](docs/adr/0005-journey-list-mode-as-substrate.md) — Journey List mode is the accessible substrate, not a fallback
+- [ADR 0006](docs/adr/0006-journey-scroll-stem-not-tulip-field.md) — Journey's Signature moment is a scroll-coupled SVG stem, not the spec's R3F tulip field
 
 ## Accessibility floor
 
@@ -94,5 +103,9 @@ Two tokens fail WCAG AA as text and are constrained to non-text use —
 
 ## Status
 
-Day 1 (Foundation) complete. Landing is a scaffold; Projects, Journey and
-Playground are stubs. See spec §2 for the build sequence.
+Days 1–5 of the spec §2 build sequence are live and deployed: Foundation,
+Landing, both Projects case studies, the AI chat widget, and Journey (List
+mode plus the scroll-coupled stem, Signature tier — see ADR-0006 for why
+that isn't spec §9's R3F tulip field). Playground has not been started.
+See `docs/session-notes.md` for the day-by-day account and
+`docs/known-issues.md` for what's still open.
