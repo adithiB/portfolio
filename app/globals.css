@@ -318,12 +318,20 @@
  * always-present marker glow. This one only starts once the scroll-coupled
  * stem has actually turned toward it (`journey-scene-bud--active`, toggled
  * in JS), spec §9's "idle glow/pulse... symbolizing the open next chapter."
- * Unreachable under reduced motion (the scene never mounts at all), but the
- * override below is kept anyway for the same belt-and-suspenders reason
- * `.journey-bud-glow`'s own override exists.
+ * The scene DOES mount under reduced motion now (it renders the stem fully
+ * grown and static rather than bailing to the Day-4 chips), so this class
+ * is reachable there — `journey-stem-scene.tsx` declines to add it, and the
+ * override below is the independent second strap, same reasoning as
+ * `.journey-bud-glow`'s.
  */
 .journey-scene-bud--active {
   animation: journey-scene-bud-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-scene-bud--active {
+    animation: none;
+  }
 }
 
 @keyframes journey-scene-bud-pulse {
@@ -405,17 +413,26 @@
 }
 
 /**
- * One visual layer, never two (session notes, 2026-08-01, Journey final
- * cleanup pass). `journey-stem-scene.tsx` sets `data-journey-scene-active`
- * on `[data-journey-stage]` only once it has actually initialized and is
- * drawing — reduced motion and any scene init failure both leave this flag
- * absent, so the rule below simply never matches and the rail is the only
- * thing drawn, exactly as it was before Day 5. `.journey-marker` and
+ * One visual layer, never two, never zero (session notes, 2026-08-01,
+ * Journey stem-restoration pass). `journey-stem-scene.tsx` sets
+ * `data-journey-scene-active` on `[data-journey-stage]` only once it has
+ * actually initialized and is drawing — any scene init failure leaves this
+ * flag absent, so the rule below never matches and the Day-4 rail is the
+ * only thing drawn, exactly as it was before Day 5. `.journey-marker` and
  * `.journey-segment` stay fully `aria-hidden` either way (`JourneyRail`,
  * unchanged) — they carry zero accessible information, so hiding their
  * paint has no effect on List mode's DOM, headings, or keyboard nav; only
  * the milestone content itself (never touched here) is the accessible
  * substrate.
+ *
+ * LANDMINE, do not re-arm. The first version of this rule made both layers
+ * disappear: the stem scene measured `[data-journey-marker]` with
+ * `getBoundingClientRect()`, and a `display: none` element has no box, so
+ * the scene's own `ResizeObserver` re-measured every anchor as `{0,0,0,0}`
+ * one frame after setting the flag and collapsed the whole stem to a
+ * single off-stage point. Nothing this selector hides may ever be
+ * something the scene measures. The scene now derives its geometry from
+ * `[data-journey-rail]`, which is deliberately absent from the list below.
  */
 [data-journey-stage][data-journey-scene-active] .journey-marker,
 [data-journey-stage][data-journey-scene-active] .journey-segment {
