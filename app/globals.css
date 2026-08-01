@@ -404,6 +404,24 @@
   stroke-dashoffset: 0;
 }
 
+/**
+ * One visual layer, never two (session notes, 2026-08-01, Journey final
+ * cleanup pass). `journey-stem-scene.tsx` sets `data-journey-scene-active`
+ * on `[data-journey-stage]` only once it has actually initialized and is
+ * drawing — reduced motion and any scene init failure both leave this flag
+ * absent, so the rule below simply never matches and the rail is the only
+ * thing drawn, exactly as it was before Day 5. `.journey-marker` and
+ * `.journey-segment` stay fully `aria-hidden` either way (`JourneyRail`,
+ * unchanged) — they carry zero accessible information, so hiding their
+ * paint has no effect on List mode's DOM, headings, or keyboard nav; only
+ * the milestone content itself (never touched here) is the accessible
+ * substrate.
+ */
+[data-journey-stage][data-journey-scene-active] .journey-marker,
+[data-journey-stage][data-journey-scene-active] .journey-segment {
+  display: none;
+}
+
 /* Path 1 — reduced motion: everything present, nothing animates, no sway. */
 @media (prefers-reduced-motion: reduce) {
   .journey-body,

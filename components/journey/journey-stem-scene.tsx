@@ -117,6 +117,22 @@ function attachStyle(x: number, y: number, side: 1 | -1, gap: number) {
  * offset is a constant derived from a real measurement, not a guess, and
  * is reported as such rather than as "should be zero."
  *
+ * One-visual-layer fix (session notes, 2026-08-01, Journey final cleanup
+ * pass). Overlaying flowers on top of the Day-4 `JourneyRail` marker chips
+ * — even with the join geometry fixed — still reads as two independently-
+ * drawn stems and a doubled icon at every node, because both layers were
+ * *drawing at once*. The actual fix isn't geometry, it's exclusivity: once
+ * this scene successfully initializes, it sets `data-journey-scene-active`
+ * on `[data-journey-stage]`, and a CSS rule (globals.css) hides the Day-4
+ * rail's `.journey-marker` / `.journey-segment` — which stay fully
+ * `aria-hidden` and carry zero accessible information either way, so this
+ * changes nothing about what List mode exposes. Critically, the flag is
+ * only ever set on the success path: reduced motion returns early before
+ * reaching it, and so does every `setHidden(true)` failure branch, so the
+ * Day-4 visuals remain the *only* thing drawn — fully intact, not merely
+ * present-but-hidden — whenever this scene isn't. One visual layer either
+ * way, never zero, never two.
+ *
  * Additive-layer contract, non-negotiable (unchanged from Rung 1):
  *  - Mounts as a sibling inside `[data-journey-stage]`. Never touches
  *    milestone markup — the one markup change this refinement needed
@@ -344,6 +360,16 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
       measureLayout();
       applyScrollProgress();
 
+      // Signals to CSS that this scene is actually drawing, so the Day-4
+      // rail's own marker chips and connector line — otherwise still fully
+      // rendered underneath, unchanged — can be hidden rather than painted
+      // twice. Set only once initialization has actually succeeded (every
+      // early `return` above skips this), so the reduced-motion path and
+      // any init failure below leave the flag absent and the Day-4 visuals
+      // as the only thing drawn — see globals.css's rule keyed on this
+      // exact attribute for why that's the correct fallback, not a bug.
+      stage.setAttribute("data-journey-scene-active", "");
+
       let scheduled = false;
       const requestUpdate = () => {
         if (scheduled) return;
@@ -365,6 +391,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
       return () => {
         window.removeEventListener("scroll", requestUpdate);
         resizeObserver.disconnect();
+        stage.removeAttribute("data-journey-scene-active");
       };
     } catch (error) {
       if (process.env.NODE_ENV !== "production") {
