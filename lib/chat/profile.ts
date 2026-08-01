@@ -26,7 +26,7 @@ Contact: email adithibalaji.dev@gmail.com, GitHub github.com/adithiB, LinkedIn l
 
 Positioning: "Frontend / Platform Engineer — Module Federation, AI-Integrated Systems, AWS." Specificity over generic "frontend developer" framing.
 
-Career highlights at Samsung Electro-Mechanics: team placed first in the yearly company review; nominated Quarter's Best Performer; built the PADO Model Store, a Module Federation platform in production use.
+Career highlights at Samsung Electro-Mechanics: team placed first at the company Tech Forum; nominated Quarter's Best Performer; built the PADO Model Store, a Module Federation platform in production use.
 
 Why these two portfolio projects: Atlas extends the real Module Federation work from Samsung one step further (a second framework crossing the same boundary, a stricter version-identity story). Cogent-AI demonstrates a different but complementary skill set — full-stack data platform work and a cost/compute-capped AI feature — in the same LLM-observability category as funded products like Helicone, Langfuse, and PromptLayer.
 

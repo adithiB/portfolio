@@ -210,7 +210,7 @@ These are the strongest assets, so the *content structure* is pinned here (not j
 **Mobile:** same spine, tabs and type compressed, spacing tightened; the optional section nav collapses to a simple top-of-page jump list or is dropped.
 
 ### 11.3 Journey (`/journey`)
-**Desktop:** Nav (Journey active) → page title → **List mode (default, the accessible path):** vertical timeline (stem line, bud markers in `--accent`) — B.Tech at Amrita → Samsung Electro-Mechanics (highlight: team placed first in the yearly company review; nominated Quarter's Best Performer) → building the PADO Model Store → what's next (`--highlight` node) → curved divider → the **tulip field (§9)** with the in-scene sun/moon doubling as the theme control.
+**Desktop:** Nav (Journey active) → page title → **List mode (default, the accessible path):** vertical timeline (stem line, bud markers in `--accent`) — B.Tech at Amrita → Samsung Electro-Mechanics (highlight: team placed first at the company Tech Forum; nominated Quarter's Best Performer) → building the PADO Model Store → what's next (`--highlight` node) → curved divider → the **tulip field (§9)** with the in-scene sun/moon doubling as the theme control.
 **Mobile:** timeline compresses; tulip field full-width; the field renders at reduced instance count / lower shadow fidelity but keeps the day/night transition and sun interaction. (Explore mode, if ever built, is desktop-only and off by default here.)
 
 ### 11.4 Playground (`/playground`) — the workshop behind the garden

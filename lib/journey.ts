@@ -33,9 +33,6 @@ import {
  *    lib/chat/profile.ts — makes that claim, and it is not a claim a reader
  *    can check. The verifiable part (the scope of the charts feature) is
  *    kept; the superlative is not.
- *  - "Tech Forum" is the wording given for the 2025 award. Spec §11.3 and
- *    lib/chat/profile.ts both call the same recognition "the yearly company
- *    review". One of the three should be corrected to match the other two.
  */
 
 export type JourneyNodeKind = "root" | "leaf" | "bloom" | "bud";
