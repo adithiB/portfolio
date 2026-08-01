@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import type { JourneyNodeKind } from "@/lib/journey";
 
 type Point = { x: number; y: number };
-type Anchor = Point & { kind: JourneyNodeKind };
+type MilestoneAnchor = Point & { kind: JourneyNodeKind; radius: number };
+type ConnectorAnchor = Point & { virtualIndex: number };
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 /**
@@ -18,17 +19,16 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
  * neighbourhood as a visitor scrolls.
  */
 const READING_LINE_FRACTION = 0.8;
-/**
- * How many index-units before a leaf's own marker its sprout-in begins —
- * Rung 2 (session notes, 2026-08-01): "keyed to the stem passing its
- * marker." The window ends exactly at the leaf's index, so it finishes
- * sprouting the instant the drawn stem tip reaches it.
- */
-const LEAF_SPROUT_WINDOW = 0.6;
-/** Sideways offset for a sprouting leaf, alternating by node index so it
- * reads as branching off the stem rather than sitting on top of the
- * Day-4 marker icon already occupying that exact point. */
-const LEAF_OFFSET_X = 15;
+/** Index-units of run-up before a flower/leaf's own position that its
+ * sprout-in animation starts; the window ends exactly at that position, so
+ * it finishes the instant the drawn stem tip reaches it. */
+const SPROUT_WINDOW = 0.6;
+/** Clearance beyond a milestone marker's own measured radius before a
+ * flower head starts — see "the join fix" in the module doc below. */
+const MILESTONE_ATTACH_BUFFER = 6;
+/** Connector blocks have no Day-4 marker chip to clear; this is purely the
+ * branching look, not collision avoidance. */
+const CONNECTOR_ATTACH_GAP = 7;
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -71,58 +71,93 @@ function buildStemPath(points: readonly Point[]): string {
 }
 
 /**
+ * Where a decorative node sits relative to its attach point on the stem —
+ * the fix for the join bug (session notes, 2026-08-01 continued): the node
+ * is anchored at its stem-facing EDGE, not its center, so the point that
+ * has to coincide with the stem centerline (`x`) is a single pixel-exact
+ * coordinate rather than the whole icon's bounding box. Everything the icon
+ * actually occupies extends outward from there, clearing whatever Day-4
+ * decoration (the marker chip) already lives at that same `(x, y)`.
+ */
+function attachStyle(x: number, y: number, side: 1 | -1, gap: number) {
+  return {
+    left: x + side * gap,
+    top: y,
+    translate: side === 1 ? "0% -50%" : "-100% -50%",
+    transformOrigin: side === 1 ? "0% 50%" : "100% 50%",
+  } as const;
+}
+
+/**
  * Journey Signature layer — spec §9, §11.3, §4, §14. The scroll-coupled
- * growing stem: RUNGS 1–3 of the Day-5 cut ladder (session notes,
- * 2026-08-01) — the main stem draw, leaves sprouting off it as the drawn
- * tip passes each `leaf`-kind milestone, the Present bloom opening, and a
- * short second stem segment that turns toward the final `bud`-kind
- * milestone rather than the drawing simply stopping at Present.
+ * growing stem, refined (session notes, 2026-08-01 continued) from the
+ * three-rung build (Rungs 1–3) into a clearer hierarchy:
  *
- * Additive-layer contract, non-negotiable:
- *  - Mounts as a sibling inside `[data-journey-stage]` (see
- *    `journey-timeline.tsx`). Never touches milestone markup.
- *  - Entirely `aria-hidden`, `pointer-events: none`. It reads
- *    `[data-journey-marker]` positions from the live DOM; it does not own
- *    content, and content has no dependency on it.
- *  - `prefers-reduced-motion` → renders nothing at all (checked before any
- *    DOM query below, so no listener is ever attached). The Day-4 reveal is
- *    what a reduced-motion visitor sees; there is no static fallback
- *    drawing to keep in sync, which is the simplest way to guarantee it
- *    never drifts from that rule.
- *  - Any failure during init is caught and the component hides itself
- *    (paired with `SilentErrorBoundary` for render-phase throws).
- *  - No Lenis coupling, no scroll hijacking: a passive `scroll` listener
- *    only ever reads position, never calls `scrollTo`.
+ *  - The eight MAIN MILESTONES — every `leaf`-kind node plus Present — sprout
+ *    as FLOWERS on the stem as the drawn tip reaches them. These are the
+ *    events; they read as dominant.
+ *  - The TWO CONNECTOR BLOCKS (the University and What-shipped notes nested
+ *    inside their milestones) sprout as small LEAVES, positioned between
+ *    their flanking milestones on the same stem. Supporting, not competing.
+ *  - Present gets the fullest treatment (`Flower2`, opens rather than just
+ *    sprouting) and the stem turns toward a final bud after it, unchanged
+ *    from Rung 3.
  *
- * Progress model. The stem's growth is driven by one number: how far a
- * fixed "reading line" (80% down the viewport) has travelled through the
- * ordered list of milestone markers, expressed as a continuous index
- * (e.g. 2.4 == 40% of the way from marker 2 to marker 3). That one number
- * is reparameterized for each visual: `continuousIndex / presentIndex`
- * for the main stem (so it reaches 1 exactly at the Present/bloom node,
- * per Rung 1's "reaches full height at Present"), leaving room for a
- * `presentIndex..lastIndex` remainder later for the bud (Rung 3).
+ * The join fix. Every decorative node previously centered itself exactly on
+ * the coordinate the Day-4 `JourneyRail` marker chip already occupies —
+ * two independently-positioned circles landing on the same pixel, the same
+ * family of bug as Day 4's SVG `height: auto` one (two things computed
+ * independently that were supposed to meet). The fix is `attachStyle`
+ * above: every node's *attach point* — the one coordinate that has to sit
+ * on the stem centerline — is exactly `(anchor.x, anchor.y)`, measured
+ * dx≈0 against the stem by construction (both come from the same
+ * `getBoundingClientRect` read). The node's visible icon is then drawn
+ * outward from that point by the marker's own measured radius plus a small
+ * buffer, so it clears the existing chip instead of stacking on it. That
+ * offset is a constant derived from a real measurement, not a guess, and
+ * is reported as such rather than as "should be zero."
  *
- * Marker layout (x, y in `[data-journey-stage]`-local pixels) is read once
- * on mount and on resize — it does not change between those events, since
- * `getBoundingClientRect()` on both the marker and its stage move together
- * during a scroll and cancel out. Only the reading-line comparison, which
- * is deliberately left in raw viewport coordinates, needs a fresh read on
- * every scroll frame. That split is what keeps this to one passive
- * listener + rAF loop rather than a full remeasure per frame.
+ * Additive-layer contract, non-negotiable (unchanged from Rung 1):
+ *  - Mounts as a sibling inside `[data-journey-stage]`. Never touches
+ *    milestone markup — the one markup change this refinement needed
+ *    (`[data-journey-connector]` on the connector wrapper `<div>` in
+ *    `journey-timeline.tsx`) is an additional attribute on an element that
+ *    already existed, not a restructure.
+ *  - Entirely `aria-hidden`, `pointer-events: none`, reads positions from
+ *    the live DOM, owns no content.
+ *  - `prefers-reduced-motion` → renders nothing (checked before any DOM
+ *    query, so no listener is ever attached).
+ *  - Any init failure hides the component (paired with
+ *    `SilentErrorBoundary` for render-phase throws).
+ *  - No Lenis coupling, no scroll hijacking: the passive `scroll` listener
+ *    only ever reads position.
+ *
+ * Progress model (unchanged from Rung 1–3): one continuous index (0 at the
+ * root, `n - 1` at the last milestone) driven by a fixed reading line
+ * crossing live marker positions, reparameterized per visual —
+ * `continuousIndex / presentIndex` for the main stem, a `±SPROUT_WINDOW`
+ * ramp centered on each flower's or leaf's own position (milestones use
+ * their integer index; connectors use a virtual index interpolated between
+ * their flanking milestones, computed once at layout time since it only
+ * depends on stage-local geometry, not scroll).
  */
 export function JourneyStemScene({ rootId }: { rootId: string }) {
   const [hidden, setHidden] = useState(false);
-  const [anchors, setAnchors] = useState<Anchor[]>([]);
+  const [anchors, setAnchors] = useState<MilestoneAnchor[]>([]);
+  const [connectorAnchors, setConnectorAnchors] = useState<ConnectorAnchor[]>([]);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
 
   const markerElsRef = useRef<HTMLElement[]>([]);
+  const connectorElsRef = useRef<{ el: HTMLElement; ownerIndex: number }[]>([]);
   const presentIndexRef = useRef(-1);
   const budIndexRef = useRef(-1);
-  const leafIndicesRef = useRef<number[]>([]);
+  const flowerIndicesRef = useRef<number[]>([]);
+  const connectorVirtualIndexRef = useRef<number[]>([]);
+
   const stemPathRef = useRef<SVGPathElement | null>(null);
   const turnPathRef = useRef<SVGPathElement | null>(null);
-  const leafRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const flowerRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const connectorLeafRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const bloomRef = useRef<HTMLSpanElement | null>(null);
   const budRef = useRef<HTMLSpanElement | null>(null);
 
@@ -156,7 +191,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         (node) => node.dataset.journeyNode as JourneyNodeKind,
       );
       presentIndexRef.current = kinds.indexOf("bloom");
-      leafIndicesRef.current = kinds
+      flowerIndicesRef.current = kinds
         .map((kind, index) => (kind === "leaf" ? index : -1))
         .filter((index) => index !== -1);
 
@@ -168,31 +203,58 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         return;
       }
 
-      // The bud only gets its own "turn" treatment when it is the very
-      // last milestone, after Present — matching the content's actual
-      // shape (lib/journey.ts's "whats-next" bud follows "present"
-      // directly) without hardcoding that assumption. Any other layout
-      // just means Rung 3's bud/turn segment quietly doesn't render; the
-      // main stem and leaves are unaffected.
       const lastIndex = kinds.length - 1;
       budIndexRef.current =
         kinds[lastIndex] === "bud" && lastIndex > presentIndexRef.current
           ? lastIndex
           : -1;
 
+      // Connector blocks: nested inside their owning milestone's `<li>`,
+      // so `closest("[data-journey-node]")` recovers that milestone's
+      // index without needing anything passed down from journey-timeline.
+      const connectorEls = Array.from(
+        root.querySelectorAll<HTMLElement>("[data-journey-connector]"),
+      );
+      connectorElsRef.current = connectorEls
+        .map((el) => {
+          const owner = el.closest<HTMLElement>("[data-journey-node]");
+          const ownerIndex = owner ? Number(owner.dataset.journeyIndex) : NaN;
+          return { el, ownerIndex };
+        })
+        .filter(
+          ({ ownerIndex }) => Number.isFinite(ownerIndex) && ownerIndex < lastIndex,
+        );
+
       const measureLayout = () => {
         const stageRect = stage.getBoundingClientRect();
         setStageSize({ width: stageRect.width, height: stageRect.height });
-        setAnchors(
-          markerElsRef.current.map((el, index) => {
+
+        const measuredAnchors = markerElsRef.current.map((el, index) => {
+          const r = el.getBoundingClientRect();
+          return {
+            x: r.left + r.width / 2 - stageRect.left,
+            y: r.top + r.height / 2 - stageRect.top,
+            kind: kinds[index]!,
+            radius: r.width / 2,
+          };
+        });
+        setAnchors(measuredAnchors);
+
+        const nextConnectorVirtualIndex: number[] = [];
+        setConnectorAnchors(
+          connectorElsRef.current.map(({ el, ownerIndex }, i) => {
             const r = el.getBoundingClientRect();
-            return {
-              x: r.left + r.width / 2 - stageRect.left,
-              y: r.top + r.height / 2 - stageRect.top,
-              kind: kinds[index]!,
-            };
+            const y = r.top + r.height / 2 - stageRect.top;
+            const before = measuredAnchors[ownerIndex]!;
+            const after = measuredAnchors[ownerIndex + 1]!;
+            const span = after.y - before.y;
+            const t = span !== 0 ? clamp01((y - before.y) / span) : 0.5;
+            const virtualIndex = ownerIndex + t;
+            nextConnectorVirtualIndex[i] = virtualIndex;
+            return { x: before.x, y, virtualIndex };
           }),
         );
+        connectorVirtualIndexRef.current = nextConnectorVirtualIndex;
       };
 
       const applyScrollProgress = () => {
@@ -227,14 +289,26 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           stemPathRef.current.style.strokeDashoffset = String(1 - stemProgress);
         }
 
-        leafIndicesRef.current.forEach((nodeIndex, leafPosition) => {
-          const el = leafRefs.current[leafPosition];
+        flowerIndicesRef.current.forEach((nodeIndex, flowerPosition) => {
+          const el = flowerRefs.current[flowerPosition];
           if (!el) return;
           const t = clamp01(
-            (continuousIndex - (nodeIndex - LEAF_SPROUT_WINDOW)) / LEAF_SPROUT_WINDOW,
+            (continuousIndex - (nodeIndex - SPROUT_WINDOW)) / SPROUT_WINDOW,
           );
           const scale = 0.5 + 0.5 * t;
           const rotate = (1 - t) * -18;
+          el.style.opacity = String(t);
+          el.style.transform = `scale(${scale}) rotate(${rotate}deg)`;
+        });
+
+        connectorVirtualIndexRef.current.forEach((virtualIndex, leafPosition) => {
+          const el = connectorLeafRefs.current[leafPosition];
+          if (!el || virtualIndex === undefined) return;
+          const t = clamp01(
+            (continuousIndex - (virtualIndex - SPROUT_WINDOW)) / SPROUT_WINDOW,
+          );
+          const scale = 0.45 + 0.55 * t;
+          const rotate = (1 - t) * -14;
           el.style.opacity = String(t);
           el.style.transform = `scale(${scale}) rotate(${rotate}deg)`;
         });
@@ -311,10 +385,6 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
     budIndex > presentIndex
       ? buildStemPath([anchors[presentIndex]!, anchors[budIndex]!])
       : "";
-  const leafAnchors = leafIndicesRef.current.map((nodeIndex) => ({
-    nodeIndex,
-    anchor: anchors[nodeIndex]!,
-  }));
   const bloomAnchor = anchors[presentIndex];
   const budAnchor = budIndex > presentIndex ? anchors[budIndex] : null;
 
@@ -351,25 +421,46 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         ) : null}
       </svg>
 
-      {leafAnchors.map(({ nodeIndex, anchor }, leafPosition) => {
-        const side = nodeIndex % 2 === 0 ? 1 : -1;
+      {flowerIndicesRef.current.map((nodeIndex, flowerPosition) => {
+        const anchor = anchors[nodeIndex]!;
+        const side: 1 | -1 = nodeIndex % 2 === 0 ? 1 : -1;
         return (
           <span
             key={nodeIndex}
             ref={(el) => {
-              leafRefs.current[leafPosition] = el;
+              flowerRefs.current[flowerPosition] = el;
+            }}
+            className="absolute text-brand"
+            style={{
+              ...attachStyle(
+                anchor.x,
+                anchor.y,
+                side,
+                anchor.radius + MILESTONE_ATTACH_BUFFER,
+              ),
+              opacity: 0,
+            }}
+          >
+            <Flower size={22} strokeWidth={1.6} />
+          </span>
+        );
+      })}
+
+      {connectorAnchors.map((anchor, leafPosition) => {
+        const side: 1 | -1 = leafPosition % 2 === 0 ? -1 : 1;
+        return (
+          <span
+            key={leafPosition}
+            ref={(el) => {
+              connectorLeafRefs.current[leafPosition] = el;
             }}
             className="absolute text-brand-soft"
             style={{
-              left: anchor.x + side * LEAF_OFFSET_X,
-              top: anchor.y,
-              transform: "scale(0.5) rotate(-18deg)",
-              transformOrigin: "50% 50%",
+              ...attachStyle(anchor.x, anchor.y, side, CONNECTOR_ATTACH_GAP),
               opacity: 0,
-              translate: "-50% -50%",
             }}
           >
-            <Leaf size={14} strokeWidth={1.75} />
+            <Leaf size={13} strokeWidth={1.75} />
           </span>
         );
       })}
@@ -379,15 +470,16 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           ref={bloomRef}
           className="absolute text-accent"
           style={{
-            left: bloomAnchor.x,
-            top: bloomAnchor.y,
-            transform: "scale(0.4) rotate(-30deg)",
-            transformOrigin: "50% 50%",
+            ...attachStyle(
+              bloomAnchor.x,
+              bloomAnchor.y,
+              presentIndex % 2 === 0 ? 1 : -1,
+              bloomAnchor.radius + MILESTONE_ATTACH_BUFFER,
+            ),
             opacity: 0,
-            translate: "-50% -50%",
           }}
         >
-          <Flower2 size={26} strokeWidth={1.5} />
+          <Flower2 size={28} strokeWidth={1.5} />
         </span>
       ) : null}
 
@@ -396,12 +488,13 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           ref={budRef}
           className="absolute text-highlight"
           style={{
-            left: budAnchor.x,
-            top: budAnchor.y,
-            transform: "scale(0.5)",
-            transformOrigin: "50% 50%",
+            ...attachStyle(
+              budAnchor.x,
+              budAnchor.y,
+              budIndex % 2 === 0 ? 1 : -1,
+              budAnchor.radius + MILESTONE_ATTACH_BUFFER,
+            ),
             opacity: 0,
-            translate: "-50% -50%",
           }}
         >
           <Flower size={18} strokeWidth={1.5} />

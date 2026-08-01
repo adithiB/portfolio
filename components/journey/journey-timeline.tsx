@@ -37,8 +37,10 @@ import { JOURNEY_MILESTONES } from "@/lib/journey";
  *  - Every node is addressable without knowing this component:
  *    `[data-journey-node]` (kind), `data-journey-index`, `data-journey-id`,
  *    plus `[data-journey-marker]` and `[data-journey-segment]` inside each.
- *    Day 5 reads marker positions from the live DOM; it does not need to
- *    re-derive layout or be handed refs.
+ *    Connector blocks additionally carry `[data-journey-connector]`, so the
+ *    scene can place its own between-milestone accents without a wrapper
+ *    element existing for that sole purpose. Day 5 reads all of this from
+ *    the live DOM; it does not need to re-derive layout or be handed refs.
  *  - Reveal state is a DOM attribute (`data-revealed`) set by a component
  *    that renders nothing, not React state inside the markup. A
  *    scroll-coupled renderer can read it, ignore it, or replace its source
@@ -105,7 +107,10 @@ export function JourneyTimeline() {
                   // class of finding as
                   // the Day-2 `text-faint` one — caught by measuring the pair
                   // rather than by looking at it.
-                  <div className="mt-6 max-w-prose rounded-lg border border-border bg-surface p-5">
+                  <div
+                    data-journey-connector
+                    className="mt-6 max-w-prose rounded-lg border border-border bg-surface p-5"
+                  >
                     {/* The spaces around the separator are deliberate: without
                         them the accessible name concatenates to
                         "2020 — 2024·University" and a screen reader runs the
