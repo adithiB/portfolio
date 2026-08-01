@@ -57,41 +57,24 @@ type ViewTransitionDocument = Document & {
  * result: the circle consistently opened ~385 CSS px to the left of the
  * real click point, with the vertical position matching almost exactly. A
  * pure horizontal offset like that isn't explained by a wrong click
- * coordinate (clientX/clientY were confirmed correct at capture time in
- * both this version and the getBoundingClientRect() version before it) —
- * it points at the browser scaling or resizing the
- * `::view-transition-new(root)` snapshot relative to the live viewport
- * (a documented gotcha of this API when the old/new root's dimensions
- * don't match exactly), which silently distorts absolute pixel coordinates
- * but leaves percentages correct, since a percentage resolves against
- * whatever box the browser actually renders — center and box scale
- * together.
+ * coordinate (clientX/clientY were confirmed correct at capture time) — it
+ * points at the browser scaling or resizing the `::view-transition-new(root)`
+ * snapshot relative to the live viewport (a documented gotcha of this API
+ * when the old/new root's dimensions don't match exactly), which silently
+ * distorts absolute pixel coordinates but leaves percentages correct, since
+ * a percentage resolves against whatever box the browser actually renders —
+ * center and box scale together. Pixel-based radius is left alone: the
+ * reveal only needs to be *large enough* to cover the screen, and a growing
+ * distance doesn't need pixel-exact precision the way a fixed center point
+ * does.
  *
- * `clip-path` and `transform` are animated TOGETHER in one call, and that
- * pairing is deliberate, not incidental — found by recording, then
- * measuring frame-by-frame with the actual pixel data, twice over:
- *   1. An animated `clip-path` circle alone measurably dropped frames.
- *      `will-change: clip-path` moved the drop later in the animation
- *      instead of removing it (still measured, on a fresh recording, at
- *      ~21% and ~43% through) — `clip-path` isn't GPU-compositable
- *      regardless of `will-change`, so growing it forces a real repaint of
- *      the newly-revealed region every frame, contending with the
- *      synchronous style recalc the theme flip itself triggers.
- *   2. Moving to a STATIC clip-path (set once in a stylesheet) plus an
- *      animated `transform: scale()` looked right in theory — but recording
- *      it showed the entire, unclipped page shrinking into a plain
- *      rectangle: `clip-path` set as a plain (non-animated) declaration is
- *      silently ignored on `::view-transition-new(root)` — this
- *      pseudo-element only respects clip-path when it's part of an
- *      animation, a documented quirk of how it draws into its own
- *      stacking context (github.com/w3c/csswg-drafts, view-transitions-2
- *      thread on view-transition-group and the root element).
- * The fix satisfies both constraints: clip-path is included in the SAME
- * `.animate()` call as transform (so it counts as "animated" and actually
- * takes effect), but with two IDENTICAL keyframes — its value never
- * changes, so there is nothing for the browser to interpolate or repaint
- * frame-to-frame for that property. `transform: scale()` is the only thing
- * that actually changes, and that one is compositor-only.
+ * This is a real animated `clip-path` circle, not a `transform: scale()`
+ * stand-in — that alternative was tried (compositor-only, to avoid the
+ * per-frame repaint cost clip-path carries) and reverted on request: it
+ * traded a real circle for a plain rectangle growing from the click point,
+ * which isn't the effect wanted here. `will-change: clip-path` (globals.css)
+ * is kept as the cheap, non-structural mitigation for that repaint cost —
+ * it measurably helps without changing the visual shape.
  */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -124,11 +107,12 @@ export function ThemeToggle() {
       return;
     }
 
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
     const xPercent = (x / window.innerWidth) * 100;
     const yPercent = (y / window.innerHeight) * 100;
-    // Comfortably past `farthest-corner`'s own 100%, so this covers the
-    // viewport regardless of click position — never changes, see above.
-    const clip = `circle(150% at ${xPercent}% ${yPercent}%)`;
 
     const transition = doc.startViewTransition(() => {
       flushSync(() => setTheme(next));
@@ -137,9 +121,10 @@ export function ThemeToggle() {
     transition.ready.then(() => {
       document.documentElement.animate(
         {
-          clipPath: [clip, clip],
-          transform: ["scale(0)", "scale(1)"],
-          transformOrigin: [`${xPercent}% ${yPercent}%`, `${xPercent}% ${yPercent}%`],
+          clipPath: [
+            `circle(0px at ${xPercent}% ${yPercent}%)`,
+            `circle(${radius}px at ${xPercent}% ${yPercent}%)`,
+          ],
         },
         { duration: 500, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
       );

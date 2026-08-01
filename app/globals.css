@@ -163,34 +163,40 @@
  * reliably reaching this UA-generated pseudo-element tree isn't
  * guaranteed, so this isn't relied on as the reduced-motion safety net.
  *
- * Three rounds of frame-by-frame measurement (30fps screen recordings,
- * pixel-diffed, not eyeballed) got this to its current shape:
- *   1. An animated clip-path circle alone dropped frames. `will-change:
- *      clip-path` moved the drop later in the animation instead of
- *      removing it — clip-path isn't GPU-compositable regardless of
- *      will-change, so growing it forces a real repaint every frame,
- *      contending with the synchronous style recalc the theme flip itself
- *      triggers (tokens.css re-anchors ~15 custom properties on
- *      `data-theme`, cascading to nearly every element on the page).
- *   2. Switching to a STATIC clip-path (set once, here, in a plain
- *      stylesheet rule) plus an animated `transform: scale()` looked right
- *      on paper, but recording it showed the entire, unclipped page
- *      shrinking into a plain rectangle: `::view-transition-new(root)`
- *      silently ignores a non-animated clip-path declaration — it only
- *      respects clip-path when it's part of an animation, a documented
- *      quirk of how this pseudo-element draws into its own stacking
- *      context.
- * The actual fix (theme-toggle.tsx): clip-path rides in the SAME
- * `.animate()` call as transform, satisfying "must be animated to apply,"
- * but with two IDENTICAL keyframes, so nothing about it actually changes
- * frame-to-frame — transform: scale() is the only property genuinely
- * interpolating, and that one is compositor-only. This rule now only needs
- * to disable the API's own default cross-fade.
+ * `will-change: clip-path` on ::view-transition-new(root) was added after a
+ * screen-recording measurement (30fps, frame-by-frame) of two live toggles
+ * showed the exact same one-frame freeze in both: the growing circle's
+ * revealed-area was byte-for-byte identical across two consecutive frames
+ * at the very start of the 500ms animation (t=0 -> t=33ms), immediately
+ * followed by an oversized catch-up jump in the next frame — a genuine
+ * dropped compositor frame, not perceived easing (a real ease-in-out curve
+ * is fastest mid-transition, not stalled at its start, and the measured
+ * per-frame growth deltas here do peak mid-transition and taper normally
+ * toward the end otherwise). clip-path is not GPU-compositable, so animating
+ * it forces a main-thread repaint every frame; that repaint is competing,
+ * in this exact window, with the synchronous style recalc from the theme
+ * flip itself (tokens.css re-anchors ~15 CSS custom properties on
+ * `data-theme`, cascading to nearly every element on the page). will-change
+ * hints the browser to promote this pseudo-element to its own layer ahead
+ * of time so its repaint is isolated from that page-wide recalc instead of
+ * contending with it for the same first frame(s).
+ *
+ * A compositor-only rewrite (static clip-path + animated transform: scale())
+ * was tried and reverted on request: recording it showed the entire,
+ * unclipped page shrinking into a plain rectangle rather than a circle —
+ * `::view-transition-new(root)` silently ignores a non-animated clip-path
+ * declaration, so the static rule never actually took effect. will-change
+ * here is the accepted, imperfect mitigation: it measurably helps without
+ * changing the visual shape, which is what was actually wanted.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  will-change: clip-path;
 }
 
 /**
