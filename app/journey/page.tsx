@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { StemDivider } from "@/components/decor/stem-divider";
 import { JourneyTimeline } from "@/components/journey/journey-timeline";
+import { SilentErrorBoundary } from "@/components/journey/silent-error-boundary";
+import { TulipField } from "@/components/journey/tulip-field";
 import { PageShell, PageTitle } from "@/components/layout/page-shell";
 
 export const metadata: Metadata = {
@@ -11,14 +13,16 @@ export const metadata: Metadata = {
 };
 
 /**
- * Journey (`/journey`) — spec §11.3.
+ * Journey (`/journey`) — spec §11.3, §9.
  *
- * List mode is the whole page today and stays the page's substrate: the
- * Day-5 tulip field (§9) mounts BELOW this timeline as its own
- * `next/dynamic` island, and the scroll-driven stem layer attaches to the
- * markup `JourneyTimeline` already renders. Neither replaces what is here —
- * List mode is the default and the accessible path (§14), so it has to keep
- * working on its own.
+ * List mode is the page's substrate and the accessible path (§14) — nothing
+ * below it depends on what renders after it. The tulip field mounts last,
+ * below the timeline's own final divider, so it reads as the payoff the
+ * whole climb grew toward rather than a separate widget competing with the
+ * story. See ADR-0006 (and its amendment) for why this ships as SVG/CSS
+ * (`TulipField`) rather than the R3F scene the spec document originally
+ * named — no `three`/`@react-three` in the dependency tree, so ordinary
+ * per-route code splitting is enough; no `next/dynamic` needed.
  */
 export default function JourneyPage() {
   return (
@@ -37,9 +41,13 @@ export default function JourneyPage() {
         <JourneyTimeline />
       </PageShell>
 
-      {/* Day 5 (§9): the tulip field mounts below this divider, via
-          next/dynamic so R3F never reaches the Landing/Projects bundles. */}
       <StemDivider />
+
+      <PageShell className="pb-20 sm:pb-28">
+        <SilentErrorBoundary>
+          <TulipField />
+        </SilentErrorBoundary>
+      </PageShell>
     </>
   );
 }

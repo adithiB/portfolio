@@ -338,6 +338,36 @@
   }
 }
 
+/**
+ * The tulip field's fireflies (components/journey/tulip-field.tsx) — spec
+ * §9's "a few glowing firefly points, the one thing night has that day
+ * doesn't." A per-firefly twinkle, staggered via each circle's own
+ * `animation-delay` (set inline, since it varies per instance). Only
+ * rendered at all when `prefers-reduced-motion` is off — `tulip-field.tsx`
+ * checks that in JS before mounting these elements — so this override is
+ * belt-and-suspenders, the same reasoning as `.journey-bud-glow`'s.
+ */
+.journey-field-firefly {
+  animation: journey-field-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes journey-field-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-field-firefly {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* --- Growth-on-scroll: hidden by default, revealed on entry. --- */
 .journey-body {
   opacity: 0;
