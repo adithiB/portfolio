@@ -157,3 +157,64 @@ was verified by code inspection only — the check is an unconditional early
 mounts to nothing under that setting by construction — but actually toggling
 the OS setting and confirming needs the same human pass. Both are flagged in
 `known-issues.md` rather than assumed.
+
+## Amendment, 2026-08-01 (Day 5, continued) — the field, built after all
+
+**Status:** Accepted (amended, not superseded)
+
+The Decision above held for the first half of Day 5: the stem (Rungs 1–3)
+shipped as Journey's whole Signature moment, and the R3F tulip field was not
+attempted. Later the same day, with the stem's join geometry cleaned up and
+its content corrected, the field was revisited — not because the reasoning
+above was *wrong*, but because that reasoning was about risk, and the risk
+picture had changed by the time the field was actually attempted. The stem
+was already shipped and proven; a field attempt that fought back could
+degrade to a designed-not-built entry without losing anything already live —
+the exact protection this ADR's own "Runway" reasoning described the stem
+having relative to Days 1–4, now available to the field relative to the
+stem.
+
+**What shipped:** `components/journey/tulip-field.tsx`, a day/night field
+mounted below the stem's own payoff (Present/bud) — built the same way the
+stem was, not the way spec §9 originally described. SVG, CSS custom
+properties recolored via a plain hex-lerp, and one `requestAnimationFrame`
+loop that runs only for the ~1.5s of an active theme tween, not React Three
+Fiber. `three`/`@react-three` remain absent from the dependency tree; the
+"Why, decided before writing any Day-5 code" reasoning above (runway,
+defensibility, bundle cost) applies exactly as written the first time —
+here it argues for a specific implementation, not against building the
+feature at all.
+
+This reverses one specific Consequence recorded above: "the sun/moon-as-
+theme-toggle idea is dropped, not deferred... there is nothing for it to be
+'in.'" There is now a scene for it to be in. The in-field sun/moon is a real
+focusable `<button>` writing the same shared `next-themes` store the nav's
+`ThemeToggle` does (spec §12) — deliberately *not* wrapped in that control's
+`startViewTransition` circle-reveal, since firing both that page-wide wipe
+and the field's own local tween from the same click would compete for the
+same visual moment. The field reacts to `resolvedTheme` generically
+(wherever the change came from) rather than branching on which control fired
+it: it snaps on mount, under reduced motion, or while not intersecting the
+viewport, and only tweens a change that lands while visible — see the
+component's own doc comment for the full rule and why that satisfies "never
+mid-transition, never replayed" on scroll-in without any special-casing.
+
+**Bundle, measured the same way this ADR measured the stem:** `/journey`
+grew from 2.83 kB (end of Rung 3) → 3.1 kB (the stem-refinement/join-fix
+pass) → 4.8 kB with the field added. Landing (565 B) and Projects (268 B)
+are unchanged in the production build output — the same per-route
+code-splitting argument this ADR already made for the stem covers the field
+too, with no `next/dynamic` needed.
+
+Rung 4 (idle sway, seasonal green progression) remains designed-not-built,
+unaffected by this amendment.
+
+**Verified in the browser** (same non-compositing-tab limitation as above,
+so the tween's *animation* itself still needs a human pass on the deployed
+URL): both sun/moon controls are real, independently-focusable `<button>`s
+correctly exposed in the accessibility tree; clicking the in-field button
+flips `data-theme` and `aria-pressed` and resolves every visual channel
+(sky gradient stops, ground fill, all three tulip-color CSS custom
+properties, sun/moon opacity crossfade) to the exact target palette in one
+step — the expected "snap" path, since `IntersectionObserver` does not fire
+in this environment and the field is therefore never observed as visible.

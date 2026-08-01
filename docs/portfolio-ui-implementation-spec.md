@@ -155,7 +155,7 @@ Default action = **bordered `--brand`** (border + text, transparent fill) with a
 
 ## 9. Signature interaction — the tulip field (Signature tier)
 
-> **Amendment, 2026-08-01 (Day 5):** what actually shipped as Journey's Signature moment is a scroll-coupled growing stem (SVG/CSS, zero new dependencies) — not the R3F tulip field this section describes. See `docs/adr/0006-journey-scroll-stem-not-tulip-field.md` for the decision and why. The prose below is left as the original design intent, not edited to match reality after the fact — same discipline as ADR-0005's own amendments.
+> **Amendment, 2026-08-01 (Day 5):** Journey's Signature moment shipped as two additive layers, both SVG/CSS with zero new dependencies rather than the R3F scene this section describes: a scroll-coupled growing stem (Rungs 1–3), and — after ADR-0006 first decided against it, then revisited that call the same day — the tulip field itself, built below the stem's payoff. **The field is BUILT, not deferred.** See `docs/adr/0006-journey-scroll-stem-not-tulip-field.md` and its amendment for the decision, the reversal, and why both still avoid `three`/`@react-three`. The prose below is left as the original design intent (R3F, `useFrame`, fog), not edited to match the SVG/CSS implementation after the fact — same discipline as ADR-0005's own amendments.
 
 Lives on Journey, beneath the timeline. **Ambient and interaction-driven, not a mode the visitor must enter.**
 

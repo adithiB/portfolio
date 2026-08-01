@@ -3,12 +3,14 @@
 Personal portfolio site — Next.js 15 (App Router), TypeScript, Tailwind v4.
 
 Built on a garden metaphor: felt everywhere through motion and line-work, drawn
-literally in exactly one place (Journey's scroll-coupled growing stem). The
-full design spec is [`docs/portfolio-ui-implementation-spec.md`](docs/portfolio-ui-implementation-spec.md);
+literally in one place (Journey's scroll-coupled growing stem, and the tulip
+field it grows toward). The full design spec is
+[`docs/portfolio-ui-implementation-spec.md`](docs/portfolio-ui-implementation-spec.md);
 it is the source of truth and takes precedence over the other planning docs,
 except where an ADR records a later amendment — see
-[ADR 0006](docs/adr/0006-journey-scroll-stem-not-tulip-field.md) for why
-Journey's signature moment isn't the R3F tulip field spec §9 describes.
+[ADR 0006](docs/adr/0006-journey-scroll-stem-not-tulip-field.md) for why both
+of Journey's signature pieces are SVG/CSS, not the R3F scene spec §9
+describes.
 
 ## Commands
 
@@ -37,7 +39,7 @@ app/
   globals.css       Tailwind <- token bridge, base layer, type scale
   page.tsx          Landing
   projects/         case studies
-  journey/          timeline + the scroll-coupled stem overlay
+  journey/          timeline, the scroll-coupled stem overlay, the tulip field
   playground/       technical toys
   api/chat/         chat widget route handler (server-only, spec §10)
 components/
@@ -45,7 +47,7 @@ components/
   theme/            theme provider + nav toggle
   motion/           Lenis wrapper
   projects/         case-study spine, tab switcher
-  journey/          timeline rail, reveal-on-scroll, the stem scene + its error boundary
+  journey/          timeline rail, reveal-on-scroll, the stem scene, the tulip field, shared error boundary
   chat/             "ask about my work" widget — launcher, panel, cards
 lib/
   fonts.ts          the three self-hosted faces
@@ -77,8 +79,10 @@ Any heavy dependency added to Journey or Playground must load via
 `next/dynamic` on its own route and never reach the Landing or Projects
 bundles — a structural guarantee of the §13 performance budget, not a
 convention. Nothing heavy has been added to either yet: Journey's stem scene
-is plain SVG/CSS (ADR-0006), so ordinary per-route code splitting already
-isolates it without a dynamic import.
+and tulip field are both plain SVG/CSS (ADR-0006 and its amendment), so
+ordinary per-route code splitting already isolates them without a dynamic
+import. `/journey`'s route JS is 4.8 kB; Landing and Projects are unchanged
+at 565 B / 268 B.
 
 ### Decisions
 
@@ -87,7 +91,7 @@ isolates it without a dynamic import.
 - [ADR 0003](docs/adr/0003-lenis-at-shell-root.md) — one Lenis instance, vertical only, unmounted under reduced motion
 - [ADR 0004](docs/adr/0004-chat-widget-guardrails-and-history-pairing.md) — chat widget guardrails: layered rate limiting, bounded tool loop, paired history
 - [ADR 0005](docs/adr/0005-journey-list-mode-as-substrate.md) — Journey List mode is the accessible substrate, not a fallback
-- [ADR 0006](docs/adr/0006-journey-scroll-stem-not-tulip-field.md) — Journey's Signature moment is a scroll-coupled SVG stem, not the spec's R3F tulip field
+- [ADR 0006](docs/adr/0006-journey-scroll-stem-not-tulip-field.md) — Journey's Signature moment is a scroll-coupled SVG stem *and* an SVG/CSS tulip field (amended same day), not the spec's R3F scene
 
 ## Accessibility floor
 
@@ -104,8 +108,8 @@ Two tokens fail WCAG AA as text and are constrained to non-text use —
 ## Status
 
 Days 1–5 of the spec §2 build sequence are live and deployed: Foundation,
-Landing, both Projects case studies, the AI chat widget, and Journey (List
-mode plus the scroll-coupled stem, Signature tier — see ADR-0006 for why
-that isn't spec §9's R3F tulip field). Playground has not been started.
-See `docs/session-notes.md` for the day-by-day account and
-`docs/known-issues.md` for what's still open.
+Landing, both Projects case studies, the AI chat widget, and Journey — List
+mode, the scroll-coupled stem, and the tulip field, all Signature tier (see
+ADR-0006 and its amendment for why none of it is spec §9's R3F scene).
+Playground has not been started. See `docs/session-notes.md` for the
+day-by-day account and `docs/known-issues.md` for what's still open.
