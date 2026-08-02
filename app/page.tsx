@@ -1,7 +1,7 @@
 import { ArrowRight, Leaf } from "lucide-react";
 import Link from "next/link";
 
-import { HeroStem } from "@/components/decor/hero-stem";
+import { HeroPortrait } from "@/components/decor/hero-portrait";
 import { RotatingKicker } from "@/components/decor/rotating-kicker";
 import { StemDivider } from "@/components/decor/stem-divider";
 import { PageShell } from "@/components/layout/page-shell";
@@ -86,10 +86,10 @@ export default function LandingPage() {
             </div>
 
             <div
-              className="animate-grow-in shrink-0 basis-40 sm:basis-48"
+              className="animate-grow-in w-56 shrink-0 sm:w-64 md:w-72"
               style={{ animationDelay: "160ms" }}
             >
-              <HeroStem className="h-auto w-full max-w-56" />
+              <HeroPortrait />
             </div>
           </div>
         </section>
