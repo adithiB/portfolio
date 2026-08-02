@@ -117,6 +117,11 @@ export function leafAngleDeg(tangentDeg: number, side: 1 | -1): number {
  * the caller only has to `translate` to the attachment point and `rotate` by
  * `leafAngleDeg`. Nothing here needs to know where on the page it will land.
  *
+ * Drawn as pure line-art to match the Lucide flowers it shares the stem with —
+ * no fill, one even stroke weight, rounded joins. The leaf and the flower
+ * should look like the same hand made both; a filled leaf beside an outlined
+ * flower reads as two different illustration systems on one drawing.
+ *
  * The outline is drawn base -> tip -> base, which matters: the scene animates
  * this with a stroke-dash offset, so the leaf draws itself outward from the
  * point where it meets the stem rather than fading in on top of it. That is

@@ -45,18 +45,31 @@ const READING_LINE_FRACTION = 0.8;
  * sprout-in animation starts; the window ends exactly at that position, so
  * it finishes the instant the drawn stem tip reaches it. */
 const SPROUT_WINDOW = 0.6;
-/** The stem begins this far BELOW the first node's anchor rather than at it,
- * so the line has a clean origin instead of appearing to be drawn out of
- * whatever sits at the root. */
-const STEM_START_DROP = 16;
-/** Resting fill of a fully-unfurled leaf. Low enough that the leaf still
- *  reads as drawn rather than filled — the site's language is line, not mass. */
-const LEAF_FILL_OPACITY = 0.18;
+/**
+ * The stem used to begin this far BELOW the first node's anchor, so the line
+ * had "a clean origin instead of appearing to be drawn out of whatever sits at
+ * the root". That reasoning expired the moment the root gained a flower of its
+ * own: with a mark sitting at the root anchor, a stem starting 16px under it
+ * reads as detached from the thing it grows out of. It now starts at the
+ * anchor, so the root flower sits ON the stem exactly like every other one.
+ */
+const STEM_START_DROP = 0;
 /** Leaf size, in stage px. One size: every leaf marks the same kind of thing
  *  (a single note point), so varying them would imply a hierarchy that isn't
- *  there. */
-const LEAF_LENGTH = 22;
-const LEAF_HALF_WIDTH = 7;
+ *  there. Scaled up alongside the flowers so the two stay in proportion. */
+const LEAF_LENGTH = 26;
+const LEAF_HALF_WIDTH = 8;
+
+/**
+ * Flower sizes, in px.
+ *
+ * The bloom stays clearly the largest — it is the node the whole stem grows
+ * toward — but every flower grew, because at 20px they read as punctuation on
+ * a long line rather than as the marks the timeline is made of.
+ */
+const MILESTONE_FLOWER = 26;
+const BLOOM_FLOWER = 42;
+const BUD_FLOWER = 22;
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -71,8 +84,10 @@ function smoothstep(value: number, edge0: number, edge1: number): number {
 
 /**
  * The points the stem is drawn through: every milestone from the root to the
- * Present bloom. The first is dropped below the root anchor so the line has a
- * clean origin instead of appearing to sprout out of the root marker itself.
+ * Present bloom. `STEM_START_DROP` is kept as a named offset on the first
+ * point rather than inlined away now that it is 0 — it is the one knob for
+ * where the line begins relative to the root flower, and a future adjustment
+ * should be a value change here, not a structural edit.
  */
 function stemPointsFrom(anchors: readonly MilestoneAnchor[], presentIndex: number): Point[] {
   const root = anchors[0];
@@ -279,8 +294,13 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         (node) => node.dataset.journeyNode as JourneyNodeKind,
       );
       presentIndexRef.current = kinds.indexOf("bloom");
+      // "root" as well as "leaf": the origin node (2002) is a milestone a
+      // reader stops at like any other, and leaving it as the one bare anchor
+      // on the stem made it look skipped rather than deliberate. The bloom and
+      // the bud are excluded here because they render their own, larger marks
+      // further down.
       flowerIndicesRef.current = kinds
-        .map((kind, index) => (kind === "leaf" ? index : -1))
+        .map((kind, index) => (kind === "root" || kind === "leaf" ? index : -1))
         .filter((index) => index !== -1);
 
       if (presentIndexRef.current <= 0) {
@@ -405,8 +425,8 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
 
         // A leaf DRAWS rather than fades: the dash offset runs its outline
         // from base (on the stem) to tip, so it unfurls out of the line as
-        // the stem tip reaches it. The fill follows the same ramp so the
-        // leaf body fills in behind its own outline.
+        // the stem tip reaches it. Stroke only — the leaf is line-art now, to
+        // match the flowers, so there is no fill left to ramp.
         leafPlacementsRef.current.forEach(({ key, atIndex }) => {
           const el = leafRefs.current.get(key);
           if (!el) return;
@@ -414,7 +434,6 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
             (continuousIndex - (atIndex - SPROUT_WINDOW)) / SPROUT_WINDOW,
           );
           el.style.strokeDashoffset = String(1 - t);
-          el.style.fillOpacity = String(t * LEAF_FILL_OPACITY);
         });
 
         const bloomOpen = smoothstep(stemProgress, 0.8, 1);
@@ -526,8 +545,25 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
       data-journey-scene
       className="pointer-events-none absolute inset-0 overflow-visible"
     >
+      {/**
+        * `overflow: visible` is a bug fix, not a preference.
+        *
+        * The stem sits at roughly x=16 in stage space — the width of the rail
+        * column — so a leaf branching to the LEFT crosses x=0 and lands
+        * outside the viewBox. An `<svg>` root clips to its viewport by default
+        * (UA stylesheet `overflow: hidden`), so every left-hand leaf was being
+        * sliced down its midrib, which is exactly what it looked like. The
+        * wrapper div was already `overflow-visible`; the SVG element itself
+        * was not, and that is the one that was doing the clipping.
+        *
+        * Safe against horizontal scroll: the furthest a leaf reaches is
+        * ~23px left of the stem, and the stage sits inside PageShell's own
+        * px-5 (20px) mobile gutter, so the tip stays inside the viewport.
+        * Asserted by measurement after this change, not by arithmetic alone.
+        */}
       <svg
         className="absolute inset-0 h-full w-full"
+        style={{ overflow: "visible" }}
         viewBox={`0 0 ${Math.max(stageSize.width, 1)} ${Math.max(stageSize.height, 1)}`}
         fill="none"
       >
@@ -554,12 +590,15 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
             d={leafPathData(LEAF_LENGTH, LEAF_HALF_WIDTH)}
             transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.angleDeg})`}
             pathLength={1}
-            stroke="var(--brand-soft)"
-            strokeWidth="1.5"
+            // The stem's own colour and the flowers' own stroke weight: one
+            // pen drew all three. Sage read as a separate, weaker material
+            // hanging off a forest-green line.
+            stroke="var(--brand)"
+            strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
-            fill="var(--brand-soft)"
-            style={{ strokeDasharray: 1, strokeDashoffset: 1, fillOpacity: 0 }}
+            fill="none"
+            style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
           />
         ))}
 
@@ -584,25 +623,27 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
             ref={(el) => {
               flowerRefs.current[flowerPosition] = el;
             }}
-            className="absolute text-brand"
+            className="absolute text-accent"
             style={{ ...centeredStyle(anchor.x, anchor.y), opacity: 0 }}
           >
-            <Flower size={20} strokeWidth={1.6} />
+            <Flower size={MILESTONE_FLOWER} strokeWidth={1.6} />
           </span>
         );
       })}
 
-      {/* Markedly larger than the milestone flowers above (34 vs 20) and in
-          --accent rather than --brand: the Present node is what the whole
-          stem grows toward, so it has to land as an arrival rather than as
-          one more mark of the same weight. */}
+      {/* Every flower is --accent now, so the bloom can no longer rely on
+          colour to separate itself from the milestones — it leans entirely on
+          scale (42 vs 26) and on being the one Flower2 among Flowers. That is
+          deliberate: "flowers are accent, stem and leaves are brand" is a
+          rule a viewer can actually infer, where "most flowers are brand but
+          one is accent" is just an exception. */}
       {bloomAnchor ? (
         <span
           ref={bloomRef}
           className="absolute text-accent"
           style={{ ...centeredStyle(bloomAnchor.x, bloomAnchor.y), opacity: 0 }}
         >
-          <Flower2 size={34} strokeWidth={1.5} />
+          <Flower2 size={BLOOM_FLOWER} strokeWidth={1.5} />
         </span>
       ) : null}
 
@@ -612,7 +653,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
           className="absolute text-highlight"
           style={{ ...centeredStyle(budAnchor.x, budAnchor.y), opacity: 0 }}
         >
-          <Flower size={18} strokeWidth={1.5} />
+          <Flower size={BUD_FLOWER} strokeWidth={1.5} />
         </span>
       ) : null}
     </div>
