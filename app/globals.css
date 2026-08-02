@@ -377,6 +377,31 @@
   padding-bottom: 0;
 }
 
+/**
+ * The pacing beat — spec §9's "emotional payoff", set by `journey-timeline.tsx`
+ * on the node preceding the Present bloom and the Future bud.
+ *
+ * A longer run of bare stem before the two nodes that end the story is the
+ * whole mechanism: the reader travels further with nothing to read, and the
+ * arrival lands because it was waited for. Every milestone above them stays on
+ * the regular rhythm, so this reads as two deliberate pauses rather than as
+ * loose spacing.
+ *
+ * padding-BOTTOM on the preceding node, never padding-top on the node itself —
+ * see the comment at the call site: `.journey-segment` derives its end from
+ * `bottom: 0` of the padding box, so top padding would open a gap in the
+ * fallback rail instead of lengthening the stem.
+ */
+.journey-node[data-journey-pause] {
+  padding-bottom: 5.5rem;
+}
+
+@media (min-width: 640px) {
+  .journey-node[data-journey-pause] {
+    padding-bottom: 7.5rem;
+  }
+}
+
 .journey-rail {
   position: absolute;
   inset-block: 0;

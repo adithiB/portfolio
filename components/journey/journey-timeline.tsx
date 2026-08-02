@@ -4,7 +4,51 @@ import { JourneyMotion } from "@/components/journey/journey-motion";
 import { JourneyRail } from "@/components/journey/journey-rail";
 import { JourneyStemScene } from "@/components/journey/journey-stem-scene";
 import { SilentErrorBoundary } from "@/components/journey/silent-error-boundary";
-import { JOURNEY_MILESTONES } from "@/lib/journey";
+import { cn } from "@/lib/cn";
+import { JOURNEY_MILESTONES, type JourneyNodeKind } from "@/lib/journey";
+
+/**
+ * Typographic weight per milestone kind — the pacing layer (design review,
+ * 2026-08-02).
+ *
+ * The page communicated chronology rather than growth: every milestone
+ * rendered at identical weight, so a first line of C in a school lab carried
+ * exactly the same visual claim as converting to full-time, and the Present
+ * node — the thing the whole page grows toward — arrived at the same size as
+ * the eight entries above it. A reader could tell the ORDER of the story but
+ * not its SHAPE.
+ *
+ * `kind` already existed in `lib/journey.ts` and already drove the marker
+ * colour; it just never reached the type. So this adds no new content and no
+ * new data model — it spends information the story was already carrying.
+ *
+ * root  — a seed, not an achievement. Deliberately the quietest thing here.
+ * leaf  — the working milestones; the page's baseline.
+ * bloom — the arrival. The one node allowed to be the largest.
+ * bud   — open, unwritten. Same size as a milestone, never larger than bloom:
+ *         the future should not outweigh the present it grew from.
+ */
+const KIND_TITLE_CLASS: Record<JourneyNodeKind, string> = {
+  root: "text-lg sm:text-xl",
+  leaf: "text-xl sm:text-2xl",
+  bloom: "text-2xl sm:text-3xl",
+  bud: "text-xl sm:text-2xl",
+};
+
+/**
+ * The Present's date label takes --accent, tying the text column to its own
+ * bloom out on the stem. Measured on the rendered element rather than assumed:
+ * --accent on --bg is 5.65:1 light / 5.99:1 dark, both clear of AA's 4.5:1.
+ *
+ * The bud does NOT get the matching --highlight treatment, even though it
+ * would be symmetrical: brass measures 2.76:1 on the light ground (already
+ * recorded in known-issues.md for the bud marker, where it is acceptable
+ * because that marker is aria-hidden decoration). This is real text, so the
+ * same colour is not available to it.
+ */
+const KIND_WHEN_CLASS: Partial<Record<JourneyNodeKind, string>> = {
+  bloom: "text-accent",
+};
 
 /**
  * Journey — List mode (spec §11.3), which is also the accessible path
@@ -59,6 +103,23 @@ export function JourneyTimeline() {
         {JOURNEY_MILESTONES.map((milestone, index) => {
           const { id, kind, when, title, icon, body, link, connector } = milestone;
 
+          /**
+           * A beat before the two nodes that end the story.
+           *
+           * The pause is applied to the node BEFORE, as extra padding-bottom,
+           * rather than as padding-top on the node itself — and that is
+           * load-bearing, not stylistic. `.journey-segment` runs from a
+           * milestone's marker to `bottom: 0` of its padding box, which is
+           * exactly where the next marker starts; that identity is what joins
+           * the segments into one continuous stem with nothing measured in JS.
+           * Padding-top would push the next marker below its own padding box
+           * and open a visible gap in the fallback rail. Extra padding-bottom
+           * simply makes the existing segment longer, which it already
+           * stretches to do.
+           */
+          const nextKind = JOURNEY_MILESTONES[index + 1]?.kind;
+          const pausesAfter = nextKind === "bloom" || nextKind === "bud";
+
           return (
             <li
               key={id}
@@ -66,6 +127,7 @@ export function JourneyTimeline() {
               data-journey-node={kind}
               data-journey-index={index}
               data-journey-id={id}
+              {...(pausesAfter ? { "data-journey-pause": "" } : null)}
               className="journey-node scroll-mt-24"
             >
               <JourneyRail
@@ -75,11 +137,21 @@ export function JourneyTimeline() {
               />
 
               <div className="journey-body">
-                <p className="journey-when font-mono text-label tracking-widest text-text-muted uppercase">
+                <p
+                  className={cn(
+                    "journey-when font-mono text-label tracking-widest uppercase",
+                    KIND_WHEN_CLASS[kind] ?? "text-text-muted",
+                  )}
+                >
                   {when}
                 </p>
 
-                <h2 className="mt-1 font-display text-xl font-semibold text-text sm:text-2xl">
+                <h2
+                  className={cn(
+                    "mt-1 font-display font-semibold text-text",
+                    KIND_TITLE_CLASS[kind],
+                  )}
+                >
                   {title}
                 </h2>
 
