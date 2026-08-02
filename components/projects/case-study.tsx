@@ -8,25 +8,31 @@ import { CASE_STUDY_SECTIONS, caseStudySectionId } from "@/lib/site";
 /**
  * Measure for running prose — spec §6.
  *
- * Every prose block on this page previously ran the full `max-w-6xl` shell
- * width, measured live at 1088px / **124 characters per line**. The
- * comfortable range is 45–75 and the outer limit is about 85: past that the
- * eye loses its return sweep and long-form reading gets genuinely tiring,
- * which is the exact failure mode this page can least afford. Journey's
- * milestone copy already used `max-w-prose`, so this was drift rather than a
- * decision.
+ * Reverted to the full shell width on request (2026-08-02), and the history is
+ * kept here because the trade-off is real and someone will reasonably want to
+ * change it back.
  *
- * Applied to text only. The architecture diagram and the demo screenshots
- * deliberately keep the full shell width — the alternation between narrow
- * text and a wide figure is what gives the page its rhythm, so constraining
- * everything to one column would fix the line length and flatten the page in
- * the same move.
+ * This page originally ran prose at the full `max-w-6xl` width, measured at
+ * 1088px / 124 characters per line, and it was capped to `max-w-prose` (65ch,
+ * ~78 CPL) during the design pass: the comfortable range is 45–75 and the
+ * outer limit is about 85, past which the eye starts losing its return sweep
+ * on long-form reading.
+ *
+ * The cap was removed because of the cost it paid on a wide screen — text
+ * filling a little over half the container leaves a large empty right-hand
+ * column, which reads as an unfinished layout rather than as a considered
+ * measure. That is a legitimate complaint, and on a technical case study read
+ * mostly by engineers, wide measure is a familiar convention (a README renders
+ * about this wide).
+ *
+ * So: full width, with the shell's own gutters as the only constraint. If long
+ * sections ever start feeling tiring to read, the fix is one line — reinstate
+ * a cap here — rather than a re-layout.
  */
-const PROSE_MEASURE = "max-w-prose";
 
 function Prose({ paragraphs }: { paragraphs: readonly string[] }) {
   return (
-    <div className={`${PROSE_MEASURE} space-y-4 text-text-muted`}>
+    <div className="space-y-4 text-text-muted">
       {paragraphs.map((paragraph, index) => (
         <p key={index}>{paragraph}</p>
       ))}
@@ -100,11 +106,11 @@ function Section({
  * Landing's card links plus the AI widget's `link_to_section` tool both
  * depend on the exact strings it produces.
  */
-export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidden: boolean }) {
+export function CaseStudy({ content }: { content: CaseStudyContent }) {
   const { slug, problem, architecture, decisions, tradeoffs, results } = content;
 
   return (
-    <div hidden={hidden} className="space-y-20">
+    <div className="space-y-20">
       <Section slug={slug} index={0}>
         <Prose paragraphs={problem} />
       </Section>
@@ -125,7 +131,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
        * read before finding the link.
        */}
       <Section slug={slug} index={2}>
-        <ul className={`${PROSE_MEASURE} space-y-4`}>
+        <ul className="space-y-4">
           {decisions.map((decision, index) => (
             <li
               key={decision.adrLabel + decision.claim.slice(0, 20)}
@@ -163,7 +169,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
        * and gives this section its own texture.
        */}
       <Section slug={slug} index={3}>
-        <ul className={`${PROSE_MEASURE} space-y-6`}>
+        <ul className="space-y-6">
           {tradeoffs.map((tradeoff, index) => (
             <li key={index} className="border-l-2 border-brand-soft/60 pl-5 text-text-muted">
               {tradeoff}
@@ -221,7 +227,7 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
         <h3 className="mt-10 font-display text-lg font-semibold text-text">
           Résumé bullets
         </h3>
-        <ul className={`${PROSE_MEASURE} mt-3 list-disc space-y-2 pl-5 text-text-muted`}>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-text-muted">
           {results.resumeBullets.map((bullet, index) => (
             <li key={index}>{bullet}</li>
           ))}

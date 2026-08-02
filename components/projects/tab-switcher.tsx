@@ -113,14 +113,32 @@ export function TabSwitcher({
       </div>
 
       {caseStudies.map(({ slug, content }) => (
+        /**
+         * `hidden` belongs on the panel, not on the CaseStudy inside it.
+         *
+         * With it on the child, the inactive panel still rendered its own
+         * `pt-10` around a zero-height child — 40px of empty space that always
+         * existed. Whichever panel came second inherited it as a phantom gap:
+         * measured with Atlas active, the hidden Cogent panel was 40px tall,
+         * and with Cogent active that same 40px sat ABOVE its content, so
+         * Cogent's case study started 40px lower than Atlas's for no reason a
+         * reader could see.
+         *
+         * Hiding the panel itself is also the correct ARIA shape — a tabpanel
+         * is the thing that is hidden — and it changes nothing about the
+         * deep-link contract: both panels stay mounted, and `display: none`
+         * still leaves `offsetParent` null for the layout poll in
+         * chat-cards.tsx.
+         */
         <div
           key={slug}
           role="tabpanel"
           id={`panel-${slug}`}
           aria-labelledby={`tab-${slug}`}
+          hidden={slug !== activeSlug}
           className="pt-10"
         >
-          <CaseStudy content={content} hidden={slug !== activeSlug} />
+          <CaseStudy content={content} />
         </div>
       ))}
     </div>

@@ -93,15 +93,25 @@ export function SiteHeader() {
                           : "text-text-muted hover:text-text",
                       )}
                     >
-                      {label}
-                      {/* The active-route "stem" — a thin brand rule under the label. */}
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "transition-tint absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-brand",
-                          isActive ? "opacity-100" : "opacity-0",
-                        )}
-                      />
+                      {/* The active-route "stem" is scoped to this inner
+                          span, NOT to the link box. The link is `block` so the
+                          whole row is a tap target, which on the mobile
+                          disclosure panel means it spans the full panel width
+                          — so a rule positioned against the link read as a
+                          bottom border on the menu item rather than as an
+                          underline on the word. Anchoring it to an
+                          inline-block wrapper around the label makes it
+                          exactly as wide as the text at every breakpoint. */}
+                      <span className="relative inline-block">
+                        {label}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "transition-tint absolute inset-x-0 -bottom-1 h-0.5 rounded-full bg-brand",
+                            isActive ? "opacity-100" : "opacity-0",
+                          )}
+                        />
+                      </span>
                     </Link>
                   </li>
                 );
