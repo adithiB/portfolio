@@ -100,17 +100,22 @@ export function JourneyTimeline() {
                 ) : null}
 
                 {connector ? (
-                  // `bg-surface`, not `bg-inset`: --text-muted on --inset
-                  // measures 4.46:1 in the light theme, under AA's 4.5:1, and
-                  // this block is real prose rather than chrome. On --surface
-                  // the same pair measures 5.13:1 light / 5.86:1 dark. Same
-                  // class of finding as
-                  // the Day-2 `text-faint` one — caught by measuring the pair
-                  // rather than by looking at it.
-                  <div
-                    data-journey-connector
-                    className="mt-6 max-w-prose rounded-lg border border-border bg-surface p-5"
-                  >
+                  /**
+                   * The bordered card this used to sit in is gone (design
+                   * review, 2026-08-02). Boxed between two milestones, it read
+                   * as a widget parked beside the stem rather than as part of
+                   * the story the stem is telling — and it was the one place
+                   * on the page where the content column stopped being a
+                   * column and became a container.
+                   *
+                   * Each note point now carries `data-journey-note`, and the
+                   * stem scene draws one leaf off the stem at each point's own
+                   * vertical position. So the run between two milestones is a
+                   * sequence of leafed stops rather than one block with a
+                   * single mark beside it — the stem stays visibly alive
+                   * between milestones, which is what this section is for.
+                   */
+                  <div data-journey-connector className="mt-6 max-w-prose">
                     {/* The spaces around the separator are deliberate: without
                         them the accessible name concatenates to
                         "2020 — 2024·University" and a screen reader runs the
@@ -119,13 +124,26 @@ export function JourneyTimeline() {
                       {connector.span} <span aria-hidden="true">&middot;</span>{" "}
                       {connector.title}
                     </h3>
-                    {/* Bullets and the separator inherit --text-muted rather
-                        than taking --brand-soft: sage measures 2.47:1 on this
-                        surface in the light theme, and a list bullet is close
-                        enough to structural to not want to defend that. */}
-                    <ul className="mt-3 list-disc space-y-2 pl-5 text-text-muted">
+                    {/**
+                     * Still a real `<ul>` of `<li>`s — these are a list of
+                     * points and are announced as one. What changed is only
+                     * the marker: `list-none`, because the leaf the scene
+                     * draws at each item's own position IS the bullet now.
+                     * The leaf is `aria-hidden` decoration in a separate
+                     * layer, so nothing about that is load-bearing for
+                     * assistive tech; a screen reader still hears "list, 2
+                     * items".
+                     *
+                     * `border-l` on the list rather than on a card: it keeps
+                     * the visual grouping the box was providing, at a
+                     * fraction of the weight, and it echoes the stem instead
+                     * of competing with it.
+                     */}
+                    <ul className="mt-3 list-none space-y-3 border-l border-border pl-5 text-text-muted">
                       {connector.notes.map((note, noteIndex) => (
-                        <li key={noteIndex}>{note}</li>
+                        <li key={noteIndex} data-journey-note>
+                          {note}
+                        </li>
                       ))}
                     </ul>
                   </div>
