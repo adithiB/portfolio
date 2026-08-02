@@ -274,6 +274,46 @@
 }
 
 /**
+ * `StemMark` (components/decor/stem-mark.tsx) — Landing's closing botanical
+ * mark. Same `pathLength`-normalized stroke-draw as the portrait and the
+ * Journey stem; per-path duration and delay are set inline, since the stagger
+ * is a property of the drawing rather than of the class.
+ *
+ * The resting state is UNDRAWN, and the animation is attached only once the
+ * component has flagged `data-drawn`. That flag is set on intersection, not on
+ * mount: the mark sits about a screen and a half down Landing, so a
+ * mount-triggered draw would finish before anyone scrolled to it.
+ *
+ * Two independent paths to a visible mark if that flag never arrives, because
+ * "undrawn" here means "invisible", which is a worse failure than a missing
+ * flourish:
+ *   1. `scripting: none` — JS disabled at the browser level. Pure CSS, holds
+ *      even though the flag is set from an effect.
+ *   2. `prefers-reduced-motion` and a missing IntersectionObserver are both
+ *      handled in the component itself, which sets `data-drawn` immediately.
+ *      That is deliberate rather than left to the reduce-motion rule below:
+ *      collapsing `animation-duration` does not start an animation that was
+ *      never attached, so CSS alone would leave a reduced-motion visitor with
+ *      a permanently blank space.
+ */
+.stem-mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.stem-mark[data-drawn] path {
+  animation-name: stem-draw;
+  animation-timing-function: var(--ease-standard);
+  animation-fill-mode: forwards;
+}
+
+@media (scripting: none) {
+  .stem-mark path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/**
  * Theme toggle "emerging from the icon" transition (ThemeToggle,
  * components/theme/theme-toggle.tsx) — an explicit amendment to ADR-0002's
  * "snap, not tween" for the nav toggle, requested directly rather than

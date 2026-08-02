@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HeroPortrait } from "@/components/decor/hero-portrait";
 import { RotatingKicker } from "@/components/decor/rotating-kicker";
 import { StemDivider } from "@/components/decor/stem-divider";
+import { StemMark } from "@/components/decor/stem-mark";
 import { PageShell } from "@/components/layout/page-shell";
 import { Reveal } from "@/components/motion/reveal";
 import { caseStudySectionId, EMAIL_HREF, PROJECTS, RESUME_HREF } from "@/lib/site";
@@ -213,27 +214,44 @@ export default function LandingPage() {
        */}
       <PageShell className="py-12 sm:py-16">
         <section aria-labelledby="closing-heading">
-          <h2
-            id="closing-heading"
-            className="font-display text-section font-semibold text-text"
-          >
-            Let&rsquo;s build something thoughtful
-          </h2>
+          {/* Deliberately the same two-column shape as the hero — copy on the
+              left, a single-line botanical mark on the right — so the page
+              bookends: the portrait draws itself in as you arrive, the stem
+              draws itself in as you leave. Same composition, so the closing
+              reads as an intentional counterpart rather than as a third
+              unrelated layout. */}
+          <div className="flex flex-wrap items-center gap-x-12 gap-y-8">
+            <div className="min-w-[280px] flex-1">
+              <h2
+                id="closing-heading"
+                className="font-display text-section font-semibold text-text"
+              >
+                Let&rsquo;s build something thoughtful
+              </h2>
 
-          <p className="mt-4 max-w-prose text-text-muted">
-            I land in Australia in August 2026 with full work rights and no
-            sponsorship required, and I&rsquo;m looking for a frontend or
-            platform team where architecture decisions get discussed rather
-            than inherited.
-          </p>
+              <p className="mt-4 max-w-prose text-text-muted">
+                I land in Australia in August 2026 with full work rights and no
+                sponsorship required, and I&rsquo;m looking for a frontend or
+                platform team where architecture decisions get discussed rather
+                than inherited.
+              </p>
 
-          <a
-            href={EMAIL_HREF}
-            className="transition-interactive mt-6 inline-flex items-center gap-2 rounded-full border border-border-strong px-6 py-3 text-body font-medium text-text hover:border-brand hover:text-brand"
-          >
-            Get in touch
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </a>
+              <a
+                href={EMAIL_HREF}
+                className="transition-interactive mt-6 inline-flex items-center gap-2 rounded-full border border-border-strong px-6 py-3 text-body font-medium text-text hover:border-brand hover:text-brand"
+              >
+                Get in touch
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </a>
+            </div>
+
+            {/* Smaller than the hero portrait (w-56/64/72) on purpose: this is
+                a closing flourish, not the page's illustration, and it should
+                not compete with the CTA sitting beside it. */}
+            <div className="w-28 shrink-0 sm:w-32 md:w-36">
+              <StemMark className="h-auto w-full" />
+            </div>
+          </div>
         </section>
       </PageShell>
     </>
