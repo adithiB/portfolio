@@ -209,13 +209,21 @@ export function ContrastLab() {
                   </div>
                 </td>
                 <td className="py-2 pr-3">
+                  {/* A two-tone swatch, not sample text: an "Aa" rendered in
+                      the pair's real colours would (correctly) trip
+                      Lighthouse's color-contrast audit for the very pairs
+                      this table reports as failing — that's the point being
+                      demonstrated, not a bug, but it's cleaner to show the
+                      failing pair as a colour chip than to ship an actual
+                      illegible glyph. Decorative either way; the ratio and
+                      Pass/Fail badge are the real information. */}
                   <span
                     aria-hidden="true"
-                    className="inline-flex items-center rounded border border-border px-2 py-1 text-label"
-                    style={{ color: pair.fgHex, backgroundColor: pair.bgHex }}
-                  >
-                    Aa
-                  </span>
+                    className="inline-block size-6 rounded border border-border"
+                    style={{
+                      background: `linear-gradient(135deg, ${pair.bgHex} 50%, ${pair.fgHex} 50%)`,
+                    }}
+                  />
                 </td>
                 <td className="py-2 pr-3 font-mono text-text">{pair.ratio.toFixed(2)}:1</td>
                 <td className="py-2">
