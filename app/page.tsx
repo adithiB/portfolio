@@ -6,7 +6,7 @@ import { RotatingKicker } from "@/components/decor/rotating-kicker";
 import { StemDivider } from "@/components/decor/stem-divider";
 import { PageShell } from "@/components/layout/page-shell";
 import { Reveal } from "@/components/motion/reveal";
-import { caseStudySectionId, PROJECTS } from "@/lib/site";
+import { caseStudySectionId, EMAIL_HREF, PROJECTS, RESUME_HREF } from "@/lib/site";
 
 /** Landing (`/`) — spec §11.1. */
 
@@ -36,6 +36,33 @@ export default function LandingPage() {
                 Hi, I&rsquo;m Adithi Balaji.
               </h1>
 
+              {/**
+               * Credibility, placed immediately after the name — the strongest
+               * position on the page and previously unused.
+               *
+               * Audited before this change: the string "Samsung" appeared
+               * NOWHERE on Landing, and neither did any statement of tenure.
+               * Two years shipping micro-frontends and enterprise AI at a real
+               * multinational is the single most load-bearing fact about this
+               * candidate, and it was reachable only by navigating to
+               * /journey. Meanwhile the visa chip — genuinely useful, but the
+               * *second* thing a hiring manager needs — had its own bordered
+               * row above the fold.
+               *
+               * Deliberately plain text rather than a fifth pill: the hero
+               * already carries four skill chips plus the visa chip, and
+               * another rounded outline would read as more chrome rather than
+               * as a stronger claim.
+               */}
+              <p
+                className="animate-grow-in mt-4 font-mono text-label text-text-muted"
+                style={{ animationDelay: "120ms" }}
+              >
+                <span className="text-text">2 years</span> at Samsung
+                Electro-Mechanics <span aria-hidden="true">·</span> Micro-frontends
+                and enterprise AI in production
+              </p>
+
               <p
                 className="animate-grow-in mt-6 max-w-prose text-text-muted"
                 style={{ animationDelay: "160ms" }}
@@ -53,7 +80,7 @@ export default function LandingPage() {
                 {SKILL_CHIPS.map((skill) => (
                   <li
                     key={skill}
-                    className="rounded-full border border-brand-soft/50 px-4 py-2 font-mono text-label text-text-muted"
+                    className="rounded-full border border-brand-soft/50 px-3 py-1.5 font-mono text-label text-text-muted"
                   >
                     {skill}
                   </li>
@@ -61,7 +88,7 @@ export default function LandingPage() {
               </ul>
 
               <div
-                className="animate-grow-in mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-4 py-2 font-mono text-label text-text-muted"
+                className="animate-grow-in mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-3 py-1.5 font-mono text-label text-text-muted"
                 style={{ animationDelay: "240ms" }}
               >
                 <Leaf aria-hidden="true" className="size-3.5 shrink-0 text-brand" />
@@ -71,17 +98,37 @@ export default function LandingPage() {
                 </span>
               </div>
 
+              {/**
+               * Two CTAs, ranked. One filled accent button is spec §5's single
+               * permitted `--accent` fill on this page, so the second action
+               * takes a bordered treatment rather than competing for it —
+               * that difference in weight IS the hierarchy.
+               *
+               * Résumé is the second action because it is the thing a hiring
+               * manager reaches for after the work itself. It was previously
+               * available only in the footer, three full sections below the
+               * point where someone decides they are interested.
+               */}
               <div
-                className="animate-grow-in mt-8"
+                className="animate-grow-in mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
                 style={{ animationDelay: "300ms" }}
               >
                 <Link
                   href="/projects"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-body font-medium text-on-accent transition-colors hover:bg-accent-ink sm:w-auto"
+                  className="transition-interactive inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-body font-medium text-on-accent hover:bg-accent-ink"
                 >
                   View projects
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
+
+                <a
+                  href={RESUME_HREF}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition-interactive inline-flex items-center justify-center gap-2 rounded-full border border-border-strong px-6 py-3 text-body font-medium text-text hover:border-brand hover:text-brand"
+                >
+                  Résumé
+                </a>
               </div>
             </div>
 
@@ -109,36 +156,42 @@ export default function LandingPage() {
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
             {PROJECTS.map(({ slug, name, category, techChips, oneLiner }, index) => (
               <Reveal as="li" key={slug} delayMs={index * 120} className="h-full list-none">
-                  <article className="flex h-full flex-col rounded-lg border border-border bg-surface p-6 transition-transform duration-300 ease-out hover:-translate-y-1">
-                    <p className="font-mono text-label tracking-wide text-accent uppercase">
-                      {category}
-                    </p>
+                {/* The card now *responds* rather than only moving: border and
+                    elevation change with the lift, so the hover reads as the
+                    surface coming forward instead of the box sliding up.
+                    -translate-y-0.5, not -1: paired with a real shadow, half
+                    the travel reads as more lift than the full travel did
+                    alone. */}
+                <article className="transition-interactive flex h-full flex-col rounded-card border border-border bg-surface p-6 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised">
+                  <p className="font-mono text-label tracking-wide text-accent uppercase">
+                    {category}
+                  </p>
 
-                    <h3 className="mt-2 font-display text-xl font-semibold text-text">
-                      {name}
-                    </h3>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-text">
+                    {name}
+                  </h3>
 
-                    <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5">
-                      {techChips.map((tech) => (
-                        <li
-                          key={tech}
-                          className="rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-label text-text-muted"
-                        >
-                          {tech}
-                        </li>
-                      ))}
-                    </ul>
+                  <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5">
+                    {techChips.map((tech) => (
+                      <li
+                        key={tech}
+                        className="rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-label text-text-muted"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
 
-                    <p className="mt-4 text-text-muted">{oneLiner}</p>
+                  <p className="mt-4 text-text-muted">{oneLiner}</p>
 
-                    <Link
-                      href={`/projects#${caseStudySectionId(slug, "problem")}`}
-                      className="mt-6 inline-flex items-center gap-1.5 text-body font-medium text-brand transition-colors hover:text-brand-ink"
-                    >
-                      Case study
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </article>
+                  <Link
+                    href={`/projects#${caseStudySectionId(slug, "problem")}`}
+                    className="transition-tint mt-6 inline-flex items-center gap-1.5 text-body font-medium text-brand hover:text-brand-ink"
+                  >
+                    Case study
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </article>
               </Reveal>
             ))}
           </ul>
@@ -147,9 +200,17 @@ export default function LandingPage() {
 
       <StemDivider />
 
-      {/* Landing's own closing line. Contact links live in the shared shell
-          footer (spec §11.1), so a visitor who arrives on a case study can
-          still reach them without navigating back here. */}
+      {/**
+       * Landing's own closing — spec §11.1. The contact *links* live in the
+       * shared shell footer so a visitor arriving on a case study can still
+       * reach them; this section is Landing-specific copy and one action.
+       *
+       * It previously rendered as a bare <h2> and nothing else: measured at
+       * 38px tall, a heading that promised a call to action and delivered
+       * none, leaving the page to end on a dangling sentence. It now says
+       * what is actually being asked for and offers the single next step,
+       * without restating the footer's four links.
+       */}
       <PageShell className="py-12 sm:py-16">
         <section aria-labelledby="closing-heading">
           <h2
@@ -158,6 +219,21 @@ export default function LandingPage() {
           >
             Let&rsquo;s build something thoughtful
           </h2>
+
+          <p className="mt-4 max-w-prose text-text-muted">
+            I land in Australia in August 2026 with full work rights and no
+            sponsorship required, and I&rsquo;m looking for a frontend or
+            platform team where architecture decisions get discussed rather
+            than inherited.
+          </p>
+
+          <a
+            href={EMAIL_HREF}
+            className="transition-interactive mt-6 inline-flex items-center gap-2 rounded-full border border-border-strong px-6 py-3 text-body font-medium text-text hover:border-brand hover:text-brand"
+          >
+            Get in touch
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </a>
         </section>
       </PageShell>
     </>

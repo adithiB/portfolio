@@ -26,12 +26,22 @@ export type ContactLink = {
 };
 
 /**
+ * Exported separately because Landing's closing section links to it directly
+ * as its one call to action, and the footer lists it among the others. One
+ * constant so the two can't drift to different addresses.
+ */
+export const EMAIL_HREF = "mailto:adithibalaji.dev@gmail.com";
+
+/** Résumé lives in /public and is linked from both the hero and the footer. */
+export const RESUME_HREF = "/resume.pdf";
+
+/**
  * Footer contact links — spec §11.1.
  *
  * Only real destinations are listed — never a dead `#` href.
  */
 export const CONTACT_LINKS: readonly ContactLink[] = [
-  { href: "mailto:adithibalaji.dev@gmail.com", label: "Email" },
+  { href: EMAIL_HREF, label: "Email" },
   {
     href: "https://github.com/adithiB",
     label: "GitHub",
@@ -42,7 +52,7 @@ export const CONTACT_LINKS: readonly ContactLink[] = [
     label: "LinkedIn",
     external: true,
   },
-  { href: "/resume.pdf", label: "Résumé", external: true },
+  { href: RESUME_HREF, label: "Résumé", external: true },
 ] as const;
 
 /**
