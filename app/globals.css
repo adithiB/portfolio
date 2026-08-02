@@ -42,6 +42,21 @@
   --color-on-accent: var(--on-accent);
   --color-highlight: var(--highlight);
   --color-focus: var(--focus);
+  --color-on-brand: var(--on-brand);
+
+  /* Shape, elevation and easing — spec §5's discipline extended (tokens.css).
+     Role-named so they generate `rounded-card`, `shadow-raised`,
+     `ease-standard` etc. rather than colliding with Tailwind's own
+     `--radius-*` / `--shadow-*` scales. */
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-panel: var(--shadow-panel);
+
+  --ease-standard: var(--ease-standard);
+  --ease-exit: var(--ease-exit);
 
   /* Typography — spec §6. Faces are injected by next/font in layout.tsx. */
   --font-display: var(--font-fraunces);
@@ -58,6 +73,38 @@
   --text-body--line-height: 1.65;
   --text-label: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem); /* 12 -> 13px */
   --text-label--line-height: 1.4;
+}
+
+/**
+ * The site's one interaction transition — spec §5's token discipline applied
+ * to motion.
+ *
+ * Replaces the bare `transition-colors` that 41 elements were using, which
+ * silently inherited Tailwind's 150ms and *no easing function at all*
+ * (browser default `ease`). Both are wrong for this site: 150ms is tuned for
+ * a colour swap and reads abrupt the moment anything moves, and an unnamed
+ * default curve is the opposite of §4's "growth, never a bounce".
+ *
+ * One utility rather than three (`transition-colors duration-... ease-...`)
+ * repeated at every call site, because the failure mode being fixed is
+ * exactly that a call site forgets one of the three. Property list is
+ * explicit rather than `transition: all` — `all` would animate layout
+ * properties like width/height on any element that happens to change one,
+ * which is the classic way a "polish" transition becomes a jank source.
+ */
+@utility transition-interactive {
+  transition-property: color, background-color, border-color, outline-color,
+    box-shadow, opacity, transform;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
+}
+
+/** Colour-only swaps that genuinely should stay quick — nav labels, inline
+ *  links. Same curve, shorter clock. */
+@utility transition-tint {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
 }
 
 @layer base {

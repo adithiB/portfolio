@@ -39,6 +39,20 @@
   --on-accent: #fdfbf5;
   --highlight: #b98a3e; /* Brass — rare emphasis only */
   --focus: #3f5137;
+
+  --on-brand: #fdfbf5;
+
+  /**
+   * Elevation. This site's depth language is a border, not a shadow — these
+   * exist only to let an interactive surface *respond* (a card lifting under
+   * the cursor) and to detach the one genuinely floating element, the chat
+   * panel. Anything static keeps its border and no shadow.
+   *
+   * Light: a cool near-black at low alpha. Warm shadows on this cream ground
+   * read as a stain rather than as depth.
+   */
+  --shadow-raised: 0 1px 2px rgb(35 37 32 / 0.04), 0 4px 12px rgb(35 37 32 / 0.06);
+  --shadow-panel: 0 8px 32px rgb(35 37 32 / 0.12), 0 2px 8px rgb(35 37 32 / 0.08);
 }
 
 /**
@@ -70,4 +84,68 @@
   --on-accent: #2e1620;
   --highlight: #d9a860;
   --focus: #8fb07e;
+
+  /* Dark's brand is a LIFTED sage, so the text sitting on a brand fill has to
+     go dark rather than staying near-white — the same flip --on-accent makes. */
+  --on-brand: #1a2015;
+
+  /* Shadows barely read on a forest ground, so dark's carry roughly triple the
+     alpha of light's. Same geometry, re-anchored — the tokens.css rule. */
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.24), 0 4px 12px rgb(0 0 0 / 0.28);
+  --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.44), 0 2px 8px rgb(0 0 0 / 0.32);
+}
+
+/**
+ * Shape and motion — spec §5's discipline extended to the four properties it
+ * never covered.
+ *
+ * Colour and type were tokenized from day one; radius, duration, easing and
+ * elevation were not, and they drifted exactly as far as you'd expect. A live
+ * audit of /projects found four border radii (6/8/16/full px), two transition
+ * durations (150ms on 41 elements, 300ms on one), no easing curve at all on
+ * any of those 41, and shadows appearing only inside the chat widget as two
+ * unrelated Tailwind defaults.
+ *
+ * These are theme-independent, so they sit outside both blocks above rather
+ * than being declared twice. Only --shadow-* re-anchors per theme (above),
+ * because alpha over a cream ground and alpha over a forest ground are not
+ * the same amount of dark.
+ */
+:root {
+  /**
+   * Radius — three steps, each with one job. Values are unchanged from what
+   * the site already rendered; what changes is that they are now nameable, so
+   * a fourth step can't appear by accident.
+   *
+   * Named by ROLE, not by t-shirt size, and deliberately so: `--radius-sm/md/lg`
+   * is Tailwind v4's own theme namespace, and redefining those keys would
+   * silently re-point the stock `rounded-sm`/`rounded-md`/`rounded-lg`
+   * utilities — every one of the 26 cards using `rounded-lg` would have jumped
+   * 8px -> 16px as a side effect of "adding a token". Role names generate
+   * `rounded-control` / `rounded-card` / `rounded-panel`, which collide with
+   * nothing and say what they're for at the call site.
+   */
+  --radius-control: 0.375rem; /* 6px — nav links, inputs, small controls */
+  --radius-card: 0.5rem; /* 8px — cards, diagram nodes, images */
+  --radius-panel: 1rem; /* 16px — the chat panel and its message bubbles */
+
+  /**
+   * Duration. 150ms (Tailwind's default, and what 41 elements were silently
+   * using) is tuned for a colour swap and reads abrupt on anything that
+   * moves. --base is the interactive default; --fast stays for pure colour.
+   */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 400ms;
+  --duration-reveal: 700ms;
+
+  /**
+   * Easing. The site's motion thesis is spec §4's "growth, never a bounce" —
+   * so the standard curve decelerates hard and never overshoots (no
+   * cubic-bezier with a y > 1 control point anywhere in this file). This is
+   * the same curve .journey-marker already used inline; naming it is what
+   * lets everything else match it instead of defaulting to `ease`.
+   */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
 }
