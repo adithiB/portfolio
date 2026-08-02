@@ -103,7 +103,7 @@ function Badge({ pass, label }: { pass: boolean; label: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-label",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-label",
         pass
           ? "border-brand-soft/50 text-brand"
           : "border-accent-ink/40 text-accent-ink",

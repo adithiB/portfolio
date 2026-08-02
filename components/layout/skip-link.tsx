@@ -12,7 +12,7 @@ export function SkipLink() {
   return (
     <a
       href={`#${MAIN_CONTENT_ID}`}
-      className="sr-only rounded-md border border-brand bg-surface px-4 py-2 font-sans text-label text-brand focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
+      className="sr-only rounded-control border border-brand bg-surface px-4 py-2 font-sans text-label text-brand focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
     >
       Skip to content
     </a>

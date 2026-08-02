@@ -144,6 +144,27 @@
   --radius-panel: 1rem; /* 16px — the chat panel and its message bubbles */
 
   /**
+   * Pill padding is NOT tokenized, and that is a decision rather than an
+   * oversight — Tailwind's own `px-*`/`py-*` utilities are already the scale,
+   * and wrapping them in a second set of names would add indirection without
+   * removing a way to get it wrong. What was missing is the rule, so it is
+   * written here:
+   *
+   *   px-6 py-3    primary + secondary buttons (hero CTAs, "Get in touch")
+   *   px-4 py-2    in-context buttons (Playground's "Plant", the skip link)
+   *   px-3 py-1.5  standard chips (skill chips, visa chip, chat link chips,
+   *                the contrast lab's theme toggle)
+   *   px-2.5 py-0.5  dense chips inside a card (project tech chips, the
+   *                  contrast lab's pass/fail badges)
+   *
+   * A live audit on 2026-08-02 found five distinct paddings across this
+   * family, two of which differed from a neighbour by 0.5 spacing units for no
+   * reason at all — hero chips at px-4 py-2 against an otherwise identical
+   * visa chip, and the contrast lab's badges at px-2 py-0.5 against the
+   * identically-sized tech chips. Both were pulled onto the steps above.
+   */
+
+  /**
    * Duration. 150ms (Tailwind's default, and what 41 elements were silently
    * using) is tuned for a colour swap and reads abrupt on anything that
    * moves. --base is the interactive default; --fast stays for pure colour.
