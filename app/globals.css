@@ -131,6 +131,29 @@
   animation: grow-in 700ms ease-out both;
 }
 
+/**
+ * Rotating-kicker word swap (`RotatingKicker`) — transform-only, deliberately
+ * with no `opacity` step. Reusing `grow-in` here was the first pass, but
+ * `grow-in` fades through 0 opacity, and this swap re-fires every ~2.6s for
+ * as long as the hero is mounted, not once like every other `animate-grow-in`
+ * use on the page. Lighthouse's axe-core color-contrast audit caught it
+ * mid-fade against a production build and flagged the kicker text — a real,
+ * recurring low-contrast state, not a snapshot-timing fluke. This keyframe
+ * keeps opacity pinned at 1 throughout so contrast never dips.
+ */
+@keyframes kicker-swap {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-kicker-swap {
+  animation: kicker-swap 400ms ease-out both;
+}
+
 /** Stroke-draw for `HeroStem` — `pathLength="1"` makes this length-agnostic. */
 @keyframes stem-draw {
   from {

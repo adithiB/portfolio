@@ -2,12 +2,20 @@ import { ArrowRight, Leaf } from "lucide-react";
 import Link from "next/link";
 
 import { HeroStem } from "@/components/decor/hero-stem";
+import { RotatingKicker } from "@/components/decor/rotating-kicker";
 import { StemDivider } from "@/components/decor/stem-divider";
 import { PageShell } from "@/components/layout/page-shell";
 import { Reveal } from "@/components/motion/reveal";
 import { caseStudySectionId, PROJECTS } from "@/lib/site";
 
 /** Landing (`/`) — spec §11.1. */
+
+const SKILL_CHIPS = [
+  "Micro-frontends",
+  "AI-integrated systems",
+  "Module Federation",
+  "Observability tooling",
+] as const;
 
 export default function LandingPage() {
   return (
@@ -16,19 +24,16 @@ export default function LandingPage() {
         <section aria-labelledby="hero-heading">
           <div className="flex flex-wrap items-center gap-x-12 gap-y-10">
             <div className="min-w-[280px] flex-1">
-              <p
-                className="animate-grow-in font-mono text-label tracking-widest text-text-muted uppercase"
-                style={{ animationDelay: "0ms" }}
-              >
-                Frontend / Platform Engineer
-              </p>
+              <div className="animate-grow-in" style={{ animationDelay: "0ms" }}>
+                <RotatingKicker />
+              </div>
 
               <h1
                 id="hero-heading"
                 className="animate-grow-in mt-4 max-w-xl font-display text-hero font-semibold text-text"
                 style={{ animationDelay: "80ms" }}
               >
-                Module Federation · AI-Integrated Systems · AWS
+                Hi, I&rsquo;m Adithi Balaji.
               </h1>
 
               <p
@@ -41,9 +46,23 @@ export default function LandingPage() {
                 that shaped it, not just the finished shape.
               </p>
 
+              <ul
+                className="animate-grow-in mt-6 flex max-w-full flex-wrap gap-2"
+                style={{ animationDelay: "200ms" }}
+              >
+                {SKILL_CHIPS.map((skill) => (
+                  <li
+                    key={skill}
+                    className="rounded-full border border-brand-soft/50 px-4 py-2 font-mono text-label text-text-muted"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+
               <div
-                className="animate-grow-in mt-6 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-4 py-2 font-mono text-label text-text-muted"
-                style={{ animationDelay: "220ms" }}
+                className="animate-grow-in mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-4 py-2 font-mono text-label text-text-muted"
+                style={{ animationDelay: "240ms" }}
               >
                 <Leaf aria-hidden="true" className="size-3.5 shrink-0 text-brand" />
                 <span>
@@ -54,7 +73,7 @@ export default function LandingPage() {
 
               <div
                 className="animate-grow-in mt-8"
-                style={{ animationDelay: "280ms" }}
+                style={{ animationDelay: "300ms" }}
               >
                 <Link
                   href="/projects"
