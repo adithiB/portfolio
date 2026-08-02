@@ -159,8 +159,8 @@ export function ContrastLab() {
               aria-pressed={active}
               onClick={() => setTheme(mode)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-label capitalize transition-colors",
-                active ? "bg-brand text-on-accent" : "text-text-muted hover:text-text",
+                "transition-tint rounded-full px-3 py-1.5 text-label capitalize",
+                active ? "bg-brand text-on-brand" : "text-text-muted hover:text-text",
               )}
             >
               {mode}

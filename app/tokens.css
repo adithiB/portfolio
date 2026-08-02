@@ -28,6 +28,20 @@
   --border-strong: #d0c7b0;
   --text: #232520;
   --text-muted: #6e6a5e;
+  /**
+   * DECORATIVE ONLY — never put real text on this.
+   *
+   * It measures 2.83:1 on --bg in light and 3.73:1 in dark, both under WCAG
+   * AA's 4.5:1 floor for text. Every past instance of this bug looked fine in
+   * a light-mode eyeball check and failed silently in dark, which is why the
+   * rule is written here rather than left to be rediscovered: the footer, the
+   * L-system status line and the contrast lab's own caption all reached for
+   * it and all had to be moved to --text-muted (4.80:1 light / 6.40:1 dark).
+   *
+   * As of 2026-08-02 nothing renders with it. Playground's contrast lab still
+   * *reports* on it, which is the one correct use — it exists to show the
+   * failing number, not to display copy.
+   */
   --text-faint: #96907f;
 
   --brand: #3f5137; /* Forest — interactive chrome */

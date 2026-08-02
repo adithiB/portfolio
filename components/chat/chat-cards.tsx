@@ -98,7 +98,7 @@ export function ChipRow({ chips }: { chips: readonly LinkChip[] }) {
           <Link
             href={chip.href}
             onClick={(event) => handleClick(event, chip.href)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-brand-soft/50 bg-surface px-3 py-1.5 text-label font-medium text-brand transition-colors hover:border-brand hover:text-brand-ink"
+            className="transition-tint inline-flex items-center gap-1.5 rounded-full border border-brand-soft/50 bg-surface px-3 py-1.5 text-label font-medium text-brand hover:border-brand hover:text-brand-ink"
           >
             {chip.label}
             <ArrowRight aria-hidden="true" className="size-3" />
@@ -126,14 +126,14 @@ function Card({
         // border-strong so the card reads as a card against bg, not just a
         // colored bar — kept as separate directional utilities (not a
         // shorthand `border-{color}`) so the two colors can't collide.
-        "flex items-start gap-2.5 rounded-lg border-y border-r border-l-4 border-border-strong bg-surface px-4 py-3",
+        "flex items-start gap-2.5 rounded-card border-y border-r border-l-4 border-border-strong bg-surface px-4 py-3",
         borderClassName,
       )}
     >
       <span aria-hidden="true" className="mt-0.5 shrink-0 text-text-muted">
         {icon}
       </span>
-      <p className="text-sm text-text-muted">{children}</p>
+      <p className="text-body text-text-muted">{children}</p>
     </div>
   );
 }
@@ -178,7 +178,7 @@ export function ThinkingIndicator() {
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className="size-1.5 animate-pulse rounded-full bg-text-faint"
+            className="size-1.5 animate-pulse rounded-full bg-text-muted"
             style={{ animationDelay: `${i * 150}ms` }}
           />
         ))}

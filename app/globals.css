@@ -152,8 +152,20 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      /**
+       * `animation-delay` matters as much as duration here, and its absence
+       * was a tracked bug (docs/known-issues.md, found 2026-08-02 building the
+       * hero portrait). Collapsing duration alone still lets a set of
+       * staggered elements appear one by one across the whole delay range,
+       * each snapping in instantly — which is a motion event unfolding over
+       * time, exactly what the reduce request asks not to have. The portrait
+       * worked around it locally with `animation: none`; this closes it for
+       * every other staggered element, including Landing's hero copy.
+       */
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }
@@ -175,7 +187,7 @@
 }
 
 .animate-grow-in {
-  animation: grow-in 700ms ease-out both;
+  animation: grow-in var(--duration-reveal) var(--ease-standard) both;
 }
 
 /**
@@ -198,10 +210,19 @@
 }
 
 .animate-kicker-swap {
-  animation: kicker-swap 400ms ease-out both;
+  animation: kicker-swap var(--duration-slow) var(--ease-standard) both;
 }
 
-/** Stroke-draw for `HeroStem` — `pathLength="1"` makes this length-agnostic. */
+/**
+ * Shared stroke-draw keyframe — `pathLength="1"` makes it length-agnostic, so
+ * one keyframe serves paths of any real length. Consumed by
+ * `.animate-portrait-stroke` below.
+ *
+ * The `.animate-stem` class that used to sit here was removed with its only
+ * consumer, `components/decor/hero-stem.tsx` — that component was replaced by
+ * `HeroPortrait` and had been imported by nothing since. The keyframe stays
+ * because the portrait still uses it.
+ */
 @keyframes stem-draw {
   from {
     stroke-dashoffset: 1;
@@ -209,12 +230,6 @@
   to {
     stroke-dashoffset: 0;
   }
-}
-
-.animate-stem {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: stem-draw 900ms ease-out forwards;
 }
 
 /**
@@ -488,14 +503,19 @@
 }
 
 /* --- Growth-on-scroll: hidden by default, revealed on entry. --- */
+/* The always-visible half of the reveal — token-driven, unlike the two rules
+   below it. */
 .journey-body {
   opacity: 0;
   transform: translateY(0.75rem);
   transition:
-    opacity 600ms ease-out,
-    transform 600ms ease-out;
+    opacity var(--duration-reveal) var(--ease-standard),
+    transform var(--duration-reveal) var(--ease-standard);
 }
 
+/* Fallback-layer only: hidden outright once the stem scene is drawing (see
+   `[data-journey-scene-active]` below), so its raw timings are deliberately
+   left alone rather than churned onto tokens for no visible effect. */
 .journey-marker {
   opacity: 0;
   /* Sprouts out of the stem rather than fading in place — the §4 "growth,

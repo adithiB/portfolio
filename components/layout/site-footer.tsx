@@ -33,7 +33,7 @@ export function SiteFooter() {
                   {...(external
                     ? { target: "_blank", rel: "noreferrer" }
                     : null)}
-                  className="rounded-md text-label text-text-muted transition-colors hover:text-brand"
+                  className="transition-tint rounded-control text-label text-text-muted hover:text-brand"
                 >
                   {label}
                 </a>

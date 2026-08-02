@@ -276,7 +276,7 @@ export function LSystemGrower() {
     <div>
       <div
         ref={containerRef}
-        className="h-64 w-full overflow-hidden rounded-md border border-border bg-inset"
+        className="h-64 w-full overflow-hidden rounded-card border border-border bg-inset"
       >
         <canvas ref={canvasRef} aria-hidden="true" className="block" />
       </div>
@@ -325,7 +325,7 @@ export function LSystemGrower() {
       <button
         type="button"
         onClick={plant}
-        className="mt-4 inline-flex items-center gap-2 rounded-full border border-brand px-4 py-2 text-body font-medium text-brand transition-colors hover:bg-brand hover:text-on-accent"
+        className="transition-interactive mt-4 inline-flex items-center gap-2 rounded-full border border-brand px-4 py-2 text-body font-medium text-brand hover:bg-brand hover:text-on-brand"
       >
         Plant
       </button>

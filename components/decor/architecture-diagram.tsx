@@ -26,7 +26,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
             {tier.nodes.map((node) => (
               <div
                 key={node.id}
-                className="min-w-40 flex-1 rounded-lg border border-border-strong bg-inset px-4 py-3 text-center sm:flex-none"
+                className="min-w-40 flex-1 rounded-card border border-border-strong bg-inset px-4 py-3 text-center sm:flex-none"
               >
                 <p className="font-mono text-label font-medium text-text">{node.label}</p>
                 {node.sublabel ? (

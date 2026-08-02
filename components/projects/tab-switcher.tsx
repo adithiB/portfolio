@@ -95,7 +95,7 @@ export function TabSwitcher({
               aria-controls={`panel-${slug}`}
               onClick={() => setActiveSlug(slug)}
               className={cn(
-                "relative px-4 py-3 font-display text-lg font-semibold transition-colors",
+                "transition-tint relative px-4 py-3 font-display text-lg font-semibold",
                 isActive ? "text-brand" : "text-text-muted hover:text-text",
               )}
             >
@@ -103,7 +103,7 @@ export function TabSwitcher({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute inset-x-4 -bottom-px h-0.5 rounded-full bg-brand transition-opacity",
+                  "transition-tint absolute inset-x-4 -bottom-px h-0.5 rounded-full bg-brand",
                   isActive ? "opacity-100" : "opacity-0",
                 )}
               />

@@ -24,7 +24,14 @@ export function ChatLauncher({
       aria-controls={panelId}
       aria-label={isOpen ? "Close chat" : "Ask about my work"}
       onClick={onToggle}
-      className="fixed right-5 bottom-5 z-50 inline-flex size-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-lg transition-transform hover:scale-105 hover:bg-accent-ink sm:right-8 sm:bottom-8"
+      /**
+       * `hover:scale-105` was removed rather than retuned. It was the only
+       * scale-on-hover left on the site, and a control that inflates under
+       * the cursor reads as a toy next to the rest of the interaction
+       * language — everything else here responds with colour and elevation.
+       * The shadow lift now carries the affordance instead.
+       */
+      className="transition-interactive fixed right-5 bottom-5 z-50 inline-flex size-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-raised hover:bg-accent-ink hover:shadow-panel sm:right-8 sm:bottom-8"
     >
       {isOpen ? (
         <X aria-hidden="true" className="size-6" />

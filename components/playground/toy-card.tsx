@@ -17,7 +17,7 @@ export function ToyCard({
   children: React.ReactNode;
 }) {
   return (
-    <article className="rounded-lg border border-border bg-surface p-6 transition-transform duration-300 ease-out hover:-translate-y-1">
+    <article className="transition-interactive rounded-card border border-border bg-surface p-6 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised">
       <h2 className="font-display text-lg font-semibold text-text">{title}</h2>
       <p className="mt-1.5 text-body text-text-muted">{description}</p>
       <div className="mt-5">{children}</div>

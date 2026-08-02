@@ -92,7 +92,7 @@ export function JourneyTimeline() {
                 {link ? (
                   <Link
                     href={link.href}
-                    className="mt-4 inline-flex items-center gap-1.5 text-body font-medium text-brand transition-colors hover:text-brand-ink"
+                    className="transition-tint mt-4 inline-flex items-center gap-1.5 text-body font-medium text-brand hover:text-brand-ink"
                   >
                     {link.label}
                     <span aria-hidden="true">&rarr;</span>

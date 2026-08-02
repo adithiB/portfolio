@@ -137,7 +137,7 @@ export function ThemeToggle() {
       aria-label="Dark theme"
       aria-pressed={mounted ? isDark : undefined}
       onClick={handleClick}
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-text-muted transition-colors hover:border-border-strong hover:text-brand"
+      className="transition-tint inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-text-muted hover:border-border-strong hover:text-brand"
     >
       <Sun aria-hidden="true" className="size-4 dark:hidden" />
       <Moon aria-hidden="true" className="hidden size-4 dark:block" />

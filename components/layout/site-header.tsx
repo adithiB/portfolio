@@ -56,7 +56,7 @@ export function SiteHeader() {
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link
           href="/"
-          className="font-display text-xl font-semibold text-text transition-colors hover:text-brand"
+          className="transition-tint font-display text-xl font-semibold text-text hover:text-brand"
         >
           {SITE_NAME}
         </Link>
@@ -80,7 +80,7 @@ export function SiteHeader() {
                       href={href}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "relative block rounded-md px-3 py-2 text-label tracking-wide transition-colors",
+                        "transition-tint relative block rounded-control px-3 py-2 text-label tracking-wide",
                         isActive
                           ? "text-brand"
                           : "text-text-muted hover:text-text",
@@ -91,7 +91,7 @@ export function SiteHeader() {
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "absolute inset-x-3 bottom-1 h-px rounded-full bg-brand transition-opacity",
+                          "transition-tint absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-brand",
                           isActive ? "opacity-100" : "opacity-0",
                         )}
                       />
@@ -111,7 +111,7 @@ export function SiteHeader() {
             aria-controls={menuId}
             aria-label="Navigation menu"
             onClick={() => setIsMenuOpen((open) => !open)}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-text-muted transition-colors hover:border-border-strong hover:text-brand md:hidden"
+            className="transition-tint inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-text-muted hover:border-border-strong hover:text-brand md:hidden"
           >
             {isMenuOpen ? (
               <X aria-hidden="true" className="size-4" />

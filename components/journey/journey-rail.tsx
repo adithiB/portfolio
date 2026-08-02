@@ -19,7 +19,7 @@ import type { JourneyNodeKind } from "@/lib/journey";
  * stretch; `vector-effect="non-scaling-stroke"` is what stops the stroke
  * from being stretched with it. `pathLength={1}` normalizes the draw-in so
  * the dash math doesn't depend on the segment's real length — the same trick
- * HeroStem uses.
+ * `HeroPortrait` and the stem scene both use.
  */
 
 const MARKER_STYLES: Record<JourneyNodeKind, string> = {
