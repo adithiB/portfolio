@@ -122,7 +122,7 @@ A Next.js site presenting both projects as case studies, with an embedded **"ask
 - Home: name, one-line positioning, work-rights callout
 - Atlas case study: problem → architecture diagram → key decisions (linked ADRs) → demo GIF → resume-bullet summary
 - Cogent-AI case study: same structure, "why I rejected DynamoDB" / "why cost-capped AI feature" front and center
-- Skills section organized by demand category (platform engineering, cloud/AWS, AI integration, modern frontend, security-by-design), not a flat tag list
+- Skills section organized by demand category (platform engineering, cloud infrastructure, AI integration, modern frontend, security-by-design), not a flat tag list
 - Resume (view + download), contact
 - The chat widget, available site-wide
 
@@ -135,10 +135,21 @@ A Next.js site presenting both projects as case studies, with an embedded **"ask
 | Demand category | Where it's demonstrated |
 |---|---|
 | Platform engineering | Atlas — Module Federation, K8s/kind, ArgoCD, per-module CI/CD |
-| Cloud infrastructure (AWS) | Netlify + Render, origin-allow-listed SRI-checked module registry (Atlas); Vercel + Render + Neon, DynamoDB evaluated and rejected — ADR-0002 (Cogent-AI). **Flagged 2026-07-31: neither project actually uses AWS in what shipped** (Atlas planned Cognito, built a dev-IdP stub instead — ADR-0007; Cogent planned Lambda, built a single NestJS ingestion path instead) — worth a decision on whether this row still earns the "(AWS)" keyword or should read as "cloud infrastructure" generically. |
+| Cloud infrastructure | Netlify + Render, origin-allow-listed SRI-checked module registry (Atlas); Vercel + Render + Neon, DynamoDB evaluated and rejected — ADR-0002 (Cogent-AI). |
 | AI integration / AI-literacy | Atlas's AI-assistant remote, Cogent-AI's NL-query assistant, portfolio site's chat widget — three separate implementations |
 | Modern frontend (React + TypeScript) | Both projects pair React alongside Angular, signaling range without diluting Angular depth |
 | Security-by-design | Woven through both projects' ADRs — SRI/version pinning, least-privilege IAM, RBAC at the query layer, JWT design |
+
+> **Corrected 2026-08-02.** This row previously read "Cloud infrastructure
+> (AWS)" — flagged 2026-07-31 as a discrepancy (below) and left unresolved
+> pending a decision. Decision made: dropped the "(AWS)" keyword outright
+> rather than generalizing to another cloud claim, matching how the same
+> wording was already fixed the same day in the Landing hero, the chat
+> widget's grounding text, and the site's meta description. Neither project
+> actually uses AWS in what shipped — Atlas planned Cognito, built a dev-IdP
+> stub instead (ADR-0007); Cogent planned Lambda, built a single NestJS
+> ingestion path instead. What's in the row now (Netlify/Vercel/Render/Neon,
+> the DynamoDB evaluation) is what was actually built.
 
 A dedicated third project purely for security or data engineering isn't realistic alongside the above in 40 days — folding that narrative into Atlas and Cogent-AI's documentation captures most of the resume value without extra build time.
 
@@ -187,7 +198,10 @@ Spend at least as much time commenting thoughtfully on others' posts (AU recruit
 
 ## Resume & Cover Letter Positioning
 
-**Headline (LinkedIn + resume):** "Frontend / Platform Engineer — Module Federation, AI-Integrated Systems, AWS" — specific, not "frontend developer." Specificity is what current AU market guidance names as the actual differentiator, both for human recruiters and ATS keyword matching.
+**Headline (LinkedIn + resume):** "Frontend / Platform Engineer — Module Federation, AI-Integrated Systems" — specific, not "frontend developer." Specificity is what current AU market guidance names as the actual differentiator, both for human recruiters and ATS keyword matching.
+
+> **Corrected 2026-08-02.** Dropped "AWS" from the end of this headline —
+> same correction as the skills-mapping table above, made the same day.
 
 **Cover letter:** lead with MATES visa / full work-rights status in the first two sentences — genuine practical advantage, remove the friction point immediately. Tailor the rest per job description using its actual keywords rather than reusing one generic template.
 
