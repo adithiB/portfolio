@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s · Adithi Balaji",
   },
   description:
-    "Frontend / Platform Engineer working in Module Federation, AI-integrated systems, and AWS.",
+    "Frontend / Platform Engineer working in Module Federation and AI-integrated systems.",
 };
 
 export default function RootLayout({

@@ -24,7 +24,7 @@ Relocation: Moving to Australia on a MATES (Subclass 403) visa — full work rig
 
 Contact: email adithibalaji.dev@gmail.com, GitHub github.com/adithiB, LinkedIn linkedin.com/in/adithibalaji, résumé available on the site (/resume.pdf).
 
-Positioning: "Frontend / Platform Engineer — Module Federation, AI-Integrated Systems, AWS." Specificity over generic "frontend developer" framing.
+Positioning: "Frontend / Platform Engineer — Module Federation, AI-Integrated Systems." Specificity over generic "frontend developer" framing.
 
 Career highlights at Samsung Electro-Mechanics: team placed first at the company Tech Forum; nominated Quarter's Best Performer; built the PADO Model Store, a Module Federation platform in production use.
 
