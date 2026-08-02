@@ -326,6 +326,42 @@
 }
 
 /**
+ * Sticky header separator — appears only once the page has scrolled, driven by
+ * `data-scrolled` on <html> (components/layout/scroll-sentinel.tsx).
+ *
+ * At the top of a page the header borders nothing, so the line is pure noise;
+ * once content is passing underneath, the same line is what keeps the nav
+ * legible against it. The shadow is --shadow-raised, the same elevation a card
+ * takes on hover — the header lifting off the page is the same idea as a card
+ * lifting off it, so it should be the same amount of lift.
+ *
+ * The background is fully opaque in BOTH states. This is deliberately not a
+ * blur: glassmorphism is on the §16 anti-pattern list, and nothing here
+ * changes that.
+ */
+.site-header {
+  border-bottom-color: transparent;
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+:root[data-scrolled] .site-header {
+  border-bottom-color: var(--border);
+  box-shadow: var(--shadow-raised);
+}
+
+/* No scripting: `data-scrolled` can never be set, so don't depend on it —
+   fall back to the border being permanently present, which is exactly what
+   this header did before. Same belt-and-braces reasoning as the Journey
+   reveal's own `scripting: none` path below. */
+@media (scripting: none) {
+  .site-header {
+    border-bottom-color: var(--border);
+  }
+}
+
+/**
  * Journey — List mode (spec §11.3), the stem/leaf layout and its light
  * growth-on-scroll.
  *

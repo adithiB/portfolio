@@ -213,7 +213,12 @@ export function CaseStudy({ content, hidden }: { content: CaseStudyContent; hidd
           ))}
         </ul>
 
-        <h3 className="mt-10 font-mono text-label tracking-widest text-text-muted uppercase">
+        {/* Promoted from a 12.7px mono caps label. It sat under a 24px <h2> at
+            a fifth of its size and read as a caption rather than as the
+            sub-section it is — the weakest heading on the page, and one a
+            recruiter actually wants to find. 18px display keeps the hierarchy
+            unambiguous (h2 24 > h3 18 > body 16.7) without competing. */}
+        <h3 className="mt-10 font-display text-lg font-semibold text-text">
           Résumé bullets
         </h3>
         <ul className={`${PROSE_MEASURE} mt-3 list-disc space-y-2 pl-5 text-text-muted`}>

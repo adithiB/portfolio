@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ChatWidget } from "@/components/chat/chat-widget";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { ScrollSentinel } from "@/components/layout/scroll-sentinel";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
@@ -41,6 +42,7 @@ export default function RootLayout({
                 labelled ("Primary" / "Contact"), which is what keeps them
                 individually addressable to a screen reader. */}
             <SkipLink />
+            <ScrollSentinel />
             <SiteHeader />
             {/* tabIndex={-1} so the skip link can actually move focus here.
                 Without it some browsers scroll to the anchor but leave focus in

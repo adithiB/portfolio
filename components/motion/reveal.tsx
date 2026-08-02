@@ -63,7 +63,11 @@ export function Reveal({
       ref={ref}
       style={delayMs && !skipMotion ? { transitionDelay: `${delayMs}ms` } : undefined}
       className={cn(
-        !skipMotion && "transition-[opacity,transform] duration-700 ease-out",
+        // Tokens, not `duration-700 ease-out`: this was the last place on the
+        // site still running Tailwind's default curve, which measured as a
+        // different cubic-bezier from the one everything else had moved to.
+        !skipMotion &&
+          "transition-[opacity,transform] duration-(--duration-reveal) ease-standard",
         !skipMotion && (revealed ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"),
         className,
       )}

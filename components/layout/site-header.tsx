@@ -24,6 +24,13 @@ import { isActiveRoute, NAV_LINKS, SITE_NAME } from "@/lib/site";
  *
  * Solid `bg-bg`, not a translucent blur: glassmorphism is on the §16
  * anti-pattern list.
+ *
+ * The bottom border is no longer always on. At the very top of a page it
+ * separated the header from nothing, drawing a line across the design for no
+ * reason; it now fades in once content is actually travelling underneath
+ * (`.site-header` in globals.css, driven by `ScrollSentinel`). That is the
+ * §11.1 "disappear into the experience" behaviour, and it is not
+ * glassmorphism — the background stays fully opaque in both states.
  */
 export function SiteHeader() {
   const pathname = usePathname();
@@ -52,7 +59,7 @@ export function SiteHeader() {
   }, [isMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg">
+    <header className="site-header sticky top-0 z-40 border-b bg-bg">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link
           href="/"
