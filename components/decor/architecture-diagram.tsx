@@ -102,14 +102,43 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
                   diagram rather than reading as a second, unrelated list. */}
               <p className="font-mono text-label font-medium text-text">{group.from}</p>
 
-              {/* border-l, matching Journey's connector notes and the case
-                  study's own tradeoff list — the site already uses a hairline
-                  rule to mean "these belong to the thing above". */}
-              <ul className="mt-2 space-y-1.5 border-l border-border pl-4">
+              {/**
+                * The `<ul>` is the grid and each `<li>` is `display: contents`
+                * at sm+, rather than each row being its own grid. Per-row
+                * grids can only align by hardcoding a column width, which
+                * forces a guess at the longest endpoint; one shared grid lets
+                * `auto` size the columns to the real content, so target,
+                * mechanism and note line up down the whole group with no magic
+                * numbers.
+                *
+                * `display: contents` removes the `<li>` box, which in other
+                * circumstances would be an accessibility problem — several
+                * browsers drop list semantics for a contents-display list
+                * item. It is safe here specifically because this entire
+                * subtree is `aria-hidden`: the accessible version of this
+                * diagram is the `sr-only` sentence below, which is unaffected.
+                * If this block ever stops being aria-hidden, this has to go.
+                *
+                * border-l matches Journey's connector notes and the case
+                * study's own tradeoff list — the site already uses a hairline
+                * rule to mean "these belong to the thing above".
+                */}
+              <ul className="mt-2 space-y-1.5 border-l border-border pl-4 sm:grid sm:grid-cols-[auto_auto_1fr] sm:gap-x-5 sm:gap-y-1.5 sm:space-y-0">
                 {group.edges.map((edge) => (
                   <li
                     key={`${edge.from}-${edge.to}-${edge.label}`}
-                    className="font-mono text-label text-text-muted sm:grid sm:grid-cols-[minmax(0,11rem)_1fr] sm:gap-x-4"
+                    /**
+                      * `flex flex-col` below sm, `contents` at sm+.
+                      *
+                      * Not cosmetic: without it the three cells are inline
+                      * siblings on mobile, and JSX strips the whitespace
+                      * between adjacent elements — so the mechanism and its
+                      * note rendered butted together as
+                      * "GET /api/module-registryHttpOnly cookie, role-filtered".
+                      * Stacking them is also simply the right mobile layout for
+                      * a three-part row at 375px.
+                      */
+                    className="flex flex-col font-mono text-label text-text-muted sm:contents"
                   >
                     <span className="flex items-baseline gap-1.5 text-text">
                       <span aria-hidden="true" className="text-text-muted">
@@ -117,10 +146,21 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
                       </span>
                       {edge.to}
                     </span>
-                    {/* An empty label is real in the data — Cogent's api -> db
-                        edge carries none — so the row has to survive it
-                        without leaving a dangling separator behind. */}
-                    {edge.label ? <span className="min-w-0">{edge.label}</span> : null}
+                    {/**
+                      * Both cells always render, even when empty — Cogent's
+                      * `api -> db` edge genuinely has no label at all. With
+                      * `display: contents` the grid places children directly,
+                      * so a conditionally-omitted cell would shift every
+                      * following row's columns out of alignment rather than
+                      * simply leaving a gap.
+                      */}
+                    <span className="min-w-0">{edge.label}</span>
+                    {/* --text against the label's --text-muted. Atlas's
+                        "no SRI hook" on the two Angular remotes versus
+                        "SRI-enforced" on the React one is a deliberate
+                        architectural asymmetry, and it was invisible while
+                        both halves shared one muted string. */}
+                    <span className="min-w-0 text-text">{edge.note}</span>
                   </li>
                 ))}
               </ul>
@@ -133,7 +173,13 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
         Architecture diagram. Components:{" "}
         {diagram.tiers.flatMap((t) => t.nodes.map((n) => n.label)).join(", ")}. Connections:{" "}
         {diagram.edges
-          .map((e) => `${e.from} to ${e.to}${e.label ? ` (${e.label})` : ""}`)
+          .map((e) => {
+            // label and note are one spoken phrase again here — the split is a
+            // visual affordance, and a screen reader gains nothing from having
+            // the qualifier announced as a separate fragment.
+            const detail = [e.label, e.note].filter(Boolean).join(", ");
+            return `${e.from} to ${e.to}${detail ? ` (${detail})` : ""}`;
+          })
           .join("; ")}
         .
       </span>

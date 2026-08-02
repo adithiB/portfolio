@@ -16,7 +16,27 @@ export type DiagramTier = {
 export type DiagramEdge = {
   readonly from: string;
   readonly to: string;
+  /**
+   * The mechanism only — an endpoint, a fetch call, a payload kind. Keep
+   * caveats out of this string; they belong in `note`.
+   */
   readonly label: string;
+  /**
+   * The qualifier on that mechanism: what it enforces, what it costs, or how
+   * it degrades. Split out of `label` on 2026-08-02 without changing a single
+   * word — previously both halves shared one string separated by an em-dash
+   * (or, twice, an arrow), which meant they rendered in identical muted mono.
+   *
+   * That flattening actively hid the most interesting thing in Atlas's
+   * diagram: "no SRI hook" on the two Angular remotes against "SRI-enforced"
+   * on the React one is a deliberate architectural asymmetry, and it read as
+   * more endpoint noise. As its own field it can be styled as the thing worth
+   * noticing.
+   *
+   * Optional because plenty of edges are just a mechanism with nothing to
+   * qualify.
+   */
+  readonly note?: string;
 };
 
 export type ArchitectureDiagram = {
