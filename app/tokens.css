@@ -87,6 +87,7 @@
   --border-strong: #454f38;
   --text: #f3eee2;
   --text-muted: #a7a892;
+  /* Decorative/supplementary only — see the light-mode comment above. */
   --text-faint: #7c7e69;
 
   --brand: #8fb07e; /* lifted — reads as chrome on the forest bg */
