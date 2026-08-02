@@ -28,6 +28,11 @@
   --border-strong: #d0c7b0;
   --text: #232520;
   --text-muted: #6e6a5e;
+  /* Decorative/supplementary only — NOT for real text. Fails WCAG AA 4.5:1
+     in both themes (2.83:1 here, 3.73:1 dark); --text-muted is the token
+     that clears AA (4.80:1 light / 6.40:1 dark). Reach for --text-muted for
+     anything a reader needs to read — captions, placeholders, status dots
+     are the only sanctioned uses (see chat-cards.tsx, chat-panel.tsx). */
   --text-faint: #96907f;
 
   --brand: #3f5137; /* Forest — interactive chrome */
@@ -59,6 +64,7 @@
   --border-strong: #454f38;
   --text: #f3eee2;
   --text-muted: #a7a892;
+  /* Decorative/supplementary only — see the light-mode comment above. */
   --text-faint: #7c7e69;
 
   --brand: #8fb07e; /* lifted — reads as chrome on the forest bg */
