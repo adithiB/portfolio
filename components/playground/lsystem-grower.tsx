@@ -281,7 +281,10 @@ export function LSystemGrower() {
         <canvas ref={canvasRef} aria-hidden="true" className="block" />
       </div>
 
-      <p aria-live="polite" className="mt-3 min-h-4 font-mono text-label text-text-faint">
+      {/* text-muted, not text-faint: --text-faint/--bg measures 3.73:1 in
+          dark mode, below WCAG AA's 4.5:1 for text (caught live by this
+          page's own contrast lab) — same fix site-footer.tsx already made. */}
+      <p aria-live="polite" className="mt-3 min-h-4 font-mono text-label text-text-muted">
         {status}
       </p>
 
@@ -289,7 +292,7 @@ export function LSystemGrower() {
         <label className="block text-label text-text-muted">
           <span className="flex items-center justify-between">
             <span>Iterations</span>
-            <span className="font-mono text-text-faint">{iterations}</span>
+            <span className="font-mono text-text-muted">{iterations}</span>
           </span>
           <input
             type="range"
@@ -305,7 +308,7 @@ export function LSystemGrower() {
         <label className="block text-label text-text-muted">
           <span className="flex items-center justify-between">
             <span>Branch angle</span>
-            <span className="font-mono text-text-faint">{angle}°</span>
+            <span className="font-mono text-text-muted">{angle}°</span>
           </span>
           <input
             type="range"

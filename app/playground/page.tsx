@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { PageShell, PageTitle } from "@/components/layout/page-shell";
+import { ContrastLab } from "@/components/playground/contrast-lab";
 import { LSystemGrower } from "@/components/playground/lsystem-grower";
 import { ToyCard } from "@/components/playground/toy-card";
 
@@ -35,6 +36,13 @@ export default function PlaygroundPage() {
           description="An axiom and a couple of rewrite rules, expanded and turtle-drawn — the same recursion that builds this site's garden metaphor, made literal."
         >
           <LSystemGrower />
+        </ToyCard>
+
+        <ToyCard
+          title="Contrast + palette lab"
+          description="This site's real light/dark tokens, live WCAG contrast ratios, and AA/AAA pass-fail — the same formula (and the same values) behind every colour choice on this site."
+        >
+          <ContrastLab />
         </ToyCard>
       </div>
     </PageShell>
