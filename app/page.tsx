@@ -89,7 +89,7 @@ export default function LandingPage() {
               className="animate-grow-in w-56 shrink-0 sm:w-64 md:w-72"
               style={{ animationDelay: "160ms" }}
             >
-              <HeroPortrait />
+              <HeroPortrait className="h-auto w-full" />
             </div>
           </div>
         </section>

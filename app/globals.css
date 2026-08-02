@@ -171,6 +171,47 @@
 }
 
 /**
+ * Per-stroke draw for `HeroPortrait` — same `stem-draw` keyframe and same
+ * `pathLength="1"` normalization, but `linear` rather than `ease-out` and
+ * with duration/delay set per element.
+ *
+ * The portrait is ~99 separate strokes that together should read as ONE pen
+ * moving continuously, so each stroke's duration and delay are computed from
+ * its share of the total drawing length (see `portrait-strokes.ts`). Easing
+ * has to be linear for that: an ease-out per stroke would make the pen lurch
+ * and stall 99 times instead of travelling at a steady speed.
+ *
+ * Deliberately NOT one `<path>` holding all 99 subpaths, which would be less
+ * markup: SVG restarts the dash pattern at each subpath, so a single
+ * dashoffset animation would draw every subpath simultaneously rather than
+ * in sequence. Separate elements with staggered delays make the ordering
+ * explicit instead of depending on that behaviour.
+ *
+ * Reduced motion needs an explicit final state here, and the base layer's
+ * global rule is NOT enough — it collapses `animation-duration` but says
+ * nothing about `animation-delay`, and this component's delays run out to
+ * ~2.8s. Relying on the global rule alone would give a reduce-motion visitor
+ * 99 strokes each snapping in instantly but still *staggered across 2.8
+ * seconds*, which is the motion event they asked not to have. So the final
+ * state is asserted directly — the same thing `.journey-segment path` does a
+ * few blocks down, and for the same reason.
+ */
+.animate-portrait-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation-name: stem-draw;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-portrait-stroke {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/**
  * Theme toggle "emerging from the icon" transition (ThemeToggle,
  * components/theme/theme-toggle.tsx) — an explicit amendment to ADR-0002's
  * "snap, not tween" for the nav toggle, requested directly rather than
