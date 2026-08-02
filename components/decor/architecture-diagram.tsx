@@ -1,4 +1,7 @@
-import type { ArchitectureDiagram as ArchitectureDiagramSpec } from "@/lib/case-studies/types";
+import type {
+  ArchitectureDiagram as ArchitectureDiagramSpec,
+  DiagramEdge,
+} from "@/lib/case-studies/types";
 
 /**
  * Architecture diagram — spec §11.2.
@@ -13,43 +16,117 @@ import type { ArchitectureDiagram as ArchitectureDiagramSpec } from "@/lib/case-
  * here is fabricated structure — it's the same nodes and edges as the
  * source diagram, laid out plainly.
  *
+ * The edge list is GROUPED BY SOURCE (design review follow-up, 2026-08-02).
+ * It previously rendered as a flat run of `from → to — label` lines in one
+ * uniform muted mono — eight of them for Atlas — which read as a data dump and
+ * was the least designed element on the site's most important page. Every line
+ * restated its own source, so the eye had no anchor and no way to answer "what
+ * does the browser actually talk to" without reading all eight.
+ *
+ * Grouping is not an arbitrary regrouping of rows: "everything this one node
+ * reaches" is the question an architecture diagram exists to answer, and both
+ * projects' edge sets fall into three or four natural groups. Source order is
+ * first-appearance in the data, so the reading order still matches the
+ * transcribed README rather than being re-sorted into something the original
+ * diagram never said.
+ *
+ * Nothing about the DATA changed — same nodes, same edges, same label strings.
+ * The labels are deliberately NOT parsed into mechanism-plus-qualifier parts:
+ * only half of them use an em-dash separator and one uses an arrow instead, so
+ * splitting on punctuation would produce inconsistent rows and would amount to
+ * the component editorialising its own source content.
+ *
  * A visually-hidden text summary duplicates the whole diagram for screen
- * readers, matching the `sr-only`-beside-canvas precedent spec §14 calls
- * out from Atlas's own dashboard.
+ * readers, matching the `sr-only`-beside-canvas precedent spec §14 calls out
+ * from Atlas's own dashboard. It is intentionally left flat rather than
+ * grouped — a linear sentence is what reads well aloud, and the grouping above
+ * is a visual scanning aid with no equivalent benefit in speech.
  */
+
+type EdgeGroup = {
+  readonly from: string;
+  readonly edges: readonly DiagramEdge[];
+};
+
+/** Groups edges by source, preserving first-appearance order of both. */
+function groupEdgesBySource(edges: readonly DiagramEdge[]): EdgeGroup[] {
+  const order: string[] = [];
+  const bySource = new Map<string, DiagramEdge[]>();
+
+  for (const edge of edges) {
+    const existing = bySource.get(edge.from);
+    if (existing) {
+      existing.push(edge);
+    } else {
+      order.push(edge.from);
+      bySource.set(edge.from, [edge]);
+    }
+  }
+
+  return order.map((from) => ({ from, edges: bySource.get(from)! }));
+}
+
 export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramSpec }) {
+  const groups = groupEdgesBySource(diagram.edges);
+
   return (
     <figure>
-      <div aria-hidden="true" className="space-y-3">
-        {diagram.tiers.map((tier) => (
-          <div key={tier.id} className="flex flex-wrap justify-center gap-3">
-            {tier.nodes.map((node) => (
-              <div
-                key={node.id}
-                className="min-w-40 flex-1 rounded-card border border-border-strong bg-inset px-4 py-3 text-center sm:flex-none"
-              >
-                <p className="font-mono text-label font-medium text-text">{node.label}</p>
-                {node.sublabel ? (
-                  <p className="mt-1 text-label text-text-muted">{node.sublabel}</p>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        ))}
-
-        <ul className="mt-4 space-y-1 border-t border-border pt-4">
-          {diagram.edges.map((edge) => (
-            <li
-              key={`${edge.from}-${edge.to}-${edge.label}`}
-              className="font-mono text-label text-text-muted"
-            >
-              <span className="text-text">{edge.from}</span>
-              {" → "}
-              <span className="text-text">{edge.to}</span>
-              {edge.label ? <span className="text-text-muted"> — {edge.label}</span> : null}
-            </li>
+      <div aria-hidden="true">
+        <div className="space-y-3">
+          {diagram.tiers.map((tier) => (
+            <div key={tier.id} className="flex flex-wrap justify-center gap-3">
+              {tier.nodes.map((node) => (
+                <div
+                  key={node.id}
+                  className="min-w-40 flex-1 rounded-card border border-border-strong bg-inset px-4 py-3 text-center sm:flex-none"
+                >
+                  <p className="font-mono text-label font-medium text-text">{node.label}</p>
+                  {node.sublabel ? (
+                    <p className="mt-1 text-label text-text-muted">{node.sublabel}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
           ))}
-        </ul>
+        </div>
+
+        <p className="mt-6 border-t border-border pt-6 font-mono text-label tracking-widest text-text-muted uppercase">
+          Connections
+        </p>
+
+        <div className="mt-4 space-y-5">
+          {groups.map((group) => (
+            <div key={group.from}>
+              {/* The source in --text at the same mono size as its own box
+                  label above, so the grouping visibly refers back to the
+                  diagram rather than reading as a second, unrelated list. */}
+              <p className="font-mono text-label font-medium text-text">{group.from}</p>
+
+              {/* border-l, matching Journey's connector notes and the case
+                  study's own tradeoff list — the site already uses a hairline
+                  rule to mean "these belong to the thing above". */}
+              <ul className="mt-2 space-y-1.5 border-l border-border pl-4">
+                {group.edges.map((edge) => (
+                  <li
+                    key={`${edge.from}-${edge.to}-${edge.label}`}
+                    className="font-mono text-label text-text-muted sm:grid sm:grid-cols-[minmax(0,11rem)_1fr] sm:gap-x-4"
+                  >
+                    <span className="flex items-baseline gap-1.5 text-text">
+                      <span aria-hidden="true" className="text-text-muted">
+                        &rarr;
+                      </span>
+                      {edge.to}
+                    </span>
+                    {/* An empty label is real in the data — Cogent's api -> db
+                        edge carries none — so the row has to survive it
+                        without leaving a dangling separator behind. */}
+                    {edge.label ? <span className="min-w-0">{edge.label}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
 
       <span className="sr-only">
@@ -61,7 +138,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
         .
       </span>
 
-      <figcaption className="mt-3 text-center font-mono text-label text-text-muted">
+      <figcaption className="mt-6 text-center font-mono text-label text-text-muted">
         {diagram.caption}
       </figcaption>
     </figure>
