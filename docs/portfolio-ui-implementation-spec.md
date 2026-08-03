@@ -27,7 +27,7 @@
 | Tulip field — day/night, sun-as-toggle, ambient | Signature |
 | Landing hero moment (cursor-reactive stems) | Nice-to-have |
 | Playground — L-system grower + contrast/palette lab | Nice-to-have |
-| Playground — motion/easing lab; token-bucket limiter | Designed-not-built (build if genuinely ahead) |
+| Playground — motion/easing lab; token-bucket limiter | ~~Designed-not-built~~ → **both built 2026-08-03**, the limiter as a sliding-window log (see §11.4) |
 | Journey — **Explore mode** (horizontal tulip walk) | Designed-not-built |
 
 ---
@@ -221,9 +221,9 @@ Framing (locked): these are the concepts and tools *behind this site*, not gener
 - **Procedural plant grower (L-system)** — click to plant, watch a recursive stem/tulip draw itself. The garden metaphor made literal in code; ~recursion on a canvas. *Anchor toy.*
 - **Contrast + palette lab** — the re-anchored light/dark palette, toggleable, with live WCAG contrast ratios and AA/AAA pass-fail. Makes the accessibility + deliberate-palette discipline interactive.
 
-*Build if genuinely ahead (designed-not-built otherwise):*
-- **Motion / easing lab** — compare native ease vs. spring vs. the "growth" easing on a moving marker, bezier drawn alongside. (Cleaner than a Lenis-vs-native scroll demo.)
-- **Token-bucket rate limiter** — requests arrive, tokens drain, throttling kicks in; reinforces the guardrail through-line. Keep it a *mechanism* visualizer, **not** a spend dashboard — the moment it looks like a lesser Cogent it works against you.
+*Build if genuinely ahead (designed-not-built otherwise)* — **both built 2026-08-03:**
+- **Motion / easing lab** — compare native ease vs. spring vs. the "growth" easing on a moving marker, bezier drawn alongside. (Cleaner than a Lenis-vs-native scroll demo.) **Built as specified**, with the spring replaced by an overshoot bezier that is plotted as *rejected*: §4 is "growth, never a bounce", so the argument the toy makes is that no curve in tokens.css has a control point above y = 1. Reads `--ease-*` and `--duration-*` live off `:root`, so it can't drift from tokens.css.
+- **Token-bucket rate limiter** — requests arrive, tokens drain, throttling kicks in; reinforces the guardrail through-line. Keep it a *mechanism* visualizer, **not** a spend dashboard — the moment it looks like a lesser Cogent it works against you. **Built, but not as a token bucket.** This line predates §10: what `lib/chat/rate-limit.ts` actually ships is a **sliding-window log**, and a toy demonstrating a mechanism this site doesn't run breaks §11.4's own framing ("the concepts and tools *behind this site*"). It runs the shipped log, a fixed window and a token bucket on one arrival stream instead — so the substitution becomes the content rather than a silent departure, and the payoff ("a fixed window admits 2× its limit across a boundary") is the reason the shipped code is a log. No spend, no cost, no money on screen: request admission only.
 
 **Explicitly excluded** (each trips its own rule): a decorative particle/cursor-trail toy (§16 lists decorative particles as an anti-pattern); a "Module Federation visualizer" and a "cost simulator" (weaker clones of Atlas/Cogent that point the interviewer at the toy when the real thing is one click away).
 **Mobile:** single column; hover motion is desktop-only decoration — any hover-dependent toy needs a touch equivalent or a clear "desktop-only" marker, never silently broken.
@@ -299,7 +299,7 @@ Glassmorphism · scroll-jacking · autoplay hero video · long typing/reveal ani
 
 **Locked (no redesign):** garden metaphor felt everywhere, literal only in the tulip field · four-page sitemap, persistent nav, App-Router routing + `next/dynamic` splitting · Ledger-adjacent warm palette, light default, dark re-anchored (brand green *lifts* in dark) · Fraunces/Inter/JetBrains Mono via `next/font` · bordered `--brand` default button, single filled `--accent` hero CTA · one shell-level Lenis, vertical-only, no 3D sync · tulip field ambient + day/night with the in-scene sun/moon as a real focusable theme button · chat widget: **Gemini free tier** (billing off, dedicated project), prompt-stuffed grounding (no RAG), one `link_to_section` tool, server-enforced rate + token cap (also protecting the free quota), allow-listed scope, hosted on Vercel Hobby · case-study spine locked (Problem · Architecture · Decisions/ADRs · Tradeoffs · Results), copy sourced from ADRs/READMEs not written in this spec · Journey List mode default and accessible · build order = load-bearing → signature → joy, cut lines per §1–2.
 
-**Designed-not-built (ADR, not failure):** Journey **Explore mode** (horizontal walk, chunk recycling, per-milestone cards) — content already served by List mode · Playground **motion/easing lab** and **token-bucket limiter** beyond the locked pair · a "view as table"/richer AT surface for the tulip field beyond List mode.
+**Designed-not-built (ADR, not failure):** Journey **Explore mode** (horizontal walk, chunk recycling, per-milestone cards) — content already served by List mode · ~~Playground **motion/easing lab** and **token-bucket limiter** beyond the locked pair~~ **— both built 2026-08-03; the limiter ships as a sliding-window log, see §11.4** · a "view as table"/richer AT surface for the tulip field beyond List mode.
 
 > Ambiguity check: if a build question isn't answered by a "Locked" line, it belongs in "Designed-not-built" — nothing should require invention during the build.
 

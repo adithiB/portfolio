@@ -420,3 +420,81 @@ Two implementation notes worth keeping: the `<ul>` is the grid and each `<li>` i
 **Also newly stale, found writing this entry:** `README.md`'s Status section still says "Playground has not been started." It shipped at the top of this session.
 
 **LinkedIn candidate:** the accessibility toy that failed its own audit. "I built a contrast lab for my portfolio — it reads the real design tokens off the page and computes live WCAG ratios. The first thing it caught was its own captions: 3.73:1 in dark mode, under the 4.5:1 the tool itself asserts. The second thing it caught was subtler — the swatch showing each colour pair rendered real text in those colours, so Lighthouse flagged the two *known-failing* pairs as contrast violations. They were, visibly, to a sighted user. `aria-hidden` wouldn't have saved it either: that removes something from the accessibility tree, not from the screen, and WCAG 1.4.3 is a visual requirement. A tool that demonstrates a failing ratio has to demonstrate it without *committing* it." Distinct from the earlier posts — Day 3 and 4 were bugs found, Day 5 was a decision made; this one is a tool that turned around and audited its author.
+
+---
+
+## 2026-08-03 — Day 7: closing out Playground's two deferred toys
+
+**The objective was one line of the spec.** §11.4 carried two toys under
+"build if genuinely ahead (designed-not-built otherwise)" — a motion/easing lab
+and a token-bucket rate limiter — and with everything else done, the runway
+finally existed. Both are now built, so that row of §1's tier table, §11.4's
+deferred block, and §18's designed-not-built list have all been amended rather
+than left to read as plans.
+
+**The first attempt went off-spec without noticing.** The easing lab was the
+right toy; the second one built alongside it was a *reveal-trigger lab* — an
+`IntersectionObserver` visualiser for `reveal.tsx`'s threshold and rootMargin.
+Defensible on its own terms, and not what was planned. It was removed once the
+spec was actually re-read. The lesson is small but not nothing: the plan was
+right there, and "what should go on this page" got answered from scratch
+instead of from the document that already answered it.
+
+**The substitution that was kept, and why it's the interesting one.** The spec
+says *token bucket*. `lib/chat/rate-limit.ts` ships a **sliding-window log** —
+that line predates §10, so the spec is describing a mechanism this site doesn't
+run. Building it as written would have broken §11.4's own framing ("the
+concepts and tools *behind this site*"). So the toy runs all three — the
+shipped log, a fixed window, a token bucket — on one arrival stream, with
+`RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` imported from the real
+constants rather than retyped. The substitution became the content instead of a
+silent departure, and it comes with a payoff: **"Straddle the boundary" admits
+16 under a fixed window against 8 for the other two** — the reason the shipped
+code keeps a list instead of a counter.
+
+**Two bugs, both found by instruments rather than by looking** (ledger B20, B21):
+
+- **A clock-driven SVG has no correct server render.** The limiter positioned
+  its window boundaries from `performance.now()` during render, so SSR placed
+  them against the server's clock origin and hydration disagreed — which React
+  reports and explicitly does not patch up. Nothing *looked* wrong; the lines
+  were just in the wrong place. Gated on mount, the same call `ContrastLab`
+  makes for reading `:root`.
+- **Bisection stops short of its endpoints.** The easing solver returned ~1e-7
+  instead of exactly 0 and 1 — invisible at any real pixel size, and caught only
+  by checking the implementation against an independent 200k-sample reference
+  (agreement: 2.8e-7). Endpoints are now pinned before the solve.
+
+A third, avoided rather than fixed: the limiter's ledger lives in a ref
+mirrored into state, **not** a `setLedger(prev => …)` updater, because admitting
+a request also drains the token bucket and a mutating updater is applied twice
+under React 19's dev double-invocation. That one would have drained the bucket
+twice per click, in dev only — a limiter that looks like it's working.
+
+**Verification, and its limit.** Typecheck and lint clean. Both toys' logic was
+replayed standalone in Node and matched the live page exactly (sliding 8 / fixed
+16 / bucket 8; four curve scenarios to 2.8e-7). SVG geometry was checked
+numerically off the DOM — unit box corners, curve endpoints, the overshoot
+curve poking 12.5 px above the box, `--ease-standard`'s handles both exactly on
+the y = 1 line. No horizontal overflow at 375 px or 1280 px. **But the browser
+pane wasn't compositing (`document.hidden === true`), so `requestAnimationFrame`
+never fired: the easing run and the limiter's live refill are unexercised, and
+the visual sign-off on both is outstanding.** Correctness is evidenced; motion
+is not.
+
+**Docs updated:** the spec (§1 tier table, §11.4, §18), `README.md` (status +
+route splitting), `docs/interview-prep.md` (§10 rewritten for four toys, two
+new bug-ledger entries). Written on the day this time, unlike Day 6.
+
+**LinkedIn candidate:** the spec that was wrong because the code moved. "My
+portfolio spec told me to build a token-bucket rate limiter as a demo. I'd
+written that line before building the feature it was demonstrating — and the
+feature shipped a sliding-window log instead. Building the spec as written
+would have put a mechanism on my site that my site doesn't use. So I built all
+three, side by side, and made the disagreement the point: fill a fixed window's
+allowance just before it resets, step over the reset, fill it again, and you've
+been admitted twice your limit. The sliding log doesn't let you. That's not a
+toy — it's the reason the code is the way it is." Distinct from the earlier
+posts: Day 3 and 4 were bugs found, Day 5 a decision made, Day 6 a tool that
+audited its author; this one is a plan that had gone stale and what to do when
+you notice.

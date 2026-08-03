@@ -80,7 +80,7 @@ app/
   page.tsx           Landing
   projects/page.tsx  case studies (tab switcher)
   journey/page.tsx   timeline + scroll-coupled stem + tulip field
-  playground/page.tsx L-system grower + contrast lab
+  playground/page.tsx L-system grower + contrast, easing and rate-limiter labs
   api/chat/route.ts  the only server-side code in the repo
 
 components/
@@ -91,7 +91,7 @@ components/
   journey/   timeline, rail, motion driver, stem scene, tulip field, error boundary
   chat/      launcher, panel, cards, focus trap
   decor/     hero portrait, stem mark, architecture diagram, rotating kicker
-  playground/ L-system grower, contrast lab, toy card
+  playground/ L-system grower, contrast lab, easing lab, rate-limiter lab, toy card
 
 lib/
   site.ts            nav config, route matching, PROJECTS, CASE_STUDY_SECTIONS, caseStudySectionId()
@@ -509,13 +509,23 @@ The spec specified an R3F tulip field: instanced meshes, day/night lighting cros
 
 ## 10. Playground
 
-Two toys, both of which exist to *demonstrate* something the rest of the site only claims.
+Four toys, each of which exists to *demonstrate* something the rest of the site only claims. **The rule that governs the page:** a toy reads its subject live rather than restating it — the contrast lab reads `:root`, the easing lab reads the motion tokens off `:root`, the limiter imports the chat widget's own constants. A toy holding a hardcoded copy of what it claims to demonstrate is free to drift from it, which makes it worse than not shipping it.
 
 **L-system plant grower** — the garden metaphor made literal in code. Real recursion: axiom `X`, rules `X → F+[[X]-X]-F[-FX]+X` and `F → FF`, expanded N times, then turtle-drawn to canvas. `X` marks a growth point rewritten every iteration, so it only survives to the final string at branch tips — *which is what makes "draw a bud at every remaining X" correct without tracking depth separately.* String length ×4 per iteration, **measured not assumed** — that's how `MAX_ITERATIONS = 6` was picked (~25k chars / ~6k segments, still cheap for a one-shot 2D canvas draw). Step length shrinks with iteration count so the plant fills roughly the same area at any setting. A small random jitter per turn makes each planting an individual specimen rather than a stamp, without touching the recursion.
 
 **Contrast + palette lab** — proves the accessibility discipline live. Its toggle **is the site's real shared theme store**, not a local preview copy, so what it reads is genuinely what's on screen. Token values come from `getComputedStyle` on `:root`, **not a duplicated hex table**, so it can never drift from `tokens.css`. Implements the WCAG 2.1 relative-luminance formula directly and judges each pair against the right criterion — 1.4.3 (4.5:1) for text, 1.4.11 (3:1) for the one graphical token.
 
 **The lab found a real bug the day it shipped:** `--text-faint`'s dark-mode AA failure (3.73:1). A tool built to check the palette caught something in the palette on day one — that's the story, not the toy.
+
+**Easing + duration lab** — spec §11.4's first deferred toy, built 2026-08-03. Reads `--ease-standard` / `--ease-exit` and all four `--duration-*` values off `:root`, parses the `cubic-bezier()`, and both plots and *runs* the real curve against a constant-speed control. Solving x → y is the part worth explaining: CSS hands you elapsed/duration, the curve is parameterised by t, and **x(t) ≠ t** — so the value has to be solved for, by bisection (CSS constrains x₁ and x₂ to [0, 1], which makes x(t) monotonic and bisection guaranteed to converge). Checked against an independent 200k-sample reference: agreement to 2.8e-7, and that check is what caught the endpoints landing ~1e-7 short, now pinned.
+
+**The argument it makes:** two curves are plotted as *not* this site's — native `ease` (what 41 elements were silently running before the motion-token pass) and an overshoot bezier whose second control point sits at y = 1.56. §4 is "growth, never a bounce", and the plot is how that's shown rather than asserted: the rejected curve's handle visibly sits above the unit box and its dot passes the target and comes back.
+
+**Rate-limiter lab** — spec §11.4's second deferred toy, and **deliberately not the token bucket the spec named.** That line predates the chat widget; `lib/chat/rate-limit.ts` ships a **sliding-window log** — a timestamp per admitted request, filtered against `now − RATE_LIMIT_WINDOW_MS`, with denied requests *not* recorded so hammering never extends the block. The toy runs all three (shipped log, fixed window, token bucket) on one arrival stream, with `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` imported rather than retyped. Only the clock is fake, and it's labelled: an hour compressed to twelve seconds.
+
+**The payoff, in one control.** "Straddle the boundary" spends the full allowance just before a fixed window resets, steps over the reset, and spends it again — **fixed window admits 16, sliding log admits 8, bucket admits 8** (verified live and against a standalone replay of the same logic). That 2× is the reason the shipped code keeps a list instead of a counter. Say the layered version if pushed: the log is *best-effort* (per-instance memory, resets on cold start, never shared across instances — its own doc comment says so); the hard guarantees are the deterministic 320-token output cap and Gemini's distributed daily quota.
+
+**Two things in it worth being asked about.** The ledger lives in a ref mirrored into state, *not* a `setLedger(prev => …)` updater — admitting a request also drains the token bucket, and a state updater that mutates a ref gets applied twice under React 19's dev double-invocation, draining the bucket twice per click in dev only. And every coordinate it draws is a function of a clock, so it has no correct server render: the first version hydrated with the window boundaries wherever the server's `performance.now()` origin put them, which React reports and explicitly **does not patch up**. Gated on mount, the same call `ContrastLab` makes for reading `:root`.
 
 ---
 
@@ -649,6 +659,12 @@ Running the production build while the dev server used the same `.next` corrupte
 
 ### B19 — Accessible name ran a year into a word
 The connector heading's separator produced `"2020 — 2024·University"` with no space. **Found in the accessibility tree, not by eye.**
+
+### B20 — A clock-driven SVG has no correct server render
+The rate-limiter lab positioned its window boundaries from `performance.now()` *during render*, so SSR placed them against the server's clock origin and the client immediately disagreed — a hydration mismatch React reports and, as the warning itself says, **does not patch up**, leaving the lines wherever the server put them. **Found in the console, not by eye** (nothing looked wrong; the boundaries were simply in the wrong place). Fixed by gating on mount, the same call `ContrastLab` makes for reading `:root`. The general lesson is the useful one: *any* value that doesn't exist until there's a browser — a clock, a media query, a computed style — is not a thing to render on the server and correct afterwards.
+
+### B21 — Bisection stops just short of its endpoints
+The easing lab's solver returned ~1e-7 rather than exactly 0 and 1 at the ends of the curve — invisible at any real pixel size, and **found by checking the implementation against an independent 200k-sample reference rather than by looking at the animation**. Endpoints are now pinned before the solve. Worth keeping because the check that caught it is the point: two independent methods agreeing to 2.8e-7 is evidence; one method looking right is not.
 
 ---
 
