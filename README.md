@@ -81,8 +81,10 @@ bundles — a structural guarantee of the §13 performance budget, not a
 convention. Nothing heavy has been added to either yet: Journey's stem scene
 and tulip field are both plain SVG/CSS (ADR-0006 and its amendment), so
 ordinary per-route code splitting already isolates them without a dynamic
-import. `/journey`'s route JS is 4.8 kB; Landing and Projects are unchanged
-at 565 B / 268 B.
+import. Playground's L-system grower — the repo's first Canvas 2D — is
+likewise route-local, imported only from `app/playground/page.tsx`, so it
+gets the same per-route isolation with no dynamic import either. `/journey`'s
+route JS is 4.18 kB; Landing and Projects are unchanged at 565 B / 268 B.
 
 ### Decisions
 
@@ -107,9 +109,10 @@ Two tokens fail WCAG AA as text and are constrained to non-text use —
 
 ## Status
 
-Days 1–5 of the spec §2 build sequence are live and deployed: Foundation,
-Landing, both Projects case studies, the AI chat widget, and Journey — List
-mode, the scroll-coupled stem, and the tulip field, all Signature tier (see
-ADR-0006 and its amendment for why none of it is spec §9's R3F scene).
-Playground has not been started. See `docs/session-notes.md` for the
-day-by-day account and `docs/known-issues.md` for what's still open.
+Foundation through Day 6 of the build are live and deployed: Landing, both
+Projects case studies, the AI chat widget, Journey — List mode, the
+scroll-coupled stem, and the tulip field, all Signature tier (see ADR-0006
+and its amendment for why none of it is spec §9's R3F scene) — and
+Playground, both toys locked: the L-system plant grower and the contrast +
+palette lab. See `docs/session-notes.md` for the day-by-day account and
+`docs/known-issues.md` for what's still open.
