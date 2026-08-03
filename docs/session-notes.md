@@ -478,9 +478,16 @@ numerically off the DOM — unit box corners, curve endpoints, the overshoot
 curve poking 12.5 px above the box, `--ease-standard`'s handles both exactly on
 the y = 1 line. No horizontal overflow at 375 px or 1280 px. **But the browser
 pane wasn't compositing (`document.hidden === true`), so `requestAnimationFrame`
-never fired: the easing run and the limiter's live refill are unexercised, and
-the visual sign-off on both is outstanding.** Correctness is evidenced; motion
-is not.
+never fired: the easing run and the limiter's live refill could not be
+exercised from here.** Correctness was evidenced; motion was not — the two are
+separable, and it's worth being able to say which one you actually have.
+
+**Signed off by eye the same day**, in a real window, by the one party who could
+see it: both toys' motion confirmed working. That closes the gap above rather
+than leaving it to be rediscovered — and it's the second time this project has
+had to route a visual check through a human because the harness couldn't
+composite a frame (see the Journey stem sign-off). Worth treating as the normal
+shape of this work, not an exception.
 
 **Docs updated:** the spec (§1 tier table, §11.4, §18), `README.md` (status +
 route splitting), `docs/interview-prep.md` (§10 rewritten for four toys, two
