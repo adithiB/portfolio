@@ -218,3 +218,82 @@ flips `data-theme` and `aria-pressed` and resolves every visual channel
 properties, sun/moon opacity crossfade) to the exact target palette in one
 step — the expected "snap" path, since `IntersectionObserver` does not fire
 in this environment and the field is therefore never observed as visible.
+
+## Amendment, 2026-08-01 (Day 5, cleanup) — the field rebuilt again, sun/moon dropped for real this time
+
+**Status:** Accepted (amended, not superseded)
+
+The field above shipped and was verified, but it was reworked twice more
+the same day, both in the Day-5 cleanup pass this ADR's own Consequences
+section already points to for other reasons (the stem-restoration work,
+and the ten flower/leaf glyphs coming out — see `known-issues.md` and
+`docs/session-notes.md`'s Day 5 cleanup entry). This amendment records the
+part of that pass that hit the field's architecture directly, which
+neither of those two docs had captured and this ADR's first amendment
+still describes as current.
+
+**What changed, commit by commit** (`git log --follow -- components/journey/tulip-field.tsx`):
+
+- [`59abbd8`](https://github.com/adithiB/portfolio/commit/59abbd8) —
+  the end-of-page illustrated scene this ADR's first amendment describes
+  (a bordered sky+ground container, scrolled down to) was replaced with a
+  `position: fixed`, `pointer-events: none`, `z-index: -10` ambient band
+  pinned to the viewport bottom, ~17vh tall, present at every scroll
+  depth rather than at the end of the page. **The in-field sun/moon was
+  removed in this same commit** — the redesigned band has no sky for one
+  to belong in, and a permanently on-screen fixed button is exactly the
+  floating-control anti-pattern spec §16 warns against. The nav
+  `ThemeToggle` became the site's sole theme control again, reversing
+  this ADR's first amendment back to its own original Decision. No
+  functional gap: the nav toggle was already present on every page,
+  including this one.
+- [`6d08188`](https://github.com/adithiB/portfolio/commit/6d08188) — the
+  scattered row of ten flower/leaf glyphs (also part of the first
+  amendment's "what shipped") came out; see `known-issues.md`'s entry on
+  the still-open footer redesign for why, and for the intended eventual
+  end state (a soft, blurred silhouette band, not built).
+
+**What the field is today:** no sky, no tulip-colored instances, no
+sun/moon, no flower glyphs — only a ground-color gradient (hex constants
+`DAY_GROUND`/`NIGHT_GROUND` in `tulip-field.tsx`, not `tokens.css`
+variables; flagged as a token-rule exception rather than silently
+accepted) that fades to transparent before the top of the band, plus a
+few night-only fireflies. `§12` simplifies as a result: with the band
+always on screen, "tween iff visible" collapses to "always tween" (reduced
+motion and first paint still snap), so `IntersectionObserver` is no longer
+part of this component at all — the opposite of the first amendment's
+"only tweens a change that lands while visible."
+
+**Why this amendment exists rather than a silent edit:** the first
+amendment above is now wrong on five specific claims — the sun/moon
+control, the sky/tulip-color channels the click resolves, the
+`IntersectionObserver` visibility gating, the scroll position (end-of-page
+vs. always-fixed), and the bundle number below — and `app/journey/page.tsx`
+already refers readers to "ADR-0006 (and its amendments)", plural,
+anticipating that a second one belonged here. Per this build's own
+convention (ADR-0004, ADR-0005), a reversal is recorded, not quietly
+corrected in place.
+
+**Bundle, measured the same way:** by the end of the cleanup pass,
+`/journey` measured 3.91 kB route JS / 143 kB First Load (`docs/session-notes.md`,
+Day 5 cleanup) — down from the first amendment's 4.8 kB, consistent with
+removing the glyph row and the sun/moon button rather than adding to them.
+Landing (565 B) and Projects (268 B) were unchanged. This is itself now a
+Day-5 number; see `known-issues.md` and the README for later, further-drifted
+figures that postdate this amendment and have not been reconciled against
+it.
+
+**Lighthouse:** the first amendment recorded Performance 74 with the
+sun/moon field still mounted. Two runs later the same day, after this
+rebuild, `docs/session-notes.md` records 94 and 95 on the same URL/tool —
+consistent with dropping the glyph row and the button, but explicitly
+*not* attributed to that cause on the strength of two runs alone (see that
+entry, and `known-issues.md`, for the honest "measured, not proven" framing
+and the still-open PSI-baseline gap).
+
+**Not reconciled by this amendment:** whether the always-tween /
+always-visible field changes anything about ADR-0003's Lenis interaction
+story. It doesn't appear to — the field still reads no scroll position —
+but that ADR still describes the field as driven by a `useFrame`-equivalent
+loop inside an R3F scene, which was never accurate even before this
+rebuild and needs its own fix, not one bundled into this amendment.

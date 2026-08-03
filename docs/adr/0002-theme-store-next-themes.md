@@ -80,3 +80,46 @@ body weight 400→420 with 0.01em tracking added (§6's dark type correction), a
 Persistence confirmed across a **full page load on a different route**
 (`/projects`), not just a client-side navigation. No hydration warnings in the
 console.
+
+## Amendment, 2026-08-04 — this ADR's Context and "why snap" sections describe a control that no longer exists
+
+**Status:** Accepted (amended, not superseded)
+
+This ADR's Context opens with "**Two controls** must write the same theme
+state: the quiet nav sun/moon on every page, and the featured in-scene
+sun/moon inside the Journey tulip field." Only the nav control exists
+today. The in-scene control was real for part of one day — built
+2026-08-01 ([`83ef34e`](https://github.com/adithiB/portfolio/commit/83ef34e),
+recorded in ADR-0006's first amendment) — and removed the same day during
+the Day-5 cleanup pass
+([`59abbd8`](https://github.com/adithiB/portfolio/commit/59abbd8), recorded
+in ADR-0006's second amendment), because the field's redesign left no sky
+for a sun/moon to sit in and a permanently on-screen fixed button is the
+floating-control anti-pattern spec §16 warns against. The nav `ThemeToggle`
+is the site's sole theme control, same as when this ADR was originally
+written the day before either commit landed. The "two controls must never
+disagree" framing was correct in the Context's own terms but described a
+requirement that stopped applying within the same day it was introduced;
+this ADR was never revisited to say so until now.
+
+**"Why 'snap' is correct today" also needs a correction, not just an update.**
+That section reasoned: "No tulip scene exists yet, so today every toggle
+correctly snaps... It stays correct when the Day-5 tween lands, because
+that tween is rAF-interpolated *lighting inside the R3F scene* — not a CSS
+transition." Two things were true when written and are worth separating
+now that a tulip scene exists: the *conclusion* still holds
+(`disableTransitionOnChange` still doesn't touch the field's tween, so
+`ReactLenis`/CSS-transition suppression and the field's own animation
+coexist exactly as designed), but the *reasoning* was speculative — no
+R3F scene was ever built (see ADR-0006), and there is no `useFrame` loop
+anywhere in this codebase. What actually shipped
+(`components/journey/tulip-field.tsx`) is a plain `requestAnimationFrame`
+loop hand-lerping one CSS custom property (`--field-ground`) between two
+hex constants over 1.5s, gated on `resolvedTheme` — not a shader or a
+lighting pipeline. It stays correct for the same reason the original
+reasoning gestured at (it isn't a CSS transition, so
+`disableTransitionOnChange` has nothing to suppress) but for a much
+simpler mechanism than the ADR describes.
+
+No change to the Decision or the provider config table above — both are
+still exactly what's configured in `theme-provider.tsx`.

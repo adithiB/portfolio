@@ -39,7 +39,7 @@ app/
   globals.css       Tailwind <- token bridge, base layer, type scale
   page.tsx          Landing
   projects/         case studies
-  journey/          timeline, the scroll-coupled stem overlay, the tulip field
+  journey/          timeline, the scroll-coupled stem overlay, the ambient ground-band scene
   playground/       technical toys
   api/chat/         chat widget route handler (server-only, spec §10)
 components/
@@ -47,7 +47,7 @@ components/
   theme/            theme provider + nav toggle
   motion/           Lenis wrapper
   projects/         case-study spine, tab switcher
-  journey/          timeline rail, reveal-on-scroll, the stem scene, the tulip field, shared error boundary
+  journey/          timeline rail, reveal-on-scroll, the stem scene, the ground-band scene (tulip-field.tsx), shared error boundary
   chat/             "ask about my work" widget — launcher, panel, cards
 lib/
   fonts.ts          the three self-hosted faces
@@ -110,16 +110,22 @@ Two tokens fail WCAG AA as text and are constrained to non-text use —
 
 ## Status
 
-Foundation through Day 6 of the build are live and deployed: Landing, both
+Foundation through Day 7 of the build are live and deployed: Landing, both
 Projects case studies, the AI chat widget, Journey — List mode, the
-scroll-coupled stem, and the tulip field, all Signature tier (see ADR-0006
-and its amendment for why none of it is spec §9's R3F scene) — and
-Playground, now four toys: the locked pair (the L-system plant grower and the
-contrast + palette lab) plus both of spec §11.4's deferred toys — the easing +
-duration lab and the rate-limiter lab. The limiter shows a **sliding-window
-log**, not the token bucket the spec named: the spec was written before the
-chat widget existed, and `lib/chat/rate-limit.ts` ships a log. It runs all
-three side by side rather than swapping one for the other, so the substitution
-is the toy's subject instead of a silent departure from the spec. See
+scroll-coupled stem, and an ambient day/night ground band at the foot of
+every viewport (a fixed gradient plus night-only fireflies — not the
+tulip-covered field either the spec or this file's own architecture tree
+below still describe; the flower glyphs and in-field sun/moon it briefly
+had were both cut the same day they landed, see ADR-0006's second
+amendment), all Signature tier (see ADR-0006 and its amendments for why
+none of it is spec §9's R3F scene) — and Playground, now four toys: the
+locked pair (the L-system plant grower and the contrast + palette lab)
+plus both of spec §11.4's deferred toys — the easing + duration lab and
+the rate-limiter lab. The limiter shows a **sliding-window log**, not the
+token bucket the spec named: the spec was written before the chat widget
+existed, and `lib/chat/rate-limit.ts` ships a log. It runs all three side
+by side rather than swapping one for the other, so the substitution is the
+toy's subject instead of a silent departure from the spec. See
 `docs/session-notes.md` for the day-by-day account and
-`docs/known-issues.md` for what's still open.
+`docs/known-issues.md` for what's still open — including the field's own
+still-deferred redesign into a soft, blurred silhouette band.
