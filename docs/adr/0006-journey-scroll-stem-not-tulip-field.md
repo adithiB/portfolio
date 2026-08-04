@@ -297,3 +297,27 @@ story. It doesn't appear to — the field still reads no scroll position —
 but that ADR still describes the field as driven by a `useFrame`-equivalent
 loop inside an R3F scene, which was never accurate even before this
 rebuild and needs its own fix, not one bundled into this amendment.
+
+## Amendment, 2026-08-05 — the "no test harness" note above is now stale
+
+**Status:** Accepted (amended, not superseded)
+
+The Decision section's Consequences recorded "the repo has none and the
+runway doesn't justify adding one" as the reason Journey's scroll-position
+logic was verified by measurement rather than by unit tests. That's still
+true for Journey specifically — a scroll-driven SVG/CSS animation's
+correctness lives in what renders in a real browser frame, which is exactly
+what the Verification section above already covers by re-implementing the
+progress formulas standalone and by a human pass on the deployed URL, not
+something a Vitest run over jsdom would add confidence to. But the
+surrounding claim, that the repo carries no test harness at all, is no
+longer accurate as of 2026-08-05: Vitest is now configured
+(`vitest.config.mts`) with 22 unit tests across the three pure/deterministic
+modules in the chat widget — `lib/chat/loop.ts` (the tool-calling loop
+guard: bounded rounds, dropped excess calls-per-round, the wall-clock
+budget cutoff), `lib/chat/rate-limit.ts` (the sliding-window math), and
+`lib/chat/tools.ts` (the enum-validated `link_to_section` arg resolver) —
+plus a GitHub Actions workflow (`.github/workflows/ci.yml`) running lint,
+typecheck, and test on every push/PR. Journey's own logic remains
+untested by design, for the reason already given above, not because the
+runway argument still holds in general.
