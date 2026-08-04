@@ -321,3 +321,19 @@ plus a GitHub Actions workflow (`.github/workflows/ci.yml`) running lint,
 typecheck, and test on every push/PR. Journey's own logic remains
 untested by design, for the reason already given above, not because the
 runway argument still holds in general.
+
+## Amendment, 2026-08-05 — the human visual sign-off happened
+
+**Status:** Accepted (amended, not superseded)
+
+The Verification section above, and every prior amendment, left one item
+open: "it still needs a human eye on the deployed URL before this is
+called fully done." That happened today. Adithi watched
+`https://portfolio-plum-pi-23.vercel.app/journey` directly on both a
+desktop-width window and a mobile viewport and confirmed the stem/tulip-
+field animation renders correctly on both — no doubled or missing shapes,
+no jump or lag in the growth, reads as intended. Closed in
+`docs/known-issues.md` rather than re-litigated here; see that entry for
+the one piece this pass didn't cover (an explicit live OS-level
+`prefers-reduced-motion` toggle, as opposed to the already code-verified
+early-return branch).
