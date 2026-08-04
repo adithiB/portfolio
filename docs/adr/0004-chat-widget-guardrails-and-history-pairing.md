@@ -182,6 +182,72 @@ If Google's hostname is absent from the client bundle, no browser code can
 reach Google regardless of where the key sits — that survives a future
 refactor in a way a key-value grep alone wouldn't.
 
+## Decision 7 — History provenance: client-submitted history is re-verified, not trusted
+
+**Added 2026-08-05, flagged by senior technical review.**
+
+`app/api/chat/route.ts` originally validated `history` for *shape* only —
+each entry needed a valid `role` and a string `text`, nothing more. That's
+not the same as validating *provenance*. The client is `lib/chat/use-chat.ts`
+state, editable in devtools before the request fires: a visitor could inject
+a fabricated `{ role: "assistant", text: "..." }` turn — say, a false claim
+about Adithi's experience, or a reply that leaks the system prompt — and the
+server would forward it to Gemini as if it were the model's own prior
+output. `toGeminiContents` (`lib/chat/loop.ts`) maps every `assistant` turn
+straight to a `model`-role content part; nothing downstream re-derives what
+the model actually said versus what the request merely claims it said.
+
+**The blast radius stayed bounded even before this fix** — Decision 4's
+structural guarantee (one pure tool, no code path from model output to a
+query/command/fetched URL) meant a forged history turn could only steer the
+model's next *sentence*, never cause it to take an action. But "the model
+says something wrong, attributable to Adithi" was already the risk Decision
+1's rate limiting and Decision 4's scope enforcement exist to bound — an
+unauthenticated history-forging path undermines that same goal from a
+different angle, so it's the same class of gap, not a separate one.
+
+**Fix: HMAC-sign what the server says, verify it on the way back in.**
+Every `answered`/`out-of-scope` reply now carries a `sig` —
+`HMAC-SHA256(reply.text, GEMINI_API_KEY)` (`lib/chat/history-sign.ts`) — that
+the client stores alongside the reply and replays as part of that turn on
+the *next* request. The server re-verifies each assistant turn's `sig`
+before treating it as real prior context (`lib/chat/history.ts`); a missing
+or mismatched signature means the turn is dropped, together with its paired
+user turn — reusing the exact pairing rule `toHistoryTurns` already applies
+client-side (Decision 2's "bug this design caught," below), so a stripped
+forged pair can't orphan a lone `user` turn and reproduce that same
+blended-question failure mode.
+
+**Why HMAC over the alternatives:**
+
+- **Server-side session storage** (keep the *real* transcript keyed by a
+  session id, ignore whatever `history` the client sends) would be the more
+  conventional fix, but this app has no database and no session store by
+  design (spec §10) — every other guardrail here (rate limiting, grounding)
+  was deliberately kept stateless rather than adding one. Introducing
+  persistence solely to fix this would be a bigger architectural change than
+  the vulnerability warrants.
+- **A new dedicated secret** was considered and rejected: `GEMINI_API_KEY`
+  is already server-only and never reaches the client bundle (Decision 6,
+  verified by the hostname-absence grep), so reusing it as the HMAC key adds
+  no new secret, no new env var, and no new place for a leak to originate.
+- **What this does *not* protect against:** a visitor can still freely edit
+  their own `user` turns (expected — that's their own input) and can still
+  send a `history` array with no valid signatures at all, which the server
+  treats as **empty** history, not an error. That's deliberate: a client
+  running an older bundle, or one that simply never received a `sig` (e.g.
+  the very first turn), degrades to a fresh conversation rather than a
+  failed request — the same fail-open-to-stateless behavior the rest of this
+  design already relies on.
+
+**Verified:** `lib/chat/history.test.ts` covers signature round-tripping, a
+wrong-secret signature, a text/signature mismatch, a missing signature, and
+the pairing invariant (a forged assistant turn never leaves its user turn
+orphaned) — all pure, deterministic, no live model call needed, same
+discipline as the `toHistoryTurns` bug below. `npm run typecheck` and
+`npm run lint` both pass with the new `sig` field threaded through
+`ChatTurn` and `ChatResponse`.
+
 ## A bug this design caught, worth recording
 
 `lib/chat/use-chat.ts` originally mapped each `ChatEntry` to a `ChatTurn`

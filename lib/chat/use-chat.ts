@@ -40,7 +40,7 @@ function toHistoryTurns(entries: readonly ChatEntry[]): ChatTurn[] {
       (reply.response.kind === "answered" || reply.response.kind === "out-of-scope")
     ) {
       turns.push({ role: "user", text: entry.text });
-      turns.push({ role: "assistant", text: reply.response.text });
+      turns.push({ role: "assistant", text: reply.response.text, sig: reply.response.sig });
     }
   }
   return turns;

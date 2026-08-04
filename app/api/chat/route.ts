@@ -5,6 +5,8 @@ import {
   MAX_MESSAGE_CHARS,
 } from "@/lib/chat/constants";
 import { GeminiUpstreamError } from "@/lib/chat/gemini-client";
+import { sanitizeHistory } from "@/lib/chat/history";
+import { signHistoryText } from "@/lib/chat/history-sign";
 import { runChatLoop } from "@/lib/chat/loop";
 import { getClientKey, isRateLimited } from "@/lib/chat/rate-limit";
 import type { ChatRequest, ChatResponse, ChatTurn } from "@/lib/chat/types";
@@ -28,7 +30,8 @@ function isValidHistory(value: unknown): value is ChatTurn[] {
         typeof t === "object" &&
         t !== null &&
         (t.role === "user" || t.role === "assistant") &&
-        typeof t.text === "string",
+        typeof t.text === "string" &&
+        (t.sig === undefined || typeof t.sig === "string"),
     )
   );
 }
@@ -72,14 +75,26 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   // Hard input bounds — the token cap only guarantees output size (decision 1).
   const message = candidate.message.slice(0, MAX_MESSAGE_CHARS);
-  const history = (candidate.history ?? []).slice(-MAX_HISTORY_TURNS);
+  const rawHistory = (candidate.history ?? []).slice(-MAX_HISTORY_TURNS);
+
+  // Client-submitted history is never trusted as authoritative assistant
+  // output — only a turn carrying a valid server-issued HMAC survives (see
+  // lib/chat/history.ts). Everything else is dropped along with its paired
+  // user turn, closing the history-forging hole a devtools-edited payload
+  // would otherwise open.
+  const history = sanitizeHistory(rawHistory, apiKey);
 
   try {
     const result = await runChatLoop(history, message, apiKey);
     const body: ChatResponse =
       result.kind === "answered"
-        ? { kind: "answered", text: result.text, chips: result.chips }
-        : { kind: "out-of-scope", text: result.text };
+        ? {
+            kind: "answered",
+            text: result.text,
+            chips: result.chips,
+            sig: signHistoryText(result.text, apiKey),
+          }
+        : { kind: "out-of-scope", text: result.text, sig: signHistoryText(result.text, apiKey) };
     return NextResponse.json(body, { status: 200 });
   } catch (err) {
     if (err instanceof GeminiUpstreamError) {

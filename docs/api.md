@@ -21,6 +21,7 @@ Source: [`app/api/chat/route.ts`](../app/api/chat/route.ts). Node.js runtime
   history: {               // optional, defaults to []
     role: "user" | "assistant";
     text: string;
+    sig?: string;          // assistant turns only — see below
   }[];
 }
 ```
@@ -32,6 +33,14 @@ Source: [`app/api/chat/route.ts`](../app/api/chat/route.ts). Node.js runtime
 - Malformed JSON → `400` with `{ kind: "error", text: "Malformed request." }`.
 - Missing/empty `message`, or a `history` entry with the wrong shape → `400`
   with a matching `{ kind: "error", ... }` body.
+- **History provenance.** An assistant turn's `text` is not trusted on its
+  own — the server re-verifies its `sig` (an HMAC issued alongside the
+  original reply, keyed on `GEMINI_API_KEY`) before treating it as real prior
+  model output (`lib/chat/history.ts`). A turn with a missing or invalid
+  `sig` — e.g. a value hand-edited in devtools — is dropped along with its
+  paired user turn, never forwarded to the model. See
+  [ADR-0004](adr/0004-chat-widget-guardrails-and-history-pairing.md)'s
+  Decision 7 for the threat model.
 
 ### Response
 
@@ -41,8 +50,8 @@ has to branch on both a status code and a payload shape:
 
 ```ts
 type ChatResponse =
-  | { kind: "answered"; text: string; chips: LinkChip[] }
-  | { kind: "out-of-scope"; text: string }
+  | { kind: "answered"; text: string; chips: LinkChip[]; sig: string }
+  | { kind: "out-of-scope"; text: string; sig: string }
   | { kind: "rate-limited"; text: string }
   | { kind: "error"; text: string };
 
@@ -110,6 +119,7 @@ curl -X POST http://localhost:3000/api/chat \
       "label": "Atlas — Architecture",
       "href": "/projects#atlas-architecture"
     }
-  ]
+  ],
+  "sig": "3f9c1e...ab02"
 }
 ```
