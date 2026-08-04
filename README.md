@@ -30,6 +30,25 @@ npm run dev
 > the dev server then 500s with `ENOENT … _buildManifest.js.tmp`. Recovery is
 > `rm -rf .next` and restart. Nothing is wrong with the code when this happens.
 
+Full prerequisites, environment variables, and troubleshooting:
+[`docs/setup-guide.md`](docs/setup-guide.md). Deployment (Vercel Hobby):
+[`docs/deployment.md`](docs/deployment.md).
+
+## Documentation
+
+| Doc | Covers |
+|---|---|
+| [`docs/architecture.md`](docs/architecture.md) | System shape, rendering strategy, theming/scroll/chat data flow, why there's no database |
+| [`docs/setup-guide.md`](docs/setup-guide.md) | Prerequisites, install, environment variables, running locally, troubleshooting |
+| [`docs/deployment.md`](docs/deployment.md) | Vercel project setup, env vars, rollback, secrets handling |
+| [`docs/api.md`](docs/api.md) | `POST /api/chat` request/response contract, rate limiting, tool-calling loop |
+| [`docs/components.md`](docs/components.md) | What every component does and why, grouped by folder |
+| [`docs/adr/`](docs/adr/) | Design decisions — see [Decisions](#decisions) below |
+| [`docs/known-issues.md`](docs/known-issues.md) | Known limitations, open and closed |
+| [`docs/roadmap.md`](docs/roadmap.md) | Designed-not-built features, open items, explicit non-goals |
+| [`docs/portfolio-ui-implementation-spec.md`](docs/portfolio-ui-implementation-spec.md) | The design spec — source of truth for intent |
+| [`docs/session-notes.md`](docs/session-notes.md) | Day-by-day build log |
+
 ## Architecture
 
 ```
