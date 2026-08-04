@@ -48,6 +48,7 @@ Full prerequisites, environment variables, and troubleshooting:
 | [`docs/roadmap.md`](docs/roadmap.md) | Designed-not-built features, open items, explicit non-goals |
 | [`docs/portfolio-ui-implementation-spec.md`](docs/portfolio-ui-implementation-spec.md) | The design spec — source of truth for intent |
 | [`docs/session-notes.md`](docs/session-notes.md) | Day-by-day build log |
+| [`docs/project-context.md`](docs/project-context.md) | Full onboarding synthesis for an AI assistant new to this repo — goals, architecture, conventions, business logic, pitfalls, in one place |
 
 ## Architecture
 
