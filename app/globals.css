@@ -405,10 +405,11 @@
  * Journey — List mode (spec §11.3), the stem/leaf layout and its light
  * growth-on-scroll.
  *
- * Motion is CSS here, not Framer Motion, for the §13 reason: this page is
- * about to gain an R3F scene on Day 5, so every kilobyte the *static* half
- * doesn't spend is one the scene can. JS's only job is to set
- * `data-revealed` (components/journey/journey-motion.tsx).
+ * Motion is CSS here, not Framer Motion, for the §13 reason: this page also
+ * carries the Journey stem/tulip-field signature scenes (ADR-0006, shipped
+ * as SVG/CSS rather than the originally-planned R3F scene), so every
+ * kilobyte the *static* half doesn't spend is one those scenes can. JS's
+ * only job is to set `data-revealed` (components/journey/journey-motion.tsx).
  *
  * The default (unrevealed) state is hidden, which raises the obvious
  * question: what does someone see if that JS never runs? Three independent

@@ -21,8 +21,10 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
  * `disableTransitionOnChange` gives us §12's "snap" behaviour — it suppresses
  * CSS transitions for the duration of the flip so the theme change is
  * instantaneous rather than a slow site-wide colour crossfade. This stays
- * correct when the Day-5 tulip tween lands: that tween is rAF-interpolated
- * lighting inside the R3F scene, not a CSS transition, so it is unaffected.
+ * correct with the shipped Journey tulip-field tween (ADR-0006): that tween
+ * is a plain `requestAnimationFrame` hex-lerp over CSS custom properties
+ * (`components/journey/tulip-field.tsx`), not a CSS transition, so it is
+ * unaffected.
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (

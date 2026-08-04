@@ -34,9 +34,11 @@ function getReducedMotionServerSnapshot() {
  * future horizontally-scrolling region (§9's deferred Explore mode) able to own
  * its own input without Lenis interfering.
  *
- * Nothing in 3D is coupled to this (§8, resolved §17.2): the tulip field is
- * interaction- and ambient-driven on its own useFrame loop and never reads page
- * scroll, so there is no Lenis<->Three sync to maintain.
+ * Nothing in 3D is coupled to this (§8, resolved §17.2): the Journey tulip
+ * field shipped as SVG/CSS with a plain `requestAnimationFrame` hex-lerp
+ * during theme tweens, not an R3F scene — `three`/`@react-three` never
+ * entered the dependency tree (ADR-0006). It never reads page scroll either
+ * way, so there is no Lenis<->field sync to maintain.
  *
  * Reduced motion is honoured by *not mounting Lenis at all* rather than by
  * tuning its easing — the spec asks for this to be verified with the setting
