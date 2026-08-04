@@ -64,9 +64,12 @@ exists to work around.
 Instead `JourneyMotion` renders nothing. It queries the already-server-rendered
 `[data-journey-node]` elements and sets an attribute on them. Consequences:
 
-- The story is server-rendered and static. `/journey` builds to **479 B** of
-  route JS and prerenders as static content — verified in the build output and
-  by grepping the prerendered HTML for the actual milestone text.
+- The story is server-rendered and static. `/journey` built to **479 B** of
+  route JS at this point in the build (Day 4, before the Day-5 stem scene and
+  ground-band field existed) and prerendered as static content — verified in
+  the build output and by grepping the prerendered HTML for the actual
+  milestone text. This is the pre-Signature-tier baseline, not a current
+  figure — see the amendment below.
 - The reveal contract is readable from the DOM by anything, including a layer
   written tomorrow that knows nothing about this component.
 - The content is not React state, so it does not cost React state.
@@ -181,3 +184,32 @@ instead by disabling transitions and reading computed style
 (`opacity: 1`, `transform: none`, `stroke-dashoffset: 0`). The visible easing,
 and the OS-level `prefers-reduced-motion` path, still need a human eye in a
 foreground window on the deployed URL.
+
+## Amendment, 2026-08-04 — the 479 B figure is a Day-4 baseline, and "how Day 5 attaches" only describes one of the two layers that shipped
+
+**Status:** Accepted (amended, not superseded)
+
+Two claims in this ADR were accurate when written and need dating now that
+Day 5 has happened:
+
+**The 479 B route-JS figure** is the pre-Signature-tier number, recorded
+before the stem scene or the field existed. It has grown twice since —
+`docs/session-notes.md` and ADR-0006's amendments record 2.83 kB, then
+3.91 kB, then later figures — and this session could not obtain a current
+build-verified number (a concurrent dev server in this environment makes a
+production build unsafe to run). Treat ADR-0006 and `known-issues.md` as
+the more current sources, though note they do not fully agree with each
+other either.
+
+**"How Day 5 attaches without a rewrite"** describes one scroll-driven
+overlay reading node positions from `[data-journey-stage]` and its
+`[data-journey-marker]`/`[data-journey-segment]` DOM contract — written
+before Day 5, when the spec still named a single R3F tulip field as that
+overlay. Two layers shipped instead (ADR-0006), and this description turned
+out to fit only one of them: `JourneyStemScene` does mount inside
+`[data-journey-stage]` and does read live marker positions from the DOM,
+exactly as predicted. `TulipField` does not — per ADR-0006's second
+amendment, it dropped all DOM-geometry reads and instead mounts once at the
+`/journey` page level, `position: fixed` to the viewport, needing no node
+positions at all. The DOM contract this section describes remains accurate
+for the stem; it was never the field's contract.

@@ -45,9 +45,11 @@ app/
 components/
   layout/           header, nav, skip link, footer, page shell
   theme/            theme provider + nav toggle
-  motion/           Lenis wrapper
+  motion/           Lenis wrapper, scroll-reveal, per-route lerp override
+  decor/            hero portrait, architecture diagram, rotating kicker, stem dividers/marks
   projects/         case-study spine, tab switcher
   journey/          timeline rail, reveal-on-scroll, the stem scene, the ground-band scene (tulip-field.tsx), shared error boundary
+  playground/       the four toys — L-system grower, contrast/palette lab, easing/duration lab, rate-limit lab
   chat/             "ask about my work" widget — launcher, panel, cards
 lib/
   fonts.ts          the three self-hosted faces

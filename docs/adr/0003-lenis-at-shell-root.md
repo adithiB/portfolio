@@ -82,3 +82,26 @@ never advanced and scroll position could not be frame-sampled — the same reaso
 screenshots were unavailable. This is an environment limitation, not evidence of
 a defect, but it does mean the visible easing curve still needs a human eye on
 it in a foreground window.
+
+## Amendment, 2026-08-04 — "the tulip field... on its own `useFrame` loop" describes a scene that was never built
+
+**Status:** Accepted (amended, not superseded)
+
+This ADR predates Journey by three days and its "Why vertical-only matters
+later" section describes the *spec's* planned implementation, not anything
+shipped yet: "The spec drops the Lenis↔Three sync entirely: the tulip field
+is interaction- and ambient-driven on its own `useFrame` loop and never
+reads page scroll." `useFrame` is a React Three Fiber hook, and no
+`three`/`@react-three` dependency was ever added to this repo — see
+ADR-0006 and its amendments, which is the authoritative record of what the
+Signature moment actually is.
+
+What shipped (`components/journey/tulip-field.tsx`) is a plain
+`requestAnimationFrame` loop hand-lerping one CSS custom property between
+two hex constants, gated on the shared theme store (`resolvedTheme`), not
+on interaction or ambient motion — there is no idle/ambient animation in
+the field at all, only a driven tween on theme change. The **conclusion**
+this paragraph exists to support still holds exactly as written: the field
+reads no scroll position, never fights Lenis for input, and Explore mode
+(§9, horizontal tulip walk) remains deferred and unaffected either way. Only
+the *mechanism* named — R3F, `useFrame` — was never real.
