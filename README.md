@@ -114,7 +114,7 @@ route JS is 4.18 kB; Landing and Projects are unchanged at 565 B / 268 B.
 - [ADR 0001](docs/adr/0001-css-variable-tokens-with-tailwind-theme-inline.md) — tokens as CSS variables, `@theme inline`, and the measured contrast table
 - [ADR 0002](docs/adr/0002-theme-store-next-themes.md) — one theme store, light default, snap before tween
 - [ADR 0003](docs/adr/0003-lenis-at-shell-root.md) — one Lenis instance, vertical only, unmounted under reduced motion
-- [ADR 0004](docs/adr/0004-chat-widget-guardrails-and-history-pairing.md) — chat widget guardrails: layered rate limiting, bounded tool loop, paired history
+- [ADR 0004](docs/adr/0004-chat-widget-guardrails-and-history-pairing.md) — chat widget guardrails: layered, best-effort rate limiting, bounded tool loop, paired history, HMAC-verified history provenance
 - [ADR 0005](docs/adr/0005-journey-list-mode-as-substrate.md) — Journey List mode is the accessible substrate, not a fallback
 - [ADR 0006](docs/adr/0006-journey-scroll-stem-not-tulip-field.md) — Journey's Signature moment is a scroll-coupled SVG stem *and* an SVG/CSS tulip field (amended same day), not the spec's R3F scene
 

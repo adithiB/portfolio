@@ -58,7 +58,7 @@ const STRATEGIES: readonly Strategy[] = [
     id: "sliding",
     short: "sliding",
     name: "Sliding-window log",
-    note: `What lib/chat/rate-limit.ts ships. Keeps a timestamp per admitted request and counts the ones newer than now − ${WINDOW_LABEL}. Costs memory proportional to the limit, and in exchange the limit is true over every possible window, not just the ones that start on a boundary.`,
+    note: `What lib/chat/rate-limit.ts ships. Keeps a timestamp per admitted request and counts the ones newer than now − ${WINDOW_LABEL}. Costs memory proportional to the limit, and in exchange the limit is true over every possible window, not just the ones that start on a boundary. This algorithm is exactly correct — what it can't fix is where it lives: a plain in-memory Map on one serverless instance, keyed on a client-supplied header. In production that makes it best-effort abuse deterrence, not a hard per-visitor limit — it resets on cold start and a determined visitor spread across instances can exceed it. See ADR-0004.`,
     shipped: true,
   },
   {
