@@ -15,7 +15,7 @@ function MessageBubble({ entry }: { entry: ChatEntry }) {
     // w-fit is what makes max-w an actual ceiling instead of a fixed width:
     // a plain block div stretches to fill its flex/grid track regardless of
     // max-w, so a short message still rendered at 85% wide. w-fit shrinks it
-    // to content first, then max-w-[85%] only kicks in — and wraps — once
+    // to content first, then max-w-[85%] only kicks in - and wraps - once
     // real content exceeds that.
     return (
       <div className="ml-auto w-fit max-w-[85%] rounded-panel rounded-br-sm bg-inset px-4 py-2.5 text-body text-text">
@@ -105,14 +105,14 @@ export function ChatPanel({
         // top-20/right-4/bottom-4 (not top-16/right-0/bottom-0): the panel
         // used to dock flush against the header and the right/bottom
         // viewport edges, which read as camouflaged rather than as a card.
-        // Floating it with a margin on all three open sides — and rounding
-        // all four corners instead of just the left two — is what makes a
+        // Floating it with a margin on all three open sides - and rounding
+        // all four corners instead of just the left two - is what makes a
         // visible border on every side (not just border-l) actually read as
         // a floating card, not a flush panel with three edges dropped for
         // no reason.
         //
         // top-16 itself is still load-bearing, not merely aesthetic: SiteHeader
-        // is h-16 and sticky, and this panel's z-50 beats its z-40 — starting
+        // is h-16 and sticky, and this panel's z-50 beats its z-40 - starting
         // the panel at the very top of the viewport doesn't just look wrong,
         // it visually covers *and* click-blocks the whole header (theme
         // toggle included) for as long as the panel is open. Caught on the

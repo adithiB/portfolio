@@ -7,7 +7,7 @@ import { Component, type ReactNode } from "react";
  * Day-4 Journey renders untouched." A broken decorative layer must never
  * take the accessible timeline down with it, and a render-phase throw
  * anywhere inside a decorative child (`JourneyStemScene`, `TulipField`)
- * can only be caught by a boundary — a try/catch in an effect does not
+ * can only be caught by a boundary - a try/catch in an effect does not
  * see render errors. Shared across every Day-5 decorative layer rather
  * than duplicated per component.
  */

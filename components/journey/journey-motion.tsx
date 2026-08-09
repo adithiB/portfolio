@@ -3,13 +3,13 @@
 import { useEffect } from "react";
 
 /**
- * The growth-on-scroll half of Journey — spec §11.3, §8.
+ * The growth-on-scroll half of Journey - spec §11.3, §8.
  *
  * Renders nothing. It finds the milestones already in the server-rendered
  * DOM and marks each one `data-revealed` as it enters the viewport; every
  * bit of the actual motion is CSS (see the Journey block in globals.css).
  * Doing it this way rather than wrapping each milestone in a client
- * component keeps the entire story server-rendered — the content is not
+ * component keeps the entire story server-rendered - the content is not
  * React state, so it should not cost React state.
  *
  * Three things this deliberately does NOT do, because Day 5's tulip-field
@@ -20,7 +20,7 @@ import { useEffect } from "react";
  * `prefers-reduced-motion` is checked here explicitly rather than left to
  * the global duration-zero rule (the same pattern as Reveal.tsx): a
  * reduced-motion visitor gets every milestone revealed at mount, so nothing
- * is tied to scrolling at all — an instant snap on scroll is still a motion
+ * is tied to scrolling at all - an instant snap on scroll is still a motion
  * event under a reduce request. The CSS carries the same override
  * independently, so this path is a belt, not the only strap.
  */

@@ -1,6 +1,6 @@
 import type { ProjectSlug } from "@/lib/site";
 
-/** One tier of an architecture diagram — a row of boxes at the same depth. */
+/** One tier of an architecture diagram - a row of boxes at the same depth. */
 export type DiagramNode = {
   readonly id: string;
   readonly label: string;
@@ -17,14 +17,14 @@ export type DiagramEdge = {
   readonly from: string;
   readonly to: string;
   /**
-   * The mechanism only — an endpoint, a fetch call, a payload kind. Keep
+   * The mechanism only - an endpoint, a fetch call, a payload kind. Keep
    * caveats out of this string; they belong in `note`.
    */
   readonly label: string;
   /**
    * The qualifier on that mechanism: what it enforces, what it costs, or how
    * it degrades. Split out of `label` on 2026-08-02 without changing a single
-   * word — previously both halves shared one string separated by an em-dash
+   * word - previously both halves shared one string separated by an em-dash
    * (or, twice, an arrow), which meant they rendered in identical muted mono.
    *
    * That flattening actively hid the most interesting thing in Atlas's
@@ -42,7 +42,7 @@ export type DiagramEdge = {
 export type ArchitectureDiagram = {
   readonly tiers: readonly DiagramTier[];
   readonly edges: readonly DiagramEdge[];
-  /** Shown when no real diagram asset exists yet — spec §11.2. */
+  /** Shown when no real diagram asset exists yet - spec §11.2. */
   readonly isPlaceholder?: boolean;
   readonly caption: string;
 };

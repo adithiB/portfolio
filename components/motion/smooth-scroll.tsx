@@ -23,7 +23,7 @@ function getReducedMotionServerSnapshot() {
 }
 
 /**
- * The single Lenis instance — spec §8.
+ * The single Lenis instance - spec §8.
  *
  * One instance at the shell root, never per-route. Two instances would each
  * hijack wheel events and fight over scroll position; mounting/unmounting one
@@ -36,12 +36,12 @@ function getReducedMotionServerSnapshot() {
  *
  * Nothing in 3D is coupled to this (§8, resolved §17.2): the Journey tulip
  * field shipped as SVG/CSS with a plain `requestAnimationFrame` hex-lerp
- * during theme tweens, not an R3F scene — `three`/`@react-three` never
+ * during theme tweens, not an R3F scene - `three`/`@react-three` never
  * entered the dependency tree (ADR-0006). It never reads page scroll either
  * way, so there is no Lenis<->field sync to maintain.
  *
  * Reduced motion is honoured by *not mounting Lenis at all* rather than by
- * tuning its easing — the spec asks for this to be verified with the setting
+ * tuning its easing - the spec asks for this to be verified with the setting
  * on, and native scroll is unambiguously the correct behaviour there.
  * useSyncExternalStore (not a one-shot useEffect) so toggling the OS setting
  * mid-session takes effect without a reload.

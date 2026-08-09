@@ -5,19 +5,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Easing + duration lab — spec §11.4, same rule as the other two toys: this is
+ * Easing + duration lab - spec §11.4, same rule as the other two toys: this is
  * a mechanism this site actually runs, not a generic demo.
  *
  * It reads `--ease-standard` / `--ease-exit` and the four `--duration-*` values
  * live from `:root` (tokens.css), parses the `cubic-bezier()` string, and both
  * plots and *runs* the real curve. So this can't drift from tokens.css any more
- * than the contrast lab can drift from the palette — same reason, same
+ * than the contrast lab can drift from the palette - same reason, same
  * `getComputedStyle` approach rather than a duplicated table.
  *
  * The point it exists to make is spec §4's "growth, never a bounce": every
  * shipped curve decelerates into its target and none has a control point above
  * y = 1. The rejected overshoot curve is plotted alongside them precisely so
- * that claim is visible rather than asserted — you can see its handle sit above
+ * that claim is visible rather than asserted - you can see its handle sit above
  * the unit box and see the dot pass its target and come back.
  *
  * Unlike the contrast lab, no MutationObserver on `data-theme`: duration and
@@ -33,10 +33,10 @@ type CurveDef = {
   readonly label: string;
   /** Read live from `:root` when this curve is one of the site's own tokens. */
   readonly token?: string;
-  /** Only reached if the token is removed from tokens.css — kept in sync by hand. */
+  /** Only reached if the token is removed from tokens.css - kept in sync by hand. */
   readonly fallback: Bezier;
   readonly note: string;
-  /** Whether this site actually uses the curve. The two that don't are styled apart deliberately — the plot is an argument, and the reader should be able to see which side each line is on. */
+  /** Whether this site actually uses the curve. The two that don't are styled apart deliberately - the plot is an argument, and the reader should be able to see which side each line is on. */
   readonly shipped: boolean;
 };
 
@@ -46,7 +46,7 @@ const CURVES: readonly CurveDef[] = [
     label: "--ease-standard",
     token: "--ease-standard",
     fallback: [0.22, 1, 0.36, 1],
-    note: "The site default. It's 76% of the way there after a quarter of the clock and 96% after half, so the remaining time is spent settling — which is why a hover lift reads as arriving rather than as sliding.",
+    note: "The site default. It's 76% of the way there after a quarter of the clock and 96% after half, so the remaining time is spent settling - which is why a hover lift reads as arriving rather than as sliding.",
     shipped: true,
   },
   {
@@ -61,21 +61,21 @@ const CURVES: readonly CurveDef[] = [
     id: "native",
     label: "ease (browser default)",
     fallback: [0.25, 0.1, 0.25, 1],
-    note: "Not a token — this is what CSS gives you when no timing function is named, and tokens.css records that 41 elements on this site were silently running it before the motion pass. It eases in as well as out, so it leaves slowly and then arrives abruptly; --ease-standard is ahead of it for the entire middle of the clock.",
+    note: "Not a token - this is what CSS gives you when no timing function is named, and tokens.css records that 41 elements on this site were silently running it before the motion pass. It eases in as well as out, so it leaves slowly and then arrives abruptly; --ease-standard is ahead of it for the entire middle of the clock.",
     shipped: false,
   },
   {
     id: "linear",
     label: "linear",
     fallback: [0, 0, 1, 1],
-    note: "The reference line. Used deliberately in exactly one place — the hero portrait's 99 strokes, where an eased curve per stroke would make one continuous pen lurch and stall 99 times.",
+    note: "The reference line. Used deliberately in exactly one place - the hero portrait's 99 strokes, where an eased curve per stroke would make one continuous pen lurch and stall 99 times.",
     shipped: true,
   },
   {
     id: "overshoot",
     label: "overshoot (rejected)",
     fallback: [0.34, 1.56, 0.64, 1],
-    note: "Not in tokens.css, and this toy is the argument for why. Its second control point sits at y = 1.56, so the value overshoots its target and springs back — a bounce. Spec §4 is growth, never a bounce.",
+    note: "Not in tokens.css, and this toy is the argument for why. Its second control point sits at y = 1.56, so the value overshoots its target and springs back - a bounce. Spec §4 is growth, never a bounce.",
     shipped: false,
   },
 ];
@@ -108,19 +108,19 @@ function parseDurationMs(raw: string): number | null {
   return null;
 }
 
-/** One axis of a cubic Bézier whose first and last control points are pinned at 0 and 1 — which is what a CSS `cubic-bezier()` is. */
+/** One axis of a cubic Bézier whose first and last control points are pinned at 0 and 1 - which is what a CSS `cubic-bezier()` is. */
 function axisAt(c1: number, c2: number, t: number): number {
   const u = 1 - t;
   return 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t;
 }
 
 /**
- * Value of the curve at a given *progress along the clock* — not at parameter
+ * Value of the curve at a given *progress along the clock* - not at parameter
  * t. This distinction is the whole reason easing needs solving rather than just
  * evaluating: CSS gives you x (elapsed / duration) and wants y, but the curve is
  * parameterised by t, and x(t) ≠ t. Bisection rather than Newton–Raphson
  * because CSS constrains x₁ and x₂ to [0, 1], which makes x(t) monotonic, so
- * bisection always converges — 24 halvings is well past float precision here and
+ * bisection always converges - 24 halvings is well past float precision here and
  * costs nothing at 60fps.
  */
 function easeAt(curve: Bezier, progress: number): number {
@@ -143,7 +143,7 @@ function easeAt(curve: Bezier, progress: number): number {
 }
 
 /* Plot geometry, in SVG user units. The y domain deliberately runs past 1 so an
-   overshooting curve has somewhere to go — clipping it at the unit box would
+   overshooting curve has somewhere to go - clipping it at the unit box would
    hide the exact thing this toy is here to show. */
 const PLOT_W = 300;
 const PLOT_H = 210;
@@ -309,7 +309,7 @@ export function EasingLab() {
             time
           </text>
 
-          {/* Every curve, faintly — the comparison is the information. */}
+          {/* Every curve, faintly - the comparison is the information. */}
           {CURVES.map((curve) =>
             curve.id === selected.id ? null : (
               <path
@@ -448,7 +448,7 @@ export function EasingLab() {
 
       {reduceMotion ? (
         <p className="mt-3 text-label text-text-muted">
-          Reduced motion is on, so the run jumps to its end state — the curves
+          Reduced motion is on, so the run jumps to its end state - the curves
           themselves are static drawings and stay fully readable.
         </p>
       ) : null}

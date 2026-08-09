@@ -14,7 +14,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Adithi Balaji — Frontend / Platform Engineer",
+    default: "Adithi Balaji - Frontend / Platform Engineer",
     template: "%s · Adithi Balaji",
   },
   description:
@@ -37,7 +37,7 @@ export default function RootLayout({
         <ThemeProvider>
           <SmoothScroll>
             {/* The site's one landmark set (spec §14): skip link, <header>,
-                <main>, <footer>. Pages render section content only — they must
+                <main>, <footer>. Pages render section content only - they must
                 not add their own. The two <nav> landmarks are distinctly
                 labelled ("Primary" / "Contact"), which is what keeps them
                 individually addressable to a screen reader. */}

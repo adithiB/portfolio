@@ -5,14 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * The single-line botanical mark — spec §4: minimal, never a filled flower
+ * The single-line botanical mark - spec §4: minimal, never a filled flower
  * icon. One curving stem, two leaf offshoots, a tulip-bud outline at the top.
  *
  * History, because the file name changed with the job: this shipped as
  * `HeroStem`, the Landing hero illustration, until the vectorized
  * `HeroPortrait` replaced it there; it was then deleted as dead code during
  * the 2026-08-02 consistency sweep and is restored here for Landing's closing
- * section. Renamed because "hero" is no longer true of it — it now bookends
+ * section. Renamed because "hero" is no longer true of it - it now bookends
  * the page rather than opening it.
  *
  * Colour follows the rule the Journey stem settled on: the stem and its leaves
@@ -23,7 +23,7 @@ import { cn } from "@/lib/cn";
  * DRAW-ON-VIEW, and why it is not just `animation` on mount. This mark sits
  * roughly a screen and a half down Landing, so a mount-triggered draw finishes
  * (~1.7s, including the staggered delays) long before a visitor scrolls to it
- * — they would arrive at a static drawing and the one nice thing about it
+ * - they would arrive at a static drawing and the one nice thing about it
  * would have happened to an empty viewport. The stroke-draw is therefore
  * paused until the mark is actually on screen. Same reasoning, and the same
  * IntersectionObserver-plus-DOM-flag shape, as `JourneyMotion` and `Reveal`.
@@ -110,7 +110,7 @@ export function StemMark({ className }: { className?: string }) {
         strokeLinejoin="round"
         style={{ animationDelay: "440ms", animationDuration: `${STROKE_MS}ms` }}
       />
-      {/* Tulip bud outline — the one --accent placement on this mark. */}
+      {/* Tulip bud outline - the one --accent placement on this mark. */}
       <path
         pathLength={1}
         d="M80 10 C 66 10, 60 26, 64 40 C 68 34, 74 30, 80 30 C 86 30, 92 34, 96 40 C 100 26, 94 10, 80 10 Z"

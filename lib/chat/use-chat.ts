@@ -16,14 +16,14 @@ function makeId(): string {
 }
 
 /**
- * Only "answered" and "out-of-scope" replies actually came from the model —
+ * Only "answered" and "out-of-scope" replies actually came from the model -
  * rate-limited/error cards are local short-circuits, so replaying them as a
  * synthetic model turn would hand Gemini a transcript line it never said.
  *
  * Pairs are dropped together, not filtered independently: if the assistant
  * side of a pair is excluded, its user turn must go with it. Filtering the
  * assistant turn alone leaves an orphaned user turn with no reply between
- * it and the next question — two consecutive "user" turns with no "model"
+ * it and the next question - two consecutive "user" turns with no "model"
  * turn between them, which confuses the model into blending both questions
  * into one answer (caught by testing a failed request followed by a real
  * one in the browser, not by reasoning about the shape alone).
@@ -76,7 +76,7 @@ export function useChat() {
         {
           id: makeId(),
           role: "assistant",
-          response: { kind: "error", text: "Couldn't reach the assistant — please retry." },
+          response: { kind: "error", text: "Couldn't reach the assistant - please retry." },
         },
       ]);
     } finally {

@@ -20,7 +20,7 @@ type MilestoneAnchor = Point & { kind: JourneyNodeKind };
 /**
  * A leaf resolved to stage coordinates, ready to render. `atIndex` is the
  * point on the scene's continuous progress index at which it finishes
- * unfurling — an interpolated value between the two milestones it sits
+ * unfurling - an interpolated value between the two milestones it sits
  * between.
  */
 type LeafPlacement = {
@@ -35,8 +35,8 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 /**
  * A milestone is "reached" once it crosses this fraction of the viewport
  * height, measured from the top. Deliberately not tied to `JourneyMotion`'s
- * IntersectionObserver threshold — that fires reveal once, this reads a
- * continuous position every frame — but the same rough "most of the way up
+ * IntersectionObserver threshold - that fires reveal once, this reads a
+ * continuous position every frame - but the same rough "most of the way up
  * the screen" feel keeps the stem tip and the List-mode reveal in the same
  * neighbourhood as a visitor scrolls.
  */
@@ -63,8 +63,8 @@ const LEAF_HALF_WIDTH = 8;
 /**
  * Flower sizes, in px.
  *
- * The bloom stays clearly the largest — it is the node the whole stem grows
- * toward — but every flower grew, because at 20px they read as punctuation on
+ * The bloom stays clearly the largest - it is the node the whole stem grows
+ * toward - but every flower grew, because at 20px they read as punctuation on
  * a long line rather than as the marks the timeline is made of.
  */
 const MILESTONE_FLOWER = 26;
@@ -75,7 +75,7 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-/** Eased 0→1 ramp between two edges — used so the bloom opens with a soft
+/** Eased 0→1 ramp between two edges - used so the bloom opens with a soft
  * finish rather than a linear reveal. */
 function smoothstep(value: number, edge0: number, edge1: number): number {
   const t = clamp01((value - edge0) / (edge1 - edge0));
@@ -85,7 +85,7 @@ function smoothstep(value: number, edge0: number, edge1: number): number {
 /**
  * The points the stem is drawn through: every milestone from the root to the
  * Present bloom. `STEM_START_DROP` is kept as a named offset on the first
- * point rather than inlined away now that it is 0 — it is the one knob for
+ * point rather than inlined away now that it is 0 - it is the one knob for
  * where the line begins relative to the root flower, and a future adjustment
  * should be a value change here, not a structural edit.
  */
@@ -118,7 +118,7 @@ function centeredStyle(x: number, y: number) {
  * reads as a plant rather than a comb.
  *
  * This is also a correctness fix, not only a visual one. The previous version
- * placed its marks at the milestone column's x coordinate — but the stem bows
+ * placed its marks at the milestone column's x coordinate - but the stem bows
  * up to 14px away from that column between anchors, so a mark attached to a
  * point the drawn stem does not pass through (measured: 18.9 vs 16 at one
  * real position).
@@ -153,12 +153,12 @@ function placeLeaves(
 }
 
 /**
- * Journey Signature layer — spec §9, §11.3, §4, §14. One scroll-coupled
+ * Journey Signature layer - spec §9, §11.3, §4, §14. One scroll-coupled
  * growing stem down the timeline: a flower at each milestone, a leaf
  * unfurling at each individual note point between them, the Present bloom
  * opening at the end and the stem turning toward the Future bud.
  *
- * WHY THE LEAVES CHANGED — they were stickers (design review, 2026-08-02).
+ * WHY THE LEAVES CHANGED - they were stickers (design review, 2026-08-02).
  *
  * The between-milestone marks used to be Lucide `<Leaf>` icons in absolutely
  * positioned HTML `<span>`s sitting on top of the SVG: a rounded icon-font
@@ -170,12 +170,12 @@ function placeLeaves(
  * Leaves are now real paths INSIDE the stem's own `<svg>`, attached at a
  * point taken from the curve itself and rotated by that curve's own tangent
  * (`journey-geometry.ts`, which is split out precisely so that geometry can
- * be checked with numbers — this scene cannot be screenshotted in the
+ * be checked with numbers - this scene cannot be screenshotted in the
  * verification harness, see docs/known-issues.md).
  *
  * The animation carries the metaphor: a leaf is no longer faded and scaled
  * into place, it is stroke-drawn from its base outward, base being exactly
- * where it meets the stem — so as the stem tip passes, each leaf draws itself
+ * where it meets the stem - so as the stem tip passes, each leaf draws itself
  * out of the line. Same `pathLength`-normalized dash technique as the stem,
  * HeroPortrait and JourneyRail; one pen, not four.
  *
@@ -189,12 +189,12 @@ function placeLeaves(
  * larger than the rest so the end of the stem still lands as a payoff rather
  * than as one more identical mark.
  *
- * WHY THIS FILE WAS REWRITTEN ONCE BEFORE — the layer hid the thing it
+ * WHY THIS FILE WAS REWRITTEN ONCE BEFORE - the layer hid the thing it
  * measured (session notes, 2026-08-01, stem restoration pass).
  *
  * That pass collapsed Journey to one visual layer by setting
  * `data-journey-scene-active` and hiding the Day-4 rail's `.journey-marker` /
- * `.journey-segment` with `display: none` — and BOTH layers vanished, via a
+ * `.journey-segment` with `display: none` - and BOTH layers vanished, via a
  * straight causal loop: this scene derived all its geometry from
  * `[data-journey-marker]` via `getBoundingClientRect()`, the exact elements
  * that rule hides. A `display: none` element has no box, so every marker
@@ -203,8 +203,8 @@ function placeLeaves(
  * before the fix: marker rect `[0,0,0,0]`, derived anchor `(-88.3, -426.2)`.
  *
  * The fix was to stop measuring anything the flag hides. Geometry comes from
- * `[data-journey-rail]` — the always-present positioned column that OWNS the
- * marker — and the marker's centre is derived from it by construction:
+ * `[data-journey-rail]` - the always-present positioned column that OWNS the
+ * marker - and the marker's centre is derived from it by construction:
  * `.journey-rail` is `inset-block: 0; left: 0; width: var(--journey-marker)`
  * and `.journey-marker` is `top: 0; left: 0` at that same width, so the centre
  * is `(rail.left + rail.width / 2, rail.top + rail.width / 2)`. Second payoff:
@@ -229,7 +229,7 @@ function placeLeaves(
  *
  * Progress model: one continuous index (0 at the root, `n - 1` at the last
  * node) driven by a fixed reading line crossing live rail positions,
- * reparameterized per visual — `continuousIndex / presentIndex` for the main
+ * reparameterized per visual - `continuousIndex / presentIndex` for the main
  * stem, a `SPROUT_WINDOW` ramp ending exactly at each mark's own position
  * (milestones use their integer index; note leaves use a virtual index
  * interpolated between their flanking milestones, computed at layout time
@@ -257,7 +257,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
   /** Keyed rather than positional: the leaf count changes with the measured
    *  note list, and a positional array would silently re-associate refs. */
   const leafRefs = useRef<Map<string, SVGPathElement>>(new Map());
-  /** What the per-frame closure reads — it captures its own scope at creation
+  /** What the per-frame closure reads - it captures its own scope at creation
    *  and never sees a `setLeaves` update. */
   const leafPlacementsRef = useRef<LeafPlacement[]>([]);
   const bloomRef = useRef<HTMLSpanElement | null>(null);
@@ -304,7 +304,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         .filter((index) => index !== -1);
 
       if (presentIndexRef.current <= 0) {
-        // No bloom node, or it's the very first node — the stem has
+        // No bloom node, or it's the very first node - the stem has
         // nothing meaningful to grow toward. Degrade to absent rather than
         // divide by zero or draw a stem to nowhere.
         setHidden(true);
@@ -353,7 +353,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         });
         setAnchors(measuredAnchors);
 
-        // A note point has no anchor of its own — its position along the stem
+        // A note point has no anchor of its own - its position along the stem
         // is a fraction between the two milestones flanking it. Only the
         // fraction is needed here; `placeLeaves` turns it into a real point
         // on the curve.
@@ -383,7 +383,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         let continuousIndex: number;
         if (reducedMotionRef.current) {
           // Reduced motion: the stem is simply already grown. No reading
-          // line, no scroll coupling — the same picture, finished.
+          // line, no scroll coupling - the same picture, finished.
           continuousIndex = rails.length - 1;
         } else {
           const readingLineY = window.innerHeight * READING_LINE_FRACTION;
@@ -425,7 +425,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
 
         // A leaf DRAWS rather than fades: the dash offset runs its outline
         // from base (on the stem) to tip, so it unfurls out of the line as
-        // the stem tip reaches it. Stroke only — the leaf is line-art now, to
+        // the stem tip reaches it. Stroke only - the leaf is line-art now, to
         // match the flowers, so there is no fill left to ramp.
         leafPlacementsRef.current.forEach(({ key, atIndex }) => {
           const el = leafRefs.current.get(key);
@@ -476,7 +476,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
       // twice. Set only once initialization has actually succeeded (every
       // early `return` above skips it), so any init failure leaves the flag
       // absent and the Day-4 visuals as the only thing drawn. Nothing this
-      // scene MEASURES is behind this flag any more — that coupling is the
+      // scene MEASURES is behind this flag any more - that coupling is the
       // bug this file was rewritten to remove.
       stage.setAttribute("data-journey-scene-active", "");
 
@@ -490,8 +490,8 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         });
       };
 
-      // Reduced motion still re-measures on resize — that is layout
-      // correctness, not motion — but never listens to scroll at all.
+      // Reduced motion still re-measures on resize - that is layout
+      // correctness, not motion - but never listens to scroll at all.
       if (!reduced) {
         window.addEventListener("scroll", requestUpdate, { passive: true });
       }
@@ -519,7 +519,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
 
   // Draws the first frame. Refs to the `<path>`s and icon `<span>`s only
   // exist after the render that `measureLayout`'s `setAnchors` triggers, so
-  // progress has to be applied here rather than inside the effect above —
+  // progress has to be applied here rather than inside the effect above -
   // otherwise the stem stays at `strokeDashoffset: 1` until a scroll event
   // happens to arrive, which on a short viewport may be never.
   useEffect(() => {
@@ -548,8 +548,8 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
       {/**
         * `overflow: visible` is a bug fix, not a preference.
         *
-        * The stem sits at roughly x=16 in stage space — the width of the rail
-        * column — so a leaf branching to the LEFT crosses x=0 and lands
+        * The stem sits at roughly x=16 in stage space - the width of the rail
+        * column - so a leaf branching to the LEFT crosses x=0 and lands
         * outside the viewBox. An `<svg>` root clips to its viewport by default
         * (UA stylesheet `overflow: hidden`), so every left-hand leaf was being
         * sliced down its midrib, which is exactly what it looked like. The
@@ -578,7 +578,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
         />
 
         {/* Leaves live in the stem's own <svg>, in the stem's own coordinate
-            system, stroked in the stem's own colour — that is what makes them
+            system, stroked in the stem's own colour - that is what makes them
             part of the drawing rather than icons laid over it. */}
         {leaves.map((leaf) => (
           <path
@@ -632,7 +632,7 @@ export function JourneyStemScene({ rootId }: { rootId: string }) {
       })}
 
       {/* Every flower is --accent now, so the bloom can no longer rely on
-          colour to separate itself from the milestones — it leans entirely on
+          colour to separate itself from the milestones - it leans entirely on
           scale (42 vs 26) and on being the one Flower2 among Flowers. That is
           deliberate: "flowers are accent, stem and leaves are brand" is a
           rule a viewer can actually infer, where "most flowers are brand but

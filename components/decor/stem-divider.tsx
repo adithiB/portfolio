@@ -1,5 +1,5 @@
 /**
- * Section divider — spec §4: "one thin curved line (a stem), never flower
+ * Section divider - spec §4: "one thin curved line (a stem), never flower
  * icons." A gentle S-curve rather than a straight `<hr>`, purely decorative
  * (`aria-hidden`), stroked in `--brand-soft` per the token usage rule (§5).
  */

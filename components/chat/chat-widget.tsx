@@ -7,7 +7,7 @@ import { ChatPanel } from "@/components/chat/chat-panel";
 import { useChat } from "@/lib/chat/use-chat";
 
 /**
- * "Ask about my work" — spec §10. Mounted once in the root layout so the
+ * "Ask about my work" - spec §10. Mounted once in the root layout so the
  * launcher and panel are reachable from every route, the same way
  * SiteHeader and SiteFooter are.
  */

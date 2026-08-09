@@ -26,7 +26,7 @@ import { useEffect, useRef } from "react";
  *
  * `position: absolute` at the document top means it takes no space in flow and
  * cannot affect the header's own layout. IntersectionObserver does no
- * occlusion testing, so the sticky header sitting over it is irrelevant — what
+ * occlusion testing, so the sticky header sitting over it is irrelevant - what
  * is measured is the sentinel's position against the viewport, not whether it
  * is visible.
  */
@@ -37,7 +37,7 @@ export function ScrollSentinel() {
     const node = ref.current;
 
     /**
-     * Degrade to the header's previous behaviour — border permanently on —
+     * Degrade to the header's previous behaviour - border permanently on -
      * rather than to its new one. An early `return` here would leave
      * `data-scrolled` unset forever, which the CSS reads as "at the top of the
      * page", so the separator would never appear at all and the nav would sit

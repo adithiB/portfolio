@@ -7,11 +7,11 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const TWEEN_DURATION_MS = 1500;
 
 // The ground itself is the one thing that still gets a custom rAF tween
-// (below) rather than riding the site's own snap-on-theme-flip tokens —
+// (below) rather than riding the site's own snap-on-theme-flip tokens -
 // see the module doc for why that split is deliberate. Day matches
 // `--brand-soft` exactly; night is pulled toward the dark theme's own
 // `--bg` (#20261a, ADR-0002) rather than dark `--brand-soft` (which
-// *lifts* for chrome-on-forest contrast) — a decorative ground wash isn't
+// *lifts* for chrome-on-forest contrast) - a decorative ground wash isn't
 // the case that rule was written for, and a darker night ground reads
 // right where a lifted one wouldn't.
 const DAY_GROUND = "#8B9A7E";
@@ -43,39 +43,39 @@ const FIREFLIES: readonly { xFrac: number; yFrac: number; delay: number }[] = [
 ];
 
 /**
- * The tulip field — spec §9 (Signature), §12, §4, §14. Rebuilt (session
+ * The tulip field - spec §9 (Signature), §12, §4, §14. Rebuilt (session
  * notes, 2026-08-01, Journey final cleanup pass) from an end-of-page
  * illustrated scene into an ambient fixed ground band, because the
  * previous shape put the field a full scroll away and framed it in its
- * own bordered box — a second, separate "widget" rather than something
+ * own bordered box - a second, separate "widget" rather than something
  * the stem visibly grows out of.
  *
  * `position: fixed` to the viewport bottom, `pointer-events: none`,
- * `z-index: -10` — it sits behind every page's normal-flow content at
+ * `z-index: -10` - it sits behind every page's normal-flow content at
  * every scroll position, never captures a click or a scroll gesture, and
  * never fights Lenis for input (§8, unchanged: nothing here reads or
  * writes scroll position at all now). Deliberately mounted once at the
- * Journey page level, not inside `JourneyTimeline`'s stage — it no longer
+ * Journey page level, not inside `JourneyTimeline`'s stage - it no longer
  * reads any DOM geometry, so it doesn't need to live inside the
  * coordinate system the stem scene does.
  *
  * Readability is the constraint that shaped everything else here: real
  * body text scrolls *over* this band at the bottom of every viewport, so
  * nothing about it may compete with words sitting on top of it. There is
- * no sky, no bordered container, no solid fill — only a ground-color
+ * no sky, no bordered container, no solid fill - only a ground-color
  * gradient that fades to fully transparent well before the top of the
  * band (the "feathered edge, melts into the page" requirement, and the
  * *same* mechanism, not two) and, at night only, a few soft fireflies. If
  * it ever reads as competing with the content above it, the fix is turning
- * it down further, not adding a backdrop behind the text — the copy above
+ * it down further, not adding a backdrop behind the text - the copy above
  * it already has its own `--surface` cards and prose color for contrast;
  * this band is not allowed to be the reason that stops being true.
  *
  * The row of ten flower/leaf glyphs that used to sit along the bottom of
  * this band is gone (session notes, 2026-08-01, stem-restoration pass).
  * Pinned to the viewport at `position: fixed`, they read as scattered icons
- * following the reader down the page rather than as a field, and — the
- * reason they came out in this pass specifically — they were the only other
+ * following the reader down the page rather than as a field, and - the
+ * reason they came out in this pass specifically - they were the only other
  * flower shapes on screen while the whole point of the pass was judging
  * whether the timeline now carries ONE crisp stem. Removed rather than
  * redesigned: the field's rebuild as a soft, blurred, blended silhouette
@@ -89,7 +89,7 @@ const FIREFLIES: readonly { xFrac: number; yFrac: number; delay: number }[] = [
  * of the page is exactly the kind of persistent floating control this
  * portfolio's anti-pattern list (spec §16) would otherwise flag. The nav
  * `ThemeToggle` is the sole theme control again, same as every page that
- * isn't Journey — no functional gap, since it was already present here
+ * isn't Journey - no functional gap, since it was already present here
  * too.
  *
  * §12 simplifies for the same reason: with the field always on screen,
@@ -186,7 +186,7 @@ export function TulipField() {
       {/* Opacity 0.06 and a fade that reaches transparent by 45% of the
           band's own height are both measured, not eyeballed: worst-case
           (the gradient's own bottom edge, at rest, no scroll) this blends
-          to a background text-muted still has to read against — computed
+          to a background text-muted still has to read against - computed
           at 4.6:1 light / 6.4:1 dark, just enough headroom above WCAG
           AA's 4.5:1 that a rounding difference in a real browser's alpha
           compositing can't tip it under. `--text` itself never gets close

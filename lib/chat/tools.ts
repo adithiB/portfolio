@@ -12,7 +12,7 @@ const SECTION_SLUGS = CASE_STUDY_SECTIONS.map(
 ) as readonly CaseStudySection["slug"][];
 
 /**
- * Gemini function declaration for `link_to_section` — spec §10's one tool.
+ * Gemini function declaration for `link_to_section` - spec §10's one tool.
  * `enum` on both params is the closure that makes a hallucinated slug
  * impossible to *emit* in the first place, not just something we'd catch
  * after the fact.
@@ -50,7 +50,7 @@ export type LinkToSectionResult =
   | { readonly ok: false; readonly error: string };
 
 /**
- * Pure — no I/O, no network, no filesystem. This is what makes the
+ * Pure - no I/O, no network, no filesystem. This is what makes the
  * function-calling loop structurally incapable of hanging (spec §10,
  * decision 2): there is no failure mode here that isn't a validation
  * result, so a malformed or hallucinated call fails fast with a message
@@ -80,6 +80,6 @@ export function executeLinkToSection(args: LinkToSectionArgs): LinkToSectionResu
   return {
     ok: true,
     href: `/projects#${caseStudySectionId(project, section)}`,
-    label: `${projectName} — ${sectionLabel}`,
+    label: `${projectName} - ${sectionLabel}`,
   };
 }

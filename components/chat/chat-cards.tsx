@@ -9,11 +9,11 @@ import { cn } from "@/lib/cn";
 import type { LinkChip } from "@/lib/chat/types";
 
 /**
- * Deep-link chips — spec §10's `link_to_section` made visible.
+ * Deep-link chips - spec §10's `link_to_section` made visible.
  *
  * Measured directly (not assumed): `next/link`'s client-side navigation for
  * a same-page hash-only href does NOT dispatch a native `hashchange` event
- * on Next.js 15.5.22 — confirmed by installing a real listener and clicking
+ * on Next.js 15.5.22 - confirmed by installing a real listener and clicking
  * a chip while already on /projects with a different tab active. The tab
  * switcher's hashchange listener (df81d92) is real and correct, but nothing
  * upstream of it was actually firing that event for this widget's exact
@@ -22,40 +22,40 @@ import type { LinkChip } from "@/lib/chat/types";
  *
  * Second layer, also measured: directly assigning `window.location.hash`
  * correctly fires `hashchange` and switches the tab (confirmed on the
- * deployed site) — but the *scroll* half of the tab switcher's own
+ * deployed site) - but the *scroll* half of the tab switcher's own
  * hashchange handler did not reliably fire when the hash was set from
  * inside a real click event, even though the identical assignment run from
  * a bare script worked every time. So this chip owns its own scroll.
  *
  * Third layer, also measured: replacing `lenis.scrollTo` with plain
- * `target.scrollIntoView()` — reasoning Lenis's cached scroll bounds were
- * stale right after the panel's height changed — still didn't fix it when
+ * `target.scrollIntoView()` - reasoning Lenis's cached scroll bounds were
+ * stale right after the panel's height changed - still didn't fix it when
  * triggered by a real click, even though the identical scrollIntoView call
  * worked when run manually. The tell: a manual reproduction always
  * consisted of *two separate script executions* (set the hash, then
  * separately run the scroll code), with real round-trip latency between
  * them. A real click fires both in the same synchronous tick. `hashchange`
- * is dispatched as a browser task, not synchronously — so two
+ * is dispatched as a browser task, not synchronously - so two
  * requestAnimationFrame callbacks scheduled in the *same tick* as the hash
  * assignment can fire before that task (and the React re-render it
  * triggers) has actually run, meaning `document.getElementById(hash)`
  * still points at an element inside the still-hidden previous tab's panel.
- * scrollIntoView on a `display: none` ancestor does nothing — not an
+ * scrollIntoView on a `display: none` ancestor does nothing - not an
  * error, just silently a no-op, which is exactly the symptom observed.
  *
  * Fix: don't guess a frame count, and don't wait on requestAnimationFrame
- * at all — a `setTimeout`-based poll (bounded, 16ms apart, ~500ms worst
+ * at all - a `setTimeout`-based poll (bounded, 16ms apart, ~500ms worst
  * case) checks whether the target actually has layout (`offsetParent !==
  * null`, the standard "not display:none" check) before scrolling. This is
  * correct regardless of how long React actually takes to process the hash
- * change, rather than hoping a fixed frame count is always enough — and
+ * change, rather than hoping a fixed frame count is always enough - and
  * `setTimeout` rather than `requestAnimationFrame` is deliberate: rAF is
  * tied to the page's actual paint/compositing cycle, which is not
  * guaranteed to run on every schedule (backgrounded or non-visible tabs
  * throttle or suspend it) the way a timer isn't.
  *
  * Cross-page navigation (a chip clicked from any other route) is
- * untouched — that always remounts the case-study page fresh, and its own
+ * untouched - that always remounts the case-study page fresh, and its own
  * mount-time syncToHash() call already handles it.
  */
 const SCROLL_POLL_INTERVAL_MS = 16;
@@ -124,7 +124,7 @@ function Card({
         // Left border carries the semantic accent color (borderClassName);
         // the other three sides stay a neutral, higher-contrast
         // border-strong so the card reads as a card against bg, not just a
-        // colored bar — kept as separate directional utilities (not a
+        // colored bar - kept as separate directional utilities (not a
         // shorthand `border-{color}`) so the two colors can't collide.
         "flex items-start gap-2.5 rounded-card border-y border-r border-l-4 border-border-strong bg-surface px-4 py-3",
         borderClassName,
@@ -138,7 +138,7 @@ function Card({
   );
 }
 
-/** Distinct from an error — a graceful redirect, not a failure (spec §10). */
+/** Distinct from an error - a graceful redirect, not a failure (spec §10). */
 export function OutOfScopeCard({ text }: { text: string }) {
   return (
     <Card icon={<Compass className="size-4" />} borderClassName="border-l-brand-soft">
@@ -167,7 +167,7 @@ export function ErrorCard({ text }: { text: string }) {
 /**
  * Thinking indicator. The dots are decorative (aria-hidden) and killed
  * outright by the site's global `prefers-reduced-motion` rule
- * (globals.css), not just slowed — but the *state* still needs to reach a
+ * (globals.css), not just slowed - but the *state* still needs to reach a
  * screen reader, so a real "Thinking…" string sits in the same aria-live
  * log the answer will land in, not just a visual pulse.
  */

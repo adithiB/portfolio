@@ -13,17 +13,17 @@ export const metadata: Metadata = {
 };
 
 /**
- * Journey (`/journey`) — spec §11.3, §9.
+ * Journey (`/journey`) - spec §11.3, §9.
  *
- * List mode is the page's substrate and the accessible path (§14) — nothing
+ * List mode is the page's substrate and the accessible path (§14) - nothing
  * else here depends on what renders alongside it. The tulip field is no
  * longer a section to scroll down to; it's a fixed, ambient ground band
  * behind the whole page (`TulipField`, full detail in its own module doc),
  * so it's mounted once, full-bleed, outside every `PageShell`'s max-width
- * and padding — `position: fixed` ignores document position for layout
+ * and padding - `position: fixed` ignores document position for layout
  * anyway. See ADR-0006 (and its amendments) for why both of Journey's
  * signature layers ship as SVG/CSS rather than the R3F scene the spec
- * document originally named — no `three`/`@react-three` in the dependency
+ * document originally named - no `three`/`@react-three` in the dependency
  * tree, so ordinary per-route code splitting is enough; no `next/dynamic`
  * needed.
  */
@@ -38,7 +38,7 @@ export default function JourneyPage() {
         <PageTitle>Journey</PageTitle>
         <p className="mt-4 max-w-prose text-text-muted">
           From one line of C in a high-school lab to a one-way ticket to
-          Australia. It reads top to bottom — the stem grows as you go.
+          Australia. It reads top to bottom - the stem grows as you go.
         </p>
       </PageShell>
 

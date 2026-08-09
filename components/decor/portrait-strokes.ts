@@ -1,5 +1,5 @@
 /**
- * Centerline vector trace of the hero portrait — generated, not hand-authored.
+ * Centerline vector trace of the hero portrait - generated, not hand-authored.
  *
  * Produced from the original `portrait.png` by a throwaway Python script:
  * alpha mask -> `skimage.morphology.skeletonize` (collapses each drawn line to
@@ -12,7 +12,7 @@
  * whole drawing's stroke length, so the component can stagger the per-stroke
  * draw animations into one continuous pen movement at any total duration.
  * Strokes are ordered longest-first, so the silhouette lands before the fine
- * facial detail — verified by rendering the 25%/50%/75% states.
+ * facial detail - verified by rendering the 25%/50%/75% states.
  */
 export type PortraitStroke = {
   /** SVG path data, in the 793x911 source coordinate space. */

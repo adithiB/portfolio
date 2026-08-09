@@ -1,4 +1,4 @@
-/** Site-wide constants. Single source of truth — no route strings in JSX. */
+/** Site-wide constants. Single source of truth - no route strings in JSX. */
 
 export const SITE_NAME = "Adithi Balaji";
 
@@ -10,7 +10,7 @@ export type NavLink = {
   readonly label: string;
 };
 
-/** The four routes of the locked sitemap — spec §3. */
+/** The four routes of the locked sitemap - spec §3. */
 export const NAV_LINKS: readonly NavLink[] = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
@@ -36,9 +36,9 @@ export const EMAIL_HREF = "mailto:adithibalaji.dev@gmail.com";
 export const RESUME_HREF = "/resume.pdf";
 
 /**
- * Footer contact links — spec §11.1.
+ * Footer contact links - spec §11.1.
  *
- * Only real destinations are listed — never a dead `#` href.
+ * Only real destinations are listed - never a dead `#` href.
  */
 export const CONTACT_LINKS: readonly ContactLink[] = [
   { href: EMAIL_HREF, label: "Email" },
@@ -65,7 +65,7 @@ export function isActiveRoute(pathname: string, href: string): boolean {
 }
 
 /**
- * The two case-study projects — spec §11.1 (Landing cards) and §11.2 (the
+ * The two case-study projects - spec §11.1 (Landing cards) and §11.2 (the
  * case-study spine on /projects). Defined once here so the Landing card grid
  * and the /projects tab switcher can never drift apart on slug, name, or
  * section IDs.
@@ -87,7 +87,7 @@ export const PROJECTS: readonly ProjectSummary[] = [
     category: "Platform Engineering",
     techChips: ["Angular", "React", "NestJS", "Native Federation", "Nx"],
     oneLiner:
-      "An Angular host composing independently-built, independently-deployed Angular and React remotes at runtime — plus a federated AI deploy-summary module.",
+      "An Angular host composing independently-built, independently-deployed Angular and React remotes at runtime - plus a federated AI deploy-summary module.",
   },
   {
     slug: "cogent",
@@ -100,7 +100,7 @@ export const PROJECTS: readonly ProjectSummary[] = [
 ] as const;
 
 /**
- * The five-part case-study spine, in order — spec §11.2. Both projects share
+ * The five-part case-study spine, in order - spec §11.2. Both projects share
  * this exact structure, so the section slug (not the label) is the stable
  * contract: the Day-3 AI widget's `link_to_section(project, section)` tool
  * deep-links to `#${project}-${section}`, so a rename here breaks that
@@ -119,7 +119,7 @@ export const CASE_STUDY_SECTIONS: readonly CaseStudySection[] = [
   { slug: "results", label: "Results" },
 ] as const;
 
-/** `#atlas-architecture`, `#cogent-results`, etc. — the anchor-ID contract. */
+/** `#atlas-architecture`, `#cogent-results`, etc. - the anchor-ID contract. */
 export function caseStudySectionId(
   project: ProjectSlug,
   section: CaseStudySection["slug"],

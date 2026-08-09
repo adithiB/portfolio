@@ -1,4 +1,4 @@
-# ADR 0001 — Theme tokens as CSS custom properties, bridged with `@theme inline`
+# ADR 0001 - Theme tokens as CSS custom properties, bridged with `@theme inline`
 
 - **Status:** Accepted
 - **Date:** 2026-07-29
@@ -8,7 +8,7 @@
 
 The palette has to switch between two themes that are *re-anchored*, not
 inverted. `--brand` is Forest `#3F5137` in light but lifts to `#8FB07E` in dark,
-because the dark background *is* forest — reusing the light green as interactive
+because the dark background *is* forest - reusing the light green as interactive
 chrome would make it vanish into the page. `--accent` likewise lifts and
 re-saturates, and `--on-accent` flips from near-white to near-black.
 
@@ -38,14 +38,14 @@ and stay light forever. `@theme inline` emits the *reference*, so it compiles to
 `background-color: var(--bg)` and re-resolves the moment `data-theme` changes.
 
 One attribute flip restyles the site with **no JavaScript and no React
-re-render** — the browser's own cascade does the work.
+re-render** - the browser's own cascade does the work.
 
 ## Alternatives considered
 
 **Tailwind's `dark:` variant on every utility** (`bg-white dark:bg-slate-900`).
 Rejected: it doubles every colour decision at the call site, and it puts the
 theme mapping in a thousand JSX strings instead of one file. It also scales
-badly to a third state — and the tulip field's day/night is effectively that.
+badly to a third state - and the tulip field's day/night is effectively that.
 
 **Two stylesheets swapped at runtime.** Rejected: a flash on switch, double the
 CSS payload, and no way to interpolate between them later.
@@ -86,13 +86,13 @@ Everything §5 claims meets WCAG AA does:
 | `--highlight` on `--bg` | **2.76** | 7.18 |
 
 The spec never claimed AA for these, so this is a usage constraint rather than a
-palette defect — but it is a real constraint and it binds future work:
+palette defect - but it is a real constraint and it binds future work:
 
 - `--text-faint` must not carry body copy. Decorative rules, disabled states,
   and large display text only.
 - `--highlight` (Brass) at 2.76 in light misses even the 3:1 floor for
   meaningful UI components. **This binds Day 4:** the Journey timeline's
-  "what's next" node (§11.3) cannot rely on Brass alone to convey state — it
+  "what's next" node (§11.3) cannot rely on Brass alone to convey state - it
   needs a text label, a border, or a shape difference alongside the colour.
 
 Deliberately not tuning the four brand hues to fix this; §5 locks them, and the

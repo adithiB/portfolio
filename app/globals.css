@@ -6,7 +6,7 @@
  *
  * Out of the box `dark:` compiles to `@media (prefers-color-scheme: dark)`,
  * which would silently disagree with the `data-theme` attribute next-themes
- * writes — a visitor on a dark OS with the site set to light would get dark
+ * writes - a visitor on a dark OS with the site set to light would get dark
  * utilities on a light palette. Pointing the variant at the same attribute the
  * tokens use means there is exactly one source of truth for "is it dark".
  */
@@ -16,7 +16,7 @@
  * Tailwind v4 <- CSS custom properties.
  *
  * `inline` is load-bearing. Plain `@theme` copies the *resolved value* into the
- * generated utility, freezing it at whatever `:root` said — so `bg-bg` would
+ * generated utility, freezing it at whatever `:root` said - so `bg-bg` would
  * stay light forever. `@theme inline` emits the reference instead, so `bg-bg`
  * compiles to `background-color: var(--bg)` and re-resolves the instant
  * `data-theme` flips. One attribute, zero JS, no re-render.
@@ -44,7 +44,7 @@
   --color-focus: var(--focus);
   --color-on-brand: var(--on-brand);
 
-  /* Shape, elevation and easing — spec §5's discipline extended (tokens.css).
+  /* Shape, elevation and easing - spec §5's discipline extended (tokens.css).
      Role-named so they generate `rounded-card`, `shadow-raised`,
      `ease-standard` etc. rather than colliding with Tailwind's own
      `--radius-*` / `--shadow-*` scales. */
@@ -58,14 +58,14 @@
   --ease-standard: var(--ease-standard);
   --ease-exit: var(--ease-exit);
 
-  /* Typography — spec §6. Faces are injected by next/font in layout.tsx. */
+  /* Typography - spec §6. Faces are injected by next/font in layout.tsx. */
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 
   /* Scale ~1.25–1.333 (spec §6), fluid between the §15 breakpoints so we never
      need a per-breakpoint size override in a component. */
-  --text-hero: clamp(2.75rem, 1.85rem + 2.6vw, 3.5rem); /* 44 -> 56px */
+  --text-hero: 3rem; /* 44 -> 56px */
   --text-hero--line-height: 1.08;
   --text-section: clamp(1.75rem, 1.5rem + 0.78vw, 2rem); /* 28 -> 32px */
   --text-section--line-height: 1.2;
@@ -76,7 +76,7 @@
 }
 
 /**
- * The site's one interaction transition — spec §5's token discipline applied
+ * The site's one interaction transition - spec §5's token discipline applied
  * to motion.
  *
  * Replaces the bare `transition-colors` that 41 elements were using, which
@@ -88,7 +88,7 @@
  * One utility rather than three (`transition-colors duration-... ease-...`)
  * repeated at every call site, because the failure mode being fixed is
  * exactly that a call site forgets one of the three. Property list is
- * explicit rather than `transition: all` — `all` would animate layout
+ * explicit rather than `transition: all` - `all` would animate layout
  * properties like width/height on any element that happens to change one,
  * which is the classic way a "polish" transition becomes a jank source.
  */
@@ -99,7 +99,7 @@
   transition-timing-function: var(--ease-standard);
 }
 
-/** Colour-only swaps that genuinely should stay quick — nav labels, inline
+/** Colour-only swaps that genuinely should stay quick - nav labels, inline
  *  links. Same curve, shorter clock. */
 @utility transition-tint {
   transition-property: color, background-color, border-color, opacity;
@@ -110,7 +110,7 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    /* Deliberately NOT `scroll-behavior: smooth` — it fights Lenis (spec §8). */
+    /* Deliberately NOT `scroll-behavior: smooth` - it fights Lenis (spec §8). */
   }
 
   body {
@@ -143,7 +143,7 @@
   }
 
   /**
-   * Reduced-motion safety net (spec §8). This is the floor, not the strategy —
+   * Reduced-motion safety net (spec §8). This is the floor, not the strategy -
    * Lenis and every future scene check the query explicitly rather than
    * trusting a library default.
    */
@@ -157,7 +157,7 @@
        * was a tracked bug (docs/known-issues.md, found 2026-08-02 building the
        * hero portrait). Collapsing duration alone still lets a set of
        * staggered elements appear one by one across the whole delay range,
-       * each snapping in instantly — which is a motion event unfolding over
+       * each snapping in instantly - which is a motion event unfolding over
        * time, exactly what the reduce request asks not to have. The portrait
        * worked around it locally with `animation: none`; this closes it for
        * every other staggered element, including Landing's hero copy.
@@ -172,7 +172,7 @@
 }
 
 /**
- * Landing hero motion — spec §11.1, built in plain CSS per the §13 perf
+ * Landing hero motion - spec §11.1, built in plain CSS per the §13 perf
  * budget (no Framer Motion on Landing's critical path).
  */
 @keyframes grow-in {
@@ -191,12 +191,12 @@
 }
 
 /**
- * Rotating-kicker word swap (`RotatingKicker`) — transform-only, deliberately
+ * Rotating-kicker word swap (`RotatingKicker`) - transform-only, deliberately
  * with no `opacity` step. Reusing `grow-in` here was the first pass, but
  * `grow-in` fades through 0 opacity, and this swap re-fires every ~2.6s for
  * as long as the hero is mounted, not once like every other `animate-grow-in`
  * use on the page. Lighthouse's axe-core color-contrast audit caught it
- * mid-fade against a production build and flagged the kicker text — a real,
+ * mid-fade against a production build and flagged the kicker text - a real,
  * recurring low-contrast state, not a snapshot-timing fluke. This keyframe
  * keeps opacity pinned at 1 throughout so contrast never dips.
  */
@@ -214,12 +214,12 @@
 }
 
 /**
- * Shared stroke-draw keyframe — `pathLength="1"` makes it length-agnostic, so
+ * Shared stroke-draw keyframe - `pathLength="1"` makes it length-agnostic, so
  * one keyframe serves paths of any real length. Consumed by
  * `.animate-portrait-stroke` below.
  *
  * The `.animate-stem` class that used to sit here was removed with its only
- * consumer, `components/decor/hero-stem.tsx` — that component was replaced by
+ * consumer, `components/decor/hero-stem.tsx` - that component was replaced by
  * `HeroPortrait` and had been imported by nothing since. The keyframe stays
  * because the portrait still uses it.
  */
@@ -233,7 +233,7 @@
 }
 
 /**
- * Per-stroke draw for `HeroPortrait` — same `stem-draw` keyframe and same
+ * Per-stroke draw for `HeroPortrait` - same `stem-draw` keyframe and same
  * `pathLength="1"` normalization, but `linear` rather than `ease-out` and
  * with duration/delay set per element.
  *
@@ -250,12 +250,12 @@
  * explicit instead of depending on that behaviour.
  *
  * Reduced motion needs an explicit final state here, and the base layer's
- * global rule is NOT enough — it collapses `animation-duration` but says
+ * global rule is NOT enough - it collapses `animation-duration` but says
  * nothing about `animation-delay`, and this component's delays run out to
  * ~2.8s. Relying on the global rule alone would give a reduce-motion visitor
  * 99 strokes each snapping in instantly but still *staggered across 2.8
  * seconds*, which is the motion event they asked not to have. So the final
- * state is asserted directly — the same thing `.journey-segment path` does a
+ * state is asserted directly - the same thing `.journey-segment path` does a
  * few blocks down, and for the same reason.
  */
 .animate-portrait-stroke {
@@ -274,7 +274,7 @@
 }
 
 /**
- * `StemMark` (components/decor/stem-mark.tsx) — Landing's closing botanical
+ * `StemMark` (components/decor/stem-mark.tsx) - Landing's closing botanical
  * mark. Same `pathLength`-normalized stroke-draw as the portrait and the
  * Journey stem; per-path duration and delay are set inline, since the stagger
  * is a property of the drawing rather than of the class.
@@ -287,7 +287,7 @@
  * Two independent paths to a visible mark if that flag never arrives, because
  * "undrawn" here means "invisible", which is a worse failure than a missing
  * flourish:
- *   1. `scripting: none` — JS disabled at the browser level. Pure CSS, holds
+ *   1. `scripting: none` - JS disabled at the browser level. Pure CSS, holds
  *      even though the flag is set from an effect.
  *   2. `prefers-reduced-motion` and a missing IntersectionObserver are both
  *      handled in the component itself, which sets `data-drawn` immediately.
@@ -315,7 +315,7 @@
 
 /**
  * Theme toggle "emerging from the icon" transition (ThemeToggle,
- * components/theme/theme-toggle.tsx) — an explicit amendment to ADR-0002's
+ * components/theme/theme-toggle.tsx) - an explicit amendment to ADR-0002's
  * "snap, not tween" for the nav toggle, requested directly rather than
  * inferred from the spec.
  *
@@ -324,7 +324,7 @@
  * motion is the JS-driven clip-path circle grown from the click point
  * (theme-toggle.tsx). Reduced motion is handled in JS before the
  * transition is ever started (matches Reveal.tsx's own pattern: checked
- * explicitly, not left to a global rule) — the browsers new enough to
+ * explicitly, not left to a global rule) - the browsers new enough to
  * support View Transitions are also new enough that a wildcard `*` rule
  * reliably reaching this UA-generated pseudo-element tree isn't
  * guaranteed, so this isn't relied on as the reduced-motion safety net.
@@ -334,7 +334,7 @@
  * showed the exact same one-frame freeze in both: the growing circle's
  * revealed-area was byte-for-byte identical across two consecutive frames
  * at the very start of the 500ms animation (t=0 -> t=33ms), immediately
- * followed by an oversized catch-up jump in the next frame — a genuine
+ * followed by an oversized catch-up jump in the next frame - a genuine
  * dropped compositor frame, not perceived easing (a real ease-in-out curve
  * is fastest mid-transition, not stalled at its start, and the measured
  * per-frame growth deltas here do peak mid-transition and taper normally
@@ -349,7 +349,7 @@
  *
  * A compositor-only rewrite (static clip-path + animated transform: scale())
  * was tried and reverted on request: recording it showed the entire,
- * unclipped page shrinking into a plain rectangle rather than a circle —
+ * unclipped page shrinking into a plain rectangle rather than a circle -
  * `::view-transition-new(root)` silently ignores a non-animated clip-path
  * declaration, so the static rule never actually took effect. will-change
  * here is the accepted, imperfect mitigation: it measurably helps without
@@ -366,13 +366,13 @@
 }
 
 /**
- * Sticky header separator — appears only once the page has scrolled, driven by
+ * Sticky header separator - appears only once the page has scrolled, driven by
  * `data-scrolled` on <html> (components/layout/scroll-sentinel.tsx).
  *
  * At the top of a page the header borders nothing, so the line is pure noise;
  * once content is passing underneath, the same line is what keeps the nav
  * legible against it. The shadow is --shadow-raised, the same elevation a card
- * takes on hover — the header lifting off the page is the same idea as a card
+ * takes on hover - the header lifting off the page is the same idea as a card
  * lifting off it, so it should be the same amount of lift.
  *
  * The background is fully opaque in BOTH states. This is deliberately not a
@@ -391,7 +391,7 @@
   box-shadow: var(--shadow-raised);
 }
 
-/* No scripting: `data-scrolled` can never be set, so don't depend on it —
+/* No scripting: `data-scrolled` can never be set, so don't depend on it -
    fall back to the border being permanently present, which is exactly what
    this header did before. Same belt-and-braces reasoning as the Journey
    reveal's own `scripting: none` path below. */
@@ -402,7 +402,7 @@
 }
 
 /**
- * Journey — List mode (spec §11.3), the stem/leaf layout and its light
+ * Journey - List mode (spec §11.3), the stem/leaf layout and its light
  * growth-on-scroll.
  *
  * Motion is CSS here, not Framer Motion, for the §13 reason: this page also
@@ -415,10 +415,10 @@
  * question: what does someone see if that JS never runs? Three independent
  * answers, because "the story is 100% available with motion off" is a
  * requirement, not a nice-to-have:
- *   1. `prefers-reduced-motion` — visible, static, no transition. Pure CSS,
+ *   1. `prefers-reduced-motion` - visible, static, no transition. Pure CSS,
  *      so it holds even if the JS never executes.
- *   2. `scripting: none` — visible. Covers JS disabled at the browser level.
- *   3. `IntersectionObserver` missing, or reduced motion — journey-motion.tsx
+ *   2. `scripting: none` - visible. Covers JS disabled at the browser level.
+ *   3. `IntersectionObserver` missing, or reduced motion - journey-motion.tsx
  *      reveals everything at mount instead of observing.
  * The only uncovered case is "JS enabled but this one effect throws", which
  * is also the case that can't be solved from CSS.
@@ -455,7 +455,7 @@
 }
 
 /**
- * The pacing beat — spec §9's "emotional payoff", set by `journey-timeline.tsx`
+ * The pacing beat - spec §9's "emotional payoff", set by `journey-timeline.tsx`
  * on the node preceding the Present bloom and the Future bud.
  *
  * A longer run of bare stem before the two nodes that end the story is the
@@ -464,7 +464,7 @@
  * the regular rhythm, so this reads as two deliberate pauses rather than as
  * loose spacing.
  *
- * padding-BOTTOM on the preceding node, never padding-top on the node itself —
+ * padding-BOTTOM on the preceding node, never padding-top on the node itself -
  * see the comment at the call site: `.journey-segment` derives its end from
  * `bottom: 0` of the padding box, so top padding would open a gap in the
  * fallback rail instead of lengthening the stem.
@@ -490,7 +490,7 @@
 /* Runs from just under this milestone's marker to the next one's, so the
    stem grows in the direction the visitor is travelling. `bottom: 0` is the
    bottom of the milestone's padding box, which is exactly where the next
-   milestone's marker starts — that is what makes the segments join into one
+   milestone's marker starts - that is what makes the segments join into one
    continuous stem without anything being measured in JS. */
 .journey-segment {
   position: absolute;
@@ -542,13 +542,13 @@
 
 /**
  * The Day-5 scene's own bud icon (components/journey/journey-stem-scene.tsx)
- * — a separate element from `.journey-bud-glow` above, which is Day-4's
+ * - a separate element from `.journey-bud-glow` above, which is Day-4's
  * always-present marker glow. This one only starts once the scroll-coupled
  * stem has actually turned toward it (`journey-scene-bud--active`, toggled
  * in JS), spec §9's "idle glow/pulse... symbolizing the open next chapter."
  * The scene DOES mount under reduced motion now (it renders the stem fully
  * grown and static rather than bailing to the Day-4 chips), so this class
- * is reachable there — `journey-stem-scene.tsx` declines to add it, and the
+ * is reachable there - `journey-stem-scene.tsx` declines to add it, and the
  * override below is the independent second strap, same reasoning as
  * `.journey-bud-glow`'s.
  */
@@ -575,12 +575,12 @@
 }
 
 /**
- * The tulip field's fireflies (components/journey/tulip-field.tsx) — spec
+ * The tulip field's fireflies (components/journey/tulip-field.tsx) - spec
  * §9's "a few glowing firefly points, the one thing night has that day
  * doesn't." A per-firefly twinkle, staggered via each circle's own
  * `animation-delay` (set inline, since it varies per instance). Only
- * rendered at all when `prefers-reduced-motion` is off — `tulip-field.tsx`
- * checks that in JS before mounting these elements — so this override is
+ * rendered at all when `prefers-reduced-motion` is off - `tulip-field.tsx`
+ * checks that in JS before mounting these elements - so this override is
  * belt-and-suspenders, the same reasoning as `.journey-bud-glow`'s.
  */
 .journey-field-firefly {
@@ -605,7 +605,7 @@
 }
 
 /* --- Growth-on-scroll: hidden by default, revealed on entry. --- */
-/* The always-visible half of the reveal — token-driven, unlike the two rules
+/* The always-visible half of the reveal - token-driven, unlike the two rules
    below it. */
 .journey-body {
   opacity: 0;
@@ -620,7 +620,7 @@
    left alone rather than churned onto tokens for no visible effect. */
 .journey-marker {
   opacity: 0;
-  /* Sprouts out of the stem rather than fading in place — the §4 "growth,
+  /* Sprouts out of the stem rather than fading in place - the §4 "growth,
      never a bounce" easing. */
   transform: scale(0.55) rotate(-16deg);
   transform-origin: 30% 70%;
@@ -649,11 +649,11 @@
  * One visual layer, never two, never zero (session notes, 2026-08-01,
  * Journey stem-restoration pass). `journey-stem-scene.tsx` sets
  * `data-journey-scene-active` on `[data-journey-stage]` only once it has
- * actually initialized and is drawing — any scene init failure leaves this
+ * actually initialized and is drawing - any scene init failure leaves this
  * flag absent, so the rule below never matches and the Day-4 rail is the
  * only thing drawn, exactly as it was before Day 5. `.journey-marker` and
  * `.journey-segment` stay fully `aria-hidden` either way (`JourneyRail`,
- * unchanged) — they carry zero accessible information, so hiding their
+ * unchanged) - they carry zero accessible information, so hiding their
  * paint has no effect on List mode's DOM, headings, or keyboard nav; only
  * the milestone content itself (never touched here) is the accessible
  * substrate.
@@ -672,7 +672,7 @@
   display: none;
 }
 
-/* Path 1 — reduced motion: everything present, nothing animates, no sway. */
+/* Path 1 - reduced motion: everything present, nothing animates, no sway. */
 @media (prefers-reduced-motion: reduce) {
   .journey-body,
   .journey-marker {
@@ -689,7 +689,7 @@
   }
 }
 
-/* Path 2 — no scripting: nothing can ever set `data-revealed`, so don't
+/* Path 2 - no scripting: nothing can ever set `data-revealed`, so don't
    depend on it. */
 @media (scripting: none) {
   .journey-body,
@@ -704,7 +704,7 @@
 }
 
 /**
- * Themed scrollbar — spec §5 token-driven, no hardcoded colour. Applied to
+ * Themed scrollbar - spec §5 token-driven, no hardcoded colour. Applied to
  * the chat widget's message log (components/chat/chat-panel.tsx); anything
  * else with a visible internal scrollbar can reuse it.
  */

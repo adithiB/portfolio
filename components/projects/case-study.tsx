@@ -6,7 +6,7 @@ import type { CaseStudyContent } from "@/lib/case-studies/types";
 import { CASE_STUDY_SECTIONS, caseStudySectionId } from "@/lib/site";
 
 /**
- * Measure for running prose — spec §6.
+ * Measure for running prose - spec §6.
  *
  * Reverted to the full shell width on request (2026-08-02), and the history is
  * kept here because the trade-off is real and someone will reasonably want to
@@ -18,7 +18,7 @@ import { CASE_STUDY_SECTIONS, caseStudySectionId } from "@/lib/site";
  * outer limit is about 85, past which the eye starts losing its return sweep
  * on long-form reading.
  *
- * The cap was removed because of the cost it paid on a wide screen — text
+ * The cap was removed because of the cost it paid on a wide screen - text
  * filling a little over half the container leaves a large empty right-hand
  * column, which reads as an unfinished layout rather than as a considered
  * measure. That is a legitimate complaint, and on a technical case study read
@@ -26,8 +26,8 @@ import { CASE_STUDY_SECTIONS, caseStudySectionId } from "@/lib/site";
  * about this wide).
  *
  * So: full width, with the shell's own gutters as the only constraint. If long
- * sections ever start feeling tiring to read, the fix is one line — reinstate
- * a cap here — rather than a re-layout.
+ * sections ever start feeling tiring to read, the fix is one line - reinstate
+ * a cap here - rather than a re-layout.
  */
 
 function Prose({ paragraphs }: { paragraphs: readonly string[] }) {
@@ -49,7 +49,7 @@ function Prose({ paragraphs }: { paragraphs: readonly string[] }) {
  * it would drift again.
  *
  * The heading itself is the substantive fix. Measured before: every `<h2>`
- * rendered at 12.7px / weight 400 / `--text-muted` / mono uppercase —
+ * rendered at 12.7px / weight 400 / `--text-muted` / mono uppercase -
  * *smaller and fainter than the body copy underneath it*, and visually
  * identical to the page kicker and to Journey's date labels. Five topic
  * changes with no signal that a topic had changed. Now the section number
@@ -80,7 +80,7 @@ function Section({
         {/* --text-muted, not --brand-soft: sage measures 2.65:1 on --bg in the
             light theme, and this numeral is real text sitting in a heading
             block. Same call site-footer.tsx and the Playground toys already
-            made — measured, not eyeballed. */}
+            made - measured, not eyeballed. */}
         <p
           aria-hidden="true"
           className="font-mono text-label tracking-widest text-text-muted"
@@ -100,9 +100,9 @@ function Section({
 }
 
 /**
- * The five-part case-study spine — spec §11.2, shared by both projects.
+ * The five-part case-study spine - spec §11.2, shared by both projects.
  * Section IDs come from `caseStudySectionId` (lib/site.ts), never retyped
- * here — that function is the one place the anchor contract is defined, and
+ * here - that function is the one place the anchor contract is defined, and
  * Landing's card links plus the AI widget's `link_to_section` tool both
  * depend on the exact strings it produces.
  */
@@ -164,7 +164,7 @@ export function CaseStudy({ content }: { content: CaseStudyContent }) {
        * Tradeoffs deliberately do NOT reuse the decision card. They sit
        * directly next to it in the reading order, and two consecutive
        * sections of identically-styled cards read as one long undifferentiated
-       * block — the "wall of text" problem moved up an abstraction level. A
+       * block - the "wall of text" problem moved up an abstraction level. A
        * ruled list against the page ground is quieter, distinct at a glance,
        * and gives this section its own texture.
        */}
@@ -221,7 +221,7 @@ export function CaseStudy({ content }: { content: CaseStudyContent }) {
 
         {/* Promoted from a 12.7px mono caps label. It sat under a 24px <h2> at
             a fifth of its size and read as a caption rather than as the
-            sub-section it is — the weakest heading on the page, and one a
+            sub-section it is - the weakest heading on the page, and one a
             recruiter actually wants to find. 18px display keeps the hierarchy
             unambiguous (h2 24 > h3 18 > body 16.7) without competing. */}
         <h3 className="mt-10 font-display text-lg font-semibold text-text">

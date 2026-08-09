@@ -1,10 +1,10 @@
 /**
- * Journey stem geometry — the maths behind `JourneyStemScene`.
+ * Journey stem geometry - the maths behind `JourneyStemScene`.
  *
  * Split out of the component for one concrete reason: it is pure, so it can
  * be checked with numbers instead of with eyes. The scene it feeds cannot be
  * screenshotted in this project's verification harness (see
- * docs/known-issues.md — `document.visibilityState` stays "hidden", so
+ * docs/known-issues.md - `document.visibilityState` stays "hidden", so
  * requestAnimationFrame never fires and screenshots time out), which makes
  * "looks right" unavailable as a test. Endpoint continuity and branch
  * direction ARE checkable here, and were: every segment's t=1 point lands
@@ -27,7 +27,7 @@ const BOW_PX = 14;
  */
 const LEAF_TILT_DEG = 26;
 
-/** One cubic Bézier segment of the stem, with its control points exposed —
+/** One cubic Bézier segment of the stem, with its control points exposed -
  *  the scene needs to evaluate points and tangents along it, not just draw it. */
 export type StemSegment = {
   readonly p0: Point;
@@ -117,7 +117,7 @@ export function leafAngleDeg(tangentDeg: number, side: 1 | -1): number {
  * the caller only has to `translate` to the attachment point and `rotate` by
  * `leafAngleDeg`. Nothing here needs to know where on the page it will land.
  *
- * Drawn as pure line-art to match the Lucide flowers it shares the stem with —
+ * Drawn as pure line-art to match the Lucide flowers it shares the stem with -
  * no fill, one even stroke weight, rounded joins. The leaf and the flower
  * should look like the same hand made both; a filled leaf beside an outlined
  * flower reads as two different illustration systems on one drawing.
@@ -129,7 +129,7 @@ export function leafAngleDeg(tangentDeg: number, side: 1 | -1): number {
  *
  * The midrib is a second subpath in the same `d`. SVG restarts a dash pattern
  * at each subpath, so it draws concurrently with the outline rather than
- * after it — which is what an unfurling leaf actually does, and is the same
+ * after it - which is what an unfurling leaf actually does, and is the same
  * behaviour globals.css documents (and works around) for the hero portrait.
  */
 export function leafPathData(length: number, halfWidth: number): string {

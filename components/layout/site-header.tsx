@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { isActiveRoute, NAV_LINKS, SITE_NAME } from "@/lib/site";
 
 /**
- * Persistent site nav — spec §11.1, §15.
+ * Persistent site nav - spec §11.1, §15.
  *
  * One `<nav aria-label="Primary">` containing one `<ul>`, restyled across
  * breakpoints rather than duplicated. A second copy of the links for mobile
@@ -18,7 +18,7 @@ import { isActiveRoute, NAV_LINKS, SITE_NAME } from "@/lib/site";
  * the accessibility tree, so the list stays single and CSS moves it: a row in
  * the bar at md+, a disclosure panel below the bar under it.
  *
- * The theme toggle sits outside the collapsible list on purpose — §11.1 calls
+ * The theme toggle sits outside the collapsible list on purpose - §11.1 calls
  * it core, so it must stay visible on mobile rather than hide behind the
  * hamburger.
  *
@@ -30,7 +30,7 @@ import { isActiveRoute, NAV_LINKS, SITE_NAME } from "@/lib/site";
  * reason; it now fades in once content is actually travelling underneath
  * (`.site-header` in globals.css, driven by `ScrollSentinel`). That is the
  * §11.1 "disappear into the experience" behaviour, and it is not
- * glassmorphism — the background stays fully opaque in both states.
+ * glassmorphism - the background stays fully opaque in both states.
  */
 export function SiteHeader() {
   const pathname = usePathname();
@@ -97,7 +97,7 @@ export function SiteHeader() {
                           span, NOT to the link box. The link is `block` so the
                           whole row is a tap target, which on the mobile
                           disclosure panel means it spans the full panel width
-                          — so a rule positioned against the link read as a
+                          - so a rule positioned against the link read as a
                           bottom border on the menu item rather than as an
                           underline on the word. Anchoring it to an
                           inline-block wrapper around the label makes it

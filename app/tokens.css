@@ -1,18 +1,18 @@
 /**
- * Design tokens — spec §5 (locked).
+ * Design tokens - spec §5 (locked).
  *
  * Light lives on `:root`; dark is re-anchored (NOT inverted) on
  * `:root[data-theme="dark"]`. `next-themes` writes that attribute, so a single
- * flip re-resolves every token — and therefore every Tailwind utility, because
+ * flip re-resolves every token - and therefore every Tailwind utility, because
  * `@theme inline` in globals.css compiles utilities down to `var(--token)`
  * rather than to a frozen hex value.
  *
- * Usage rule (spec §5) — prevents green-on-green mud:
+ * Usage rule (spec §5) - prevents green-on-green mud:
  *   --brand       links, active-nav stem underline, default button border+text, focus ring
  *   --brand-soft  stem dividers, subtle section tints, illustration fills
  *                 (never adjacent to a --brand fill without a border between them)
  *   --accent      the ~10% highlight: bud markers, hover accent, the one filled hero CTA
- *   --highlight   extremely rare — one or two placements site-wide
+ *   --highlight   extremely rare - one or two placements site-wide
  *
  * No component may hardcode a hex value. If a colour is missing, add it here.
  */
@@ -29,7 +29,7 @@
   --text: #232520;
   --text-muted: #6e6a5e;
   /**
-   * DECORATIVE ONLY — never put real text on this.
+   * DECORATIVE ONLY - never put real text on this.
    *
    * It measures 2.83:1 on --bg in light and 3.73:1 in dark, both under WCAG
    * AA's 4.5:1 floor for text. Every past instance of this bug looked fine in
@@ -39,25 +39,25 @@
    * it and all had to be moved to --text-muted (4.80:1 light / 6.40:1 dark).
    *
    * As of 2026-08-02 nothing renders with it. Playground's contrast lab still
-   * *reports* on it, which is the one correct use — it exists to show the
+   * *reports* on it, which is the one correct use - it exists to show the
    * failing number, not to display copy.
    */
   --text-faint: #96907f;
 
-  --brand: #3f5137; /* Forest — interactive chrome */
+  --brand: #3f5137; /* Forest - interactive chrome */
   --brand-ink: #33422d;
-  --brand-soft: #8b9a7e; /* Sage — quiet structure/decoration */
-  --accent: #8c4b63; /* Plum berry — the sparing 10% accent */
+  --brand-soft: #8b9a7e; /* Sage - quiet structure/decoration */
+  --accent: #8c4b63; /* Plum berry - the sparing 10% accent */
   --accent-ink: #6e3a4e;
   --accent-tint: rgb(140 75 99 / 0.1);
   --on-accent: #fdfbf5;
-  --highlight: #b98a3e; /* Brass — rare emphasis only */
+  --highlight: #b98a3e; /* Brass - rare emphasis only */
   --focus: #3f5137;
 
   --on-brand: #fdfbf5;
 
   /**
-   * Elevation. This site's depth language is a border, not a shadow — these
+   * Elevation. This site's depth language is a border, not a shadow - these
    * exist only to let an interactive surface *respond* (a card lifting under
    * the cursor) and to detach the one genuinely floating element, the chat
    * panel. Anything static keeps its border and no shadow.
@@ -70,12 +70,12 @@
 }
 
 /**
- * Dark — re-anchored, NOT inverted.
+ * Dark - re-anchored, NOT inverted.
  *
  * The dark background *is* forest, so reusing #3F5137 as interactive chrome
  * would vanish into it. Both --brand and --accent lift (and --accent
  * re-saturates); --on-accent flips dark. This is precisely why these live in
- * CSS variables instead of a `dark:` utility prefix — spec §5.
+ * CSS variables instead of a `dark:` utility prefix - spec §5.
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -87,10 +87,10 @@
   --border-strong: #454f38;
   --text: #f3eee2;
   --text-muted: #a7a892;
-  /* Decorative/supplementary only — see the light-mode comment above. */
+  /* Decorative/supplementary only - see the light-mode comment above. */
   --text-faint: #7c7e69;
 
-  --brand: #8fb07e; /* lifted — reads as chrome on the forest bg */
+  --brand: #8fb07e; /* lifted - reads as chrome on the forest bg */
   --brand-ink: #b5cda6;
   --brand-soft: #a9bb9b; /* sage, lifted */
   --accent: #d98aa3; /* lifted AND re-saturated */
@@ -101,17 +101,17 @@
   --focus: #8fb07e;
 
   /* Dark's brand is a LIFTED sage, so the text sitting on a brand fill has to
-     go dark rather than staying near-white — the same flip --on-accent makes. */
+     go dark rather than staying near-white - the same flip --on-accent makes. */
   --on-brand: #1a2015;
 
   /* Shadows barely read on a forest ground, so dark's carry roughly triple the
-     alpha of light's. Same geometry, re-anchored — the tokens.css rule. */
+     alpha of light's. Same geometry, re-anchored - the tokens.css rule. */
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.24), 0 4px 12px rgb(0 0 0 / 0.28);
   --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.44), 0 2px 8px rgb(0 0 0 / 0.32);
 }
 
 /**
- * Shape and motion — spec §5's discipline extended to the four properties it
+ * Shape and motion - spec §5's discipline extended to the four properties it
  * never covered.
  *
  * Colour and type were tokenized from day one; radius, duration, easing and
@@ -128,25 +128,25 @@
  */
 :root {
   /**
-   * Radius — three steps, each with one job. Values are unchanged from what
+   * Radius - three steps, each with one job. Values are unchanged from what
    * the site already rendered; what changes is that they are now nameable, so
    * a fourth step can't appear by accident.
    *
    * Named by ROLE, not by t-shirt size, and deliberately so: `--radius-sm/md/lg`
    * is Tailwind v4's own theme namespace, and redefining those keys would
    * silently re-point the stock `rounded-sm`/`rounded-md`/`rounded-lg`
-   * utilities — every one of the 26 cards using `rounded-lg` would have jumped
+   * utilities - every one of the 26 cards using `rounded-lg` would have jumped
    * 8px -> 16px as a side effect of "adding a token". Role names generate
    * `rounded-control` / `rounded-card` / `rounded-panel`, which collide with
    * nothing and say what they're for at the call site.
    */
-  --radius-control: 0.375rem; /* 6px — nav links, inputs, small controls */
-  --radius-card: 0.5rem; /* 8px — cards, diagram nodes, images */
-  --radius-panel: 1rem; /* 16px — the chat panel and its message bubbles */
+  --radius-control: 0.375rem; /* 6px - nav links, inputs, small controls */
+  --radius-card: 0.5rem; /* 8px - cards, diagram nodes, images */
+  --radius-panel: 1rem; /* 16px - the chat panel and its message bubbles */
 
   /**
    * Pill padding is NOT tokenized, and that is a decision rather than an
-   * oversight — Tailwind's own `px-*`/`py-*` utilities are already the scale,
+   * oversight - Tailwind's own `px-*`/`py-*` utilities are already the scale,
    * and wrapping them in a second set of names would add indirection without
    * removing a way to get it wrong. What was missing is the rule, so it is
    * written here:
@@ -160,7 +160,7 @@
    *
    * A live audit on 2026-08-02 found five distinct paddings across this
    * family, two of which differed from a neighbour by 0.5 spacing units for no
-   * reason at all — hero chips at px-4 py-2 against an otherwise identical
+   * reason at all - hero chips at px-4 py-2 against an otherwise identical
    * visa chip, and the contrast lab's badges at px-2 py-0.5 against the
    * identically-sized tech chips. Both were pulled onto the steps above.
    */
@@ -176,7 +176,7 @@
   --duration-reveal: 700ms;
 
   /**
-   * Easing. The site's motion thesis is spec §4's "growth, never a bounce" —
+   * Easing. The site's motion thesis is spec §4's "growth, never a bounce" -
    * so the standard curve decelerates hard and never overshoots (no
    * cubic-bezier with a y > 1 control point anywhere in this file). This is
    * the same curve .journey-marker already used inline; naming it is what

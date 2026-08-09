@@ -9,31 +9,31 @@ import {
 import { cn } from "@/lib/cn";
 
 /**
- * Rate-limiter lab — spec §11.4's second deferred toy, built with one
+ * Rate-limiter lab - spec §11.4's second deferred toy, built with one
  * deliberate change from the way the spec named it.
  *
  * The spec said "token-bucket rate limiter", written before the chat widget
  * existed. What `lib/chat/rate-limit.ts` actually ships is a **sliding-window
- * log** — timestamps filtered against `now - RATE_LIMIT_WINDOW_MS`, and only
+ * log** - timestamps filtered against `now - RATE_LIMIT_WINDOW_MS`, and only
  * *admitted* requests are recorded (a denied one doesn't extend the block,
  * which is a real property of that code and is mirrored exactly here). So a
  * toy showing a token bucket alone would be demonstrating a mechanism this
  * site doesn't run, which is the one thing the Playground page rules out.
  *
- * It runs all three side by side instead — the shipped sliding log, the naive
- * fixed window, and the token bucket — on one shared arrival stream, because
+ * It runs all three side by side instead - the shipped sliding log, the naive
+ * fixed window, and the token bucket - on one shared arrival stream, because
  * the interesting content isn't "here is a limiter", it's *why this one*. The
  * "Straddle the boundary" control is the whole argument in one click: a fixed
  * window admits 2× its limit across a boundary, and neither of the other two
  * does.
  *
  * `RATE_LIMIT_MAX_REQUESTS` and `RATE_LIMIT_WINDOW_MS` are imported from the
- * real constants module, not retyped — same anti-drift rule as the contrast
+ * real constants module, not retyped - same anti-drift rule as the contrast
  * and easing labs. Only the *clock* is fake, and it's labelled: an hour-long
  * window is compressed to twelve seconds so the refill is watchable.
  *
  * This is deliberately not a spend dashboard (spec §11.4 names that failure
- * mode explicitly — "the moment it looks like a lesser Cogent it works against
+ * mode explicitly - "the moment it looks like a lesser Cogent it works against
  * you"). There is no cost, no spend, no money on screen: only request
  * admission, which is what the mechanism actually decides.
  */
@@ -58,21 +58,21 @@ const STRATEGIES: readonly Strategy[] = [
     id: "sliding",
     short: "sliding",
     name: "Sliding-window log",
-    note: `What lib/chat/rate-limit.ts ships. Keeps a timestamp per admitted request and counts the ones newer than now − ${WINDOW_LABEL}. Costs memory proportional to the limit, and in exchange the limit is true over every possible window, not just the ones that start on a boundary. This algorithm is exactly correct — what it can't fix is where it lives: a plain in-memory Map on one serverless instance, keyed on a client-supplied header. In production that makes it best-effort abuse deterrence, not a hard per-visitor limit — it resets on cold start and a determined visitor spread across instances can exceed it. See ADR-0004.`,
+    note: `What lib/chat/rate-limit.ts ships. Keeps a timestamp per admitted request and counts the ones newer than now − ${WINDOW_LABEL}. Costs memory proportional to the limit, and in exchange the limit is true over every possible window, not just the ones that start on a boundary. This algorithm is exactly correct - what it can't fix is where it lives: a plain in-memory Map on one serverless instance, keyed on a client-supplied header. In production that makes it best-effort abuse deterrence, not a hard per-visitor limit - it resets on cold start and a determined visitor spread across instances can exceed it. See ADR-0004.`,
     shipped: true,
   },
   {
     id: "fixed",
     short: "fixed",
     name: "Fixed window",
-    note: "A counter reset on a schedule — cheapest to run and the reason this site doesn't use it. Two bursts either side of a reset are each legal on their own, so the effective limit across the boundary is double. Press \"Straddle the boundary\" and read this row's admitted count against the other two.",
+    note: "A counter reset on a schedule - cheapest to run and the reason this site doesn't use it. Two bursts either side of a reset are each legal on their own, so the effective limit across the boundary is double. Press \"Straddle the boundary\" and read this row's admitted count against the other two.",
     shipped: false,
   },
   {
     id: "bucket",
     short: "bucket",
     name: "Token bucket",
-    note: "Refills continuously rather than resetting, so it has no boundary to exploit and it allows a full-capacity burst by design. A fine choice — it needs two numbers of state instead of a list, which matters at a scale this widget doesn't have.",
+    note: "Refills continuously rather than resetting, so it has no boundary to exploit and it allows a full-capacity burst by design. A fine choice - it needs two numbers of state instead of a list, which matters at a scale this widget doesn't have.",
     shipped: false,
   },
 ];
@@ -82,7 +82,7 @@ type Ledger = Record<StrategyId, readonly Decision[]>;
 
 const EMPTY_LEDGER: Ledger = { sliding: [], fixed: [], bucket: [] };
 
-/** Only admitted requests are counted — the shipped limiter never records a rejected one. */
+/** Only admitted requests are counted - the shipped limiter never records a rejected one. */
 function slidingCount(ledger: Ledger, t: number): number {
   return ledger.sliding.filter((d) => d.admitted && d.t > t - 1).length;
 }
@@ -105,8 +105,8 @@ export function RateLimitLab() {
    * Every coordinate this component draws is a function of a clock, so there is
    * no such thing as a correct server render of it: SSR positions the window
    * boundaries against the server's `performance.now()` origin and the client
-   * immediately disagrees, which React reports as a hydration mismatch and — as
-   * the warning says — does not patch up, leaving the boundary lines wherever
+   * immediately disagrees, which React reports as a hydration mismatch and - as
+   * the warning says - does not patch up, leaving the boundary lines wherever
    * the server happened to put them. Gating on mount is the same call
    * `ContrastLab` makes for reading `:root`, and for the same underlying
    * reason: the value doesn't exist until there's a browser.
@@ -118,7 +118,7 @@ export function RateLimitLab() {
    * render. It is NOT a `setLedger(prev => …)` updater, deliberately: advancing
    * the limiter also advances the token bucket, and a state updater that
    * mutates a ref would be applied twice under React's dev-mode double
-   * invocation — draining the bucket twice per click, in dev only, which is
+   * invocation - draining the bucket twice per click, in dev only, which is
    * precisely the kind of bug that looks like a limiter working correctly.
    */
   const ledgerRef = useRef<Ledger>(EMPTY_LEDGER);
@@ -134,7 +134,7 @@ export function RateLimitLab() {
     setMounted(true);
   }, []);
 
-  /** Current simulated time, in windows since reset. Derived, never stored — see the frame loop below. */
+  /** Current simulated time, in windows since reset. Derived, never stored - see the frame loop below. */
   const simNow = useCallback((): number => {
     return (performance.now() - originRef.current) / SIM_WINDOW_WALL_MS + offsetRef.current;
   }, []);
@@ -147,7 +147,7 @@ export function RateLimitLab() {
   /**
    * The frame loop only *redraws*. Every number on screen is a pure function of
    * the arrival timestamps and the current time, so a throttled or absent frame
-   * loop can make the display stale but never wrong — which is what makes it
+   * loop can make the display stale but never wrong - which is what makes it
    * safe to switch off entirely under reduced motion, where a continuously
    * refilling bar is exactly the ambient movement that was asked not to happen.
    */
@@ -187,7 +187,7 @@ export function RateLimitLab() {
    * The argument, in one control: fill the allowance just before a fixed
    * window's reset, step over the reset, fill it again. Each burst is legal
    * under a fixed window on its own, so it admits 2 × MAX in a fraction of a
-   * window — while the sliding log, which has no boundary to be either side
+   * window - while the sliding log, which has no boundary to be either side
    * of, admits MAX and no more.
    */
   const straddle = useCallback(() => {
@@ -393,7 +393,7 @@ export function RateLimitLab() {
         {SIM_WINDOW_WALL_MS / 1000} seconds so the refill is watchable. The limit
         itself is imported from the chat widget&apos;s own constants, not retyped.
         {reduceMotion
-          ? " Reduced motion is on, so the clock redraws when you press something rather than continuously — every value is derived from the arrival times, so it's current whenever you act on it."
+          ? " Reduced motion is on, so the clock redraws when you press something rather than continuously - every value is derived from the arrival times, so it's current whenever you act on it."
           : ""}
       </p>
     </div>

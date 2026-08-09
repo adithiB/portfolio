@@ -5,7 +5,7 @@ import { PROFILE_FACTS } from "@/lib/chat/profile";
 
 /**
  * Serialises one case study's *existing, already-verified* content into a
- * plain-text digest — never re-authored. If the case study prose changes,
+ * plain-text digest - never re-authored. If the case study prose changes,
  * this changes with it automatically on next build, so the widget's answers
  * cannot drift from the page it deep-links into (spec §10, decision 3).
  */
@@ -42,7 +42,7 @@ ${resultLinks}
 }
 
 /**
- * The full grounding corpus — résumé facts + both case studies — assembled
+ * The full grounding corpus - résumé facts + both case studies - assembled
  * once at module load as a build-time constant, not fetched at request time
  * (spec §10, decision 3). ~17KB of source text, well under Flash's context
  * window; the binding free-tier constraint is requests/day, not tokens, so

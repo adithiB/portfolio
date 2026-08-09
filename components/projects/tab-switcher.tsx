@@ -17,12 +17,12 @@ import type { CaseStudyContent } from "@/lib/case-studies/types";
 export const HEADER_OFFSET = 72;
 
 /**
- * Atlas / Cogent-AI tab switcher — spec §11.2.
+ * Atlas / Cogent-AI tab switcher - spec §11.2.
  *
  * Both case studies stay mounted at all times (toggled via the `hidden`
  * attribute, not conditionally rendered) specifically so a hash link like
- * `/projects#cogent-architecture` — from Landing's cards today, from the
- * Day-3 AI widget's `link_to_section` tool tomorrow — always has a real
+ * `/projects#cogent-architecture` - from Landing's cards today, from the
+ * Day-3 AI widget's `link_to_section` tool tomorrow - always has a real
  * element to find and scroll to, regardless of which tab happened to be
  * active when the page loaded. Un-hiding the right panel *before* scrolling
  * is what makes that scroll actually land somewhere: a `display: none`
@@ -45,7 +45,7 @@ export function TabSwitcher({
 
   useLayoutEffect(() => {
     // Named so it can run both on mount (the page's initial URL) and again
-    // on `hashchange` — a same-page navigation to a new hash (browser
+    // on `hashchange` - a same-page navigation to a new hash (browser
     // back/forward, or a client-side deep link fired while already on
     // /projects, which is exactly how Day 3's AI widget will behave if the
     // chat panel is open on this page) does NOT remount this component or
@@ -117,15 +117,15 @@ export function TabSwitcher({
          * `hidden` belongs on the panel, not on the CaseStudy inside it.
          *
          * With it on the child, the inactive panel still rendered its own
-         * `pt-10` around a zero-height child — 40px of empty space that always
+         * `pt-10` around a zero-height child - 40px of empty space that always
          * existed. Whichever panel came second inherited it as a phantom gap:
          * measured with Atlas active, the hidden Cogent panel was 40px tall,
          * and with Cogent active that same 40px sat ABOVE its content, so
          * Cogent's case study started 40px lower than Atlas's for no reason a
          * reader could see.
          *
-         * Hiding the panel itself is also the correct ARIA shape — a tabpanel
-         * is the thing that is hidden — and it changes nothing about the
+         * Hiding the panel itself is also the correct ARIA shape - a tabpanel
+         * is the thing that is hidden - and it changes nothing about the
          * deep-link contract: both panels stay mounted, and `display: none`
          * still leaves `offsetParent` null for the layout poll in
          * chat-cards.tsx.

@@ -16,10 +16,10 @@ const CASE_STUDIES = [
 ] as const;
 
 /**
- * Projects (`/projects`) — spec §11.2.
+ * Projects (`/projects`) - spec §11.2.
  *
  * Deliberately restrained relative to Landing: no botanical motion, no
- * scroll-reveals — this is the reading page, so `RouteLerp` pushes the
+ * scroll-reveals - this is the reading page, so `RouteLerp` pushes the
  * shared Lenis instance toward near-native (higher lerp) for as long as
  * this route is mounted.
  */

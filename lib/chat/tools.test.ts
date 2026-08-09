@@ -11,7 +11,7 @@ describe("executeLinkToSection", () => {
     expect(result).toEqual({
       ok: true,
       href: "/projects#cogent-results",
-      label: "Cogent-AI — Results",
+      label: "Cogent-AI - Results",
     });
   });
 
@@ -58,7 +58,7 @@ describe("executeLinkToSection", () => {
 });
 
 describe("LINK_TO_SECTION_DECLARATION", () => {
-  it("enumerates exactly the live project slugs — the closure that makes a hallucinated slug unemittable", () => {
+  it("enumerates exactly the live project slugs - the closure that makes a hallucinated slug unemittable", () => {
     expect(LINK_TO_SECTION_DECLARATION.parameters.properties.project.enum).toEqual(
       PROJECTS.map((p) => p.slug),
     );

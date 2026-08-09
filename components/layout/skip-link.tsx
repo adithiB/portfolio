@@ -1,7 +1,7 @@
 import { MAIN_CONTENT_ID } from "@/lib/site";
 
 /**
- * Skip-to-content link — spec §14.
+ * Skip-to-content link - spec §14.
  *
  * First focusable element on the page. Visually hidden until focused
  * (`sr-only focus:not-sr-only`) rather than `display: none`, because a hidden

@@ -4,12 +4,12 @@ import { cn } from "@/lib/cn";
 import type { JourneyNodeKind } from "@/lib/journey";
 
 /**
- * The decorative half of one journey milestone — spec §4 ("minimal
+ * The decorative half of one journey milestone - spec §4 ("minimal
  * single-line botanical marks", "one thin curved line (a stem)") and §11.3.
  *
  * Entirely `aria-hidden`: the stem, the leaf, and the icon carry no
  * information the milestone's own heading and prose don't already carry
- * (spec §14 — the canvas/illustration is never a required channel). A screen
+ * (spec §14 - the canvas/illustration is never a required channel). A screen
  * reader hears the story and skips the drawing.
  *
  * Geometry note. The stem is drawn per-milestone rather than as one long
@@ -18,18 +18,18 @@ import type { JourneyNodeKind } from "@/lib/journey";
  * the content happens to be. `preserveAspectRatio="none"` is what lets it
  * stretch; `vector-effect="non-scaling-stroke"` is what stops the stroke
  * from being stretched with it. `pathLength={1}` normalizes the draw-in so
- * the dash math doesn't depend on the segment's real length — the same trick
+ * the dash math doesn't depend on the segment's real length - the same trick
  * `HeroPortrait` and the stem scene both use.
  */
 
 const MARKER_STYLES: Record<JourneyNodeKind, string> = {
-  // Seed — where the stem comes out of the ground.
+  // Seed - where the stem comes out of the ground.
   root: "rounded-full border-brand-soft bg-brand-soft/20 text-brand",
-  // Leaf — the CSS leaf shape (points at top-right and bottom-left).
+  // Leaf - the CSS leaf shape (points at top-right and bottom-left).
   leaf: "rounded-tl-full rounded-br-full border-brand-soft/70 bg-surface text-brand",
-  // Bloom — the one "current" node; --accent is the ~10% highlight (§5).
+  // Bloom - the one "current" node; --accent is the ~10% highlight (§5).
   bloom: "rounded-full border-accent/60 bg-accent-tint text-accent",
-  // Bud — --highlight's single site-wide placement (§5: "the what's-next node").
+  // Bud - --highlight's single site-wide placement (§5: "the what's-next node").
   bud: "rounded-full border-highlight/60 bg-highlight/10 text-highlight",
 };
 
@@ -40,13 +40,13 @@ export function JourneyRail({
 }: {
   kind: JourneyNodeKind;
   icon: LucideIcon;
-  /** False on the last milestone — the stem ends at the bud, it doesn't run past it. */
+  /** False on the last milestone - the stem ends at the bud, it doesn't run past it. */
   hasSegment: boolean;
 }) {
   return (
     <span aria-hidden="true" data-journey-rail className="journey-rail">
       {hasSegment ? (
-        // The wrapper is not decoration — it is what makes the segment
+        // The wrapper is not decoration - it is what makes the segment
         // stretch. An SVG is a replaced element, so `height: auto` resolves
         // from its intrinsic aspect ratio and quietly ignores `bottom`;
         // positioning it directly left every segment 64px short of the next
@@ -76,7 +76,7 @@ export function JourneyRail({
         className={cn("journey-marker border", MARKER_STYLES[kind])}
       >
         {kind === "bud" ? (
-          // The bud's slow glow — the one thing on this page that keeps
+          // The bud's slow glow - the one thing on this page that keeps
           // moving after it has arrived. Killed under reduced motion in
           // globals.css, not here.
           <span className="journey-bud-glow" />

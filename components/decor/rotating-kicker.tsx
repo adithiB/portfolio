@@ -8,7 +8,7 @@ const WORDS = ["FRONTEND", "PLATFORM", "SOFTWARE"] as const;
 const ROTATE_MS = 2600;
 
 /**
- * Landing hero kicker — spec §11.1. Cycles the role word ahead of a fixed
+ * Landing hero kicker - spec §11.1. Cycles the role word ahead of a fixed
  * "Engineer" rather than a static label, since the headline is name-led now
  * and no longer carries the keyword string.
  *
@@ -16,10 +16,10 @@ const ROTATE_MS = 2600;
  * zeroing the CSS transition duration (the Reveal.tsx / JourneyMotion
  * pattern): a word that silently swaps every few seconds is still an
  * auto-updating motion event under a reduce request even at 0ms, so a
- * reduced-motion visitor gets one static word — "Platform Engineer" — and no
+ * reduced-motion visitor gets one static word - "Platform Engineer" - and no
  * timer at all.
  *
- * The per-swap animation is `kicker-swap` (globals.css), not `grow-in` —
+ * The per-swap animation is `kicker-swap` (globals.css), not `grow-in` -
  * `grow-in` fades through 0 opacity, and doing that every ~2.6s indefinitely
  * (rather than once, like every other `grow-in` use on this page) produced a
  * real, recurring color-contrast failure that Lighthouse's axe-core audit

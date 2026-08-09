@@ -63,7 +63,7 @@ describe("runChatLoop", () => {
         {
           project: "atlas",
           section: "architecture",
-          label: "Atlas — Architecture",
+          label: "Atlas - Architecture",
           href: "/projects#atlas-architecture",
         },
       ]);
@@ -116,7 +116,7 @@ describe("runChatLoop", () => {
 
     expect(result.kind).toBe("answered");
     if (result.kind === "answered") {
-      expect(result.text).toBe("That's taking longer than expected — please try a shorter question.");
+      expect(result.text).toBe("That's taking longer than expected - please try a shorter question.");
     }
     // Only the first round's upstream call happened; the deadline check
     // short-circuits before a second call is made.

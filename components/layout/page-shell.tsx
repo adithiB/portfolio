@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 /**
- * Shared page container — one place that owns max width and gutters, so
+ * Shared page container - one place that owns max width and gutters, so
  * routes never re-declare them and drift apart. Gutters tighten on mobile per
  * spec §15.
  */
@@ -13,13 +13,13 @@ export function PageShell({
   className?: string;
 }) {
   return (
-    <div className={cn("mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24", className)}>
+    <div className={cn("mx-auto max-w-6xl px-5 pb-16 pt-0 sm:px-8 sm:py-24", className)}>
       {children}
     </div>
   );
 }
 
-/** Page title in the display face — spec §6 reserves Fraunces for headlines. */
+/** Page title in the display face - spec §6 reserves Fraunces for headlines. */
 export function PageTitle({ children }: { children: React.ReactNode }) {
   return (
     <h1 className="font-display text-section font-semibold text-text">

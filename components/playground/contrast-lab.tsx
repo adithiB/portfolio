@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Contrast + palette lab — spec §11.4 / §14: proves, live, the accessibility
+ * Contrast + palette lab - spec §11.4 / §14: proves, live, the accessibility
  * + deliberate-palette discipline that runs through the whole site. This
- * toggle IS the site's real shared theme store (`next-themes`, spec §12) —
- * not a local preview copy — so what it reads is genuinely what's on screen,
+ * toggle IS the site's real shared theme store (`next-themes`, spec §12) -
+ * not a local preview copy - so what it reads is genuinely what's on screen,
  * and the token values come from `getComputedStyle` on `:root`, not a
  * duplicated hex table, so this can never drift from `tokens.css`.
  */
@@ -19,7 +19,7 @@ type TokenPair = {
   readonly fg: string;
   readonly bg: string;
   /** WCAG criterion this pair is actually judged against. "text" = 1.4.3
-   * (4.5:1 AA / 7:1 AAA). "graphical" = 1.4.11 non-text contrast (3:1) —
+   * (4.5:1 AA / 7:1 AAA). "graphical" = 1.4.11 non-text contrast (3:1) -
    * used for --highlight, which the site places only as decoration, never
    * as text. */
   readonly criterion: "text" | "graphical";
@@ -128,7 +128,7 @@ export function ContrastLab() {
     // Not keyed on `resolvedTheme`: that context value can update in a
     // different commit than the DOM `data-theme` write next-themes performs
     // internally, and React doesn't guarantee this effect runs after that
-    // one — a real race, caught by toggling and seeing the table hold last
+    // one - a real race, caught by toggling and seeing the table hold last
     // theme's numbers under the new theme's own caption. A MutationObserver
     // reacts to the DOM attribute itself, so it's correct regardless of
     // effect ordering and regardless of which control (this lab's own
@@ -169,11 +169,11 @@ export function ContrastLab() {
         })}
       </div>
       {/* text-muted, not text-faint: --text-faint/--bg measures 3.73:1 in
-          dark mode, below WCAG AA's 4.5:1 for text — a live finding from
+          dark mode, below WCAG AA's 4.5:1 for text - a live finding from
           this exact table (see PAIRS above), fixed here the same way
           site-footer.tsx fixed its own light-mode instance of this. */}
       <p className="mt-2 text-label text-text-muted">
-        This flips the site&apos;s actual theme — the ratios below are computed
+        This flips the site&apos;s actual theme - the ratios below are computed
         live from the same {isDark ? "dark" : "light"} tokens rendering the
         rest of the page right now, not a copied swatch set.
       </p>
@@ -212,7 +212,7 @@ export function ContrastLab() {
                   {/* A two-tone swatch, not sample text: an "Aa" rendered in
                       the pair's real colours would (correctly) trip
                       Lighthouse's color-contrast audit for the very pairs
-                      this table reports as failing — that's the point being
+                      this table reports as failing - that's the point being
                       demonstrated, not a bug, but it's cleaner to show the
                       failing pair as a colour chip than to ship an actual
                       illegible glyph. Decorative either way; the ratio and

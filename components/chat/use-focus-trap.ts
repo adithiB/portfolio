@@ -9,7 +9,7 @@ const FOCUSABLE_SELECTOR =
  * Minimal focus trap for the chat panel (spec §10/§14): Tab cycles within
  * the panel while open, Esc closes and returns focus to whatever opened it.
  * Scoped to this one dialog-like surface rather than a general-purpose
- * dependency — the site has exactly one modal-like panel.
+ * dependency - the site has exactly one modal-like panel.
  */
 export function useFocusTrap(
   containerRef: React.RefObject<HTMLElement | null>,

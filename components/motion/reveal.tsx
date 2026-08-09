@@ -5,16 +5,16 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Scroll-triggered reveal — spec §11.1 ("scroll-triggered card reveals"),
+ * Scroll-triggered reveal - spec §11.1 ("scroll-triggered card reveals"),
  * built in CSS transitions rather than Framer Motion per the §13 Landing
  * perf budget.
  *
  * `prefers-reduced-motion` is checked directly (not just left to the global
  * duration-zero rule in globals.css) so the element also skips the
- * translate-y offset entirely rather than snapping through it — a snap is
+ * translate-y offset entirely rather than snapping through it - a snap is
  * still a motion event under a reduce-motion request.
  *
- * `as` defaults to "div" but must be set to "li" when wrapping a list item —
+ * `as` defaults to "div" but must be set to "li" when wrapping a list item -
  * found via Lighthouse on the deployed Landing: wrapping each card's `<li>`
  * in a `<div>` put a `<div>` directly between `<ul>` and `<li>`, which
  * breaks the list semantics assistive tech relies on (Lighthouse's

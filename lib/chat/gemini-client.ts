@@ -49,7 +49,7 @@ export class GeminiUpstreamError extends Error {
 
 /**
  * One call to generateContent (spec §10, decision 2). Stateless REST, no
- * SDK — the whole request envelope is explicit here, which is what keeps
+ * SDK - the whole request envelope is explicit here, which is what keeps
  * the provider swappable behind this one function.
  */
 export async function callGemini(

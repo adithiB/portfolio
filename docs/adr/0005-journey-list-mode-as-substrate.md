@@ -1,4 +1,4 @@
-# ADR 0005 — Journey List mode is the substrate, not a mode
+# ADR 0005 - Journey List mode is the substrate, not a mode
 
 - **Status:** Accepted
 - **Date:** 2026-08-01
@@ -13,13 +13,13 @@ fallback. Spec §14 forecloses that: **List mode *is* the accessible path and th
 default**, and the canvas is never a required information channel.
 
 That leaves a structural question this ADR answers: what shape does today's DOM
-have to be so that tomorrow's scroll-coupled layer is genuinely *additive* — and
+have to be so that tomorrow's scroll-coupled layer is genuinely *additive* - and
 so that the fallback never becomes the second-class copy that drifts?
 
 ## Decision
 
-Build the story once, in semantic DOM, and treat every visual layer — today's
-CSS reveals, Day 5's scene — as decoration attached to it.
+Build the story once, in semantic DOM, and treat every visual layer - today's
+CSS reveals, Day 5's scene - as decoration attached to it.
 
 1. **The story is an `<ol>` of `<li>`s** with `<h2>` titles under the page
    `<h1>`. There is no wrapper element between `<ol>` and `<li>`.
@@ -45,17 +45,17 @@ Lighthouse pass on the deployed Landing found a `<div>` wrapping each project
 card's `<li>`, which breaks the `list`/`listitem` relationship AT depends on
 ([e514018](https://github.com/adithiB/portfolio/commit/e514018)). The `Reveal`
 component grew an `as="li"` prop for exactly that reason. Journey avoids the
-whole class of bug differently — by not wrapping list items in a motion
+whole class of bug differently - by not wrapping list items in a motion
 component at all (see below).
 
 Connectors stay *inside* their milestone for the same reason, inverted:
-promoting them to `<li>`s would inflate the item count and assert that "2020 —
+promoting them to `<li>`s would inflate the item count and assert that "2020 -
 2024, University" is a step in the sequence rather than commentary on the gap
 between two steps.
 
 ## Why motion is an attribute, not a component
 
-The Landing pattern is `<Reveal>` — a client component that wraps content and
+The Landing pattern is `<Reveal>` - a client component that wraps content and
 holds `revealed` in React state. Reusing it here would have meant ten client
 components wrapping the entire career story, pushing all of that content into
 the client bundle, and re-introducing the wrapper-element problem the `as` prop
@@ -66,29 +66,29 @@ Instead `JourneyMotion` renders nothing. It queries the already-server-rendered
 
 - The story is server-rendered and static. `/journey` built to **479 B** of
   route JS at this point in the build (Day 4, before the Day-5 stem scene and
-  ground-band field existed) and prerendered as static content — verified in
+  ground-band field existed) and prerendered as static content - verified in
   the build output and by grepping the prerendered HTML for the actual
   milestone text. This is the pre-Signature-tier baseline, not a current
-  figure — see the amendment below.
+  figure - see the amendment below.
 - The reveal contract is readable from the DOM by anything, including a layer
   written tomorrow that knows nothing about this component.
 - The content is not React state, so it does not cost React state.
 
 ## Why the unrevealed default is hidden, and what backs that up
 
-Reveal-on-scroll requires a hidden starting state. The alternative — render
-visible, then let JS hide before revealing — flickers exactly where it is most
+Reveal-on-scroll requires a hidden starting state. The alternative - render
+visible, then let JS hide before revealing - flickers exactly where it is most
 visible, above the fold. So the CSS default is hidden, and the obvious objection
 ("then what if that JS never runs?") gets three independent answers rather than
 a promise:
 
-1. `@media (prefers-reduced-motion: reduce)` — everything visible and static.
+1. `@media (prefers-reduced-motion: reduce)` - everything visible and static.
    Pure CSS, holds even if no JS executes.
-2. `@media (scripting: none)` — everything visible. Covers JS disabled at the
+2. `@media (scripting: none)` - everything visible. Covers JS disabled at the
    browser level. If a browser doesn't support the query the rule is simply
    ignored, so this is a mitigation, not a guarantee.
 3. `JourneyMotion` reveals every node at mount when `IntersectionObserver` is
-   missing **or** reduced motion is set — the reduce path is checked explicitly
+   missing **or** reduced motion is set - the reduce path is checked explicitly
    in JS rather than left to the global duration-zero rule, matching
    `Reveal.tsx` and ADR-0003's discipline. An instant snap on scroll is still a
    motion event under a reduce request.
@@ -101,7 +101,7 @@ also the only one CSS cannot answer.
 The intuitive implementation is one long SVG path down the page, which requires
 measuring the list's height and re-measuring on every reflow, font load, and
 breakpoint. Instead each milestone draws its own segment, positioned from just
-below its own marker to `bottom: 0` — the bottom of its padding box, which is
+below its own marker to `bottom: 0` - the bottom of its padding box, which is
 exactly where the next milestone's marker begins. The segments join into one
 continuous stem at any content height with nothing measured in JS, and
 `preserveAspectRatio="none"` lets each stretch while
@@ -111,7 +111,7 @@ continuous stem at any content height with nothing measured in JS, and
 This is also where the one real implementation bug of the day lived: an SVG is a
 replaced element, so `height: auto` resolves from its intrinsic aspect ratio and
 silently ignores `bottom`. Every segment stopped 64 px short of the next marker
-— a broken stem, found by measuring marker-to-segment gaps, not by looking at
+- a broken stem, found by measuring marker-to-segment gaps, not by looking at
 it. Fixed by wrapping the SVG in a plain element, which resolves auto height
 from `top`/`bottom` the way the layout intends.
 
@@ -130,18 +130,18 @@ already there:
   rather than being handed refs or re-deriving layout.
 - Reveal is *viewport-triggered, not scroll-coupled*, and each node is
   unobserved after firing. Day 5 can read `data-revealed`, ignore it, or branch
-  CSS off a flag on the root to replace its source — none of which touches the
+  CSS off a flag on the root to replace its source - none of which touches the
   content DOM.
 
 Explicitly **not** done today, per the same additive principle: no `three` /
 `@react-three` dependency (confirmed absent from the tree), no scroll hijacking,
-no Lenis coupling — Lenis stays vertical-only per ADR-0003.
+no Lenis coupling - Lenis stays vertical-only per ADR-0003.
 
 ## Consequences
 
 - `--highlight` gets its single site-wide placement (spec §5) on the "what's
   next" bud. Measured at **2.76:1** against `--bg` in the light theme, below
-  the 3:1 of WCAG 1.4.11 — accepted because the marker is `aria-hidden`
+  the 3:1 of WCAG 1.4.11 - accepted because the marker is `aria-hidden`
   decoration inside an `aria-hidden` rail, and the "What next?" heading and its
   prose carry the meaning. Recorded rather than assumed away; if it is ever made
   informational, it needs a different colour.
@@ -151,7 +151,7 @@ no Lenis coupling — Lenis stays vertical-only per ADR-0003.
   Designed-not-built; the decorative layer is where it belongs anyway.
 - No automated tests. The repo has no test harness, and adding one on a fixed
   runway to assert on CSS layout would be poor value. Verification here is
-  measurement-based instead — geometry, contrast ratios, and the accessibility
+  measurement-based instead - geometry, contrast ratios, and the accessibility
   tree, all read from a live browser (see below).
 
 ## Verification
@@ -165,18 +165,18 @@ no Lenis coupling — Lenis stays vertical-only per ADR-0003.
   (Δx = 0) and ending exactly at the next marker (gap = 0 px) at every node.
 - Reflow at 320 / 375 / 768 / 1280 px: no horizontal overflow at any width, the
   date label stays vertically centred on its marker (Δ = 0), and the stem stays
-  continuous. It reflows because it was never two layouts — one column with an
-  absolutely positioned rail — which is why there is no width at which it
+  continuous. It reflows because it was never two layouts - one column with an
+  absolutely positioned rail - which is why there is no width at which it
   "breaks".
 - Contrast, both themes, computed from the resolved tokens. This caught a real
   finding: the connector blocks were on `--inset`, where `--text-muted` measures
-  **4.46:1** in the light theme — under AA. Moved to `--surface`, now **5.13:1**
+  **4.46:1** in the light theme - under AA. Moved to `--surface`, now **5.13:1**
   light / **5.86:1** dark. Same class of bug as Day 2's `text-faint` finding,
   and again found by measuring the pair rather than by looking at it.
 - Bundle: no `three`/R3F in the dependency tree; zero dependencies added today.
 
 **Not confirmable in this environment, and stated rather than glossed:** the
-verification browser reports `document.visibilityState === "hidden"` — the same
+verification browser reports `document.visibilityState === "hidden"` - the same
 limitation ADR-0003 records. IntersectionObserver does not fire and CSS
 transitions do not advance in a non-compositing tab, so the *animation* of the
 reveal could not be frame-sampled. The reveal's resolved end state was verified
@@ -185,7 +185,7 @@ instead by disabling transitions and reading computed style
 and the OS-level `prefers-reduced-motion` path, still need a human eye in a
 foreground window on the deployed URL.
 
-## Amendment, 2026-08-04 — the 479 B figure is a Day-4 baseline, and "how Day 5 attaches" only describes one of the two layers that shipped
+## Amendment, 2026-08-04 - the 479 B figure is a Day-4 baseline, and "how Day 5 attaches" only describes one of the two layers that shipped
 
 **Status:** Accepted (amended, not superseded)
 
@@ -193,9 +193,9 @@ Two claims in this ADR were accurate when written and need dating now that
 Day 5 has happened:
 
 **The 479 B route-JS figure** is the pre-Signature-tier number, recorded
-before the stem scene or the field existed. It has grown twice since —
+before the stem scene or the field existed. It has grown twice since -
 `docs/session-notes.md` and ADR-0006's amendments record 2.83 kB, then
-3.91 kB, then later figures — and this session could not obtain a current
+3.91 kB, then later figures - and this session could not obtain a current
 build-verified number (a concurrent dev server in this environment makes a
 production build unsafe to run). Treat ADR-0006 and `known-issues.md` as
 the more current sources, though note they do not fully agree with each
@@ -203,12 +203,12 @@ other either.
 
 **"How Day 5 attaches without a rewrite"** describes one scroll-driven
 overlay reading node positions from `[data-journey-stage]` and its
-`[data-journey-marker]`/`[data-journey-segment]` DOM contract — written
+`[data-journey-marker]`/`[data-journey-segment]` DOM contract - written
 before Day 5, when the spec still named a single R3F tulip field as that
 overlay. Two layers shipped instead (ADR-0006), and this description turned
 out to fit only one of them: `JourneyStemScene` does mount inside
 `[data-journey-stage]` and does read live marker positions from the DOM,
-exactly as predicted. `TulipField` does not — per ADR-0006's second
+exactly as predicted. `TulipField` does not - per ADR-0006's second
 amendment, it dropped all DOM-geometry reads and instead mounts once at the
 `/journey` page level, `position: fixed` to the viewport, needing no node
 positions at all. The DOM contract this section describes remains accurate

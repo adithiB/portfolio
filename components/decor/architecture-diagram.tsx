@@ -4,21 +4,21 @@ import type {
 } from "@/lib/case-studies/types";
 
 /**
- * Architecture diagram — spec §11.2.
+ * Architecture diagram - spec §11.2.
  *
  * Deliberately not a rendered Mermaid graph: pulling the `mermaid` runtime
  * onto /projects would work against the same page's §13 Lighthouse ≥90
  * budget, and hand-routing precise curved connector lines between
  * arbitrarily-placed boxes risks asserting a spatial layout that isn't
- * actually true. Instead: tiers of boxes (an honest, real grouping — each
+ * actually true. Instead: tiers of boxes (an honest, real grouping - each
  * tier here is transcribed from the project's own README diagram) with the
  * real edges listed as labelled text underneath, rather than drawn. Nothing
- * here is fabricated structure — it's the same nodes and edges as the
+ * here is fabricated structure - it's the same nodes and edges as the
  * source diagram, laid out plainly.
  *
  * The edge list is GROUPED BY SOURCE (design review follow-up, 2026-08-02).
- * It previously rendered as a flat run of `from → to — label` lines in one
- * uniform muted mono — eight of them for Atlas — which read as a data dump and
+ * It previously rendered as a flat run of `from → to - label` lines in one
+ * uniform muted mono - eight of them for Atlas - which read as a data dump and
  * was the least designed element on the site's most important page. Every line
  * restated its own source, so the eye had no anchor and no way to answer "what
  * does the browser actually talk to" without reading all eight.
@@ -30,7 +30,7 @@ import type {
  * transcribed README rather than being re-sorted into something the original
  * diagram never said.
  *
- * Nothing about the DATA changed — same nodes, same edges, same label strings.
+ * Nothing about the DATA changed - same nodes, same edges, same label strings.
  * The labels are deliberately NOT parsed into mechanism-plus-qualifier parts:
  * only half of them use an em-dash separator and one uses an arrow instead, so
  * splitting on punctuation would produce inconsistent rows and would amount to
@@ -39,7 +39,7 @@ import type {
  * A visually-hidden text summary duplicates the whole diagram for screen
  * readers, matching the `sr-only`-beside-canvas precedent spec §14 calls out
  * from Atlas's own dashboard. It is intentionally left flat rather than
- * grouped — a linear sentence is what reads well aloud, and the grouping above
+ * grouped - a linear sentence is what reads well aloud, and the grouping above
  * is a visual scanning aid with no equivalent benefit in speech.
  */
 
@@ -112,7 +112,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
                 * numbers.
                 *
                 * `display: contents` removes the `<li>` box, which in other
-                * circumstances would be an accessibility problem — several
+                * circumstances would be an accessibility problem - several
                 * browsers drop list semantics for a contents-display list
                 * item. It is safe here specifically because this entire
                 * subtree is `aria-hidden`: the accessible version of this
@@ -120,7 +120,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
                 * If this block ever stops being aria-hidden, this has to go.
                 *
                 * border-l matches Journey's connector notes and the case
-                * study's own tradeoff list — the site already uses a hairline
+                * study's own tradeoff list - the site already uses a hairline
                 * rule to mean "these belong to the thing above".
                 */}
               <ul className="mt-2 space-y-1.5 border-l border-border pl-4 sm:grid sm:grid-cols-[auto_auto_1fr] sm:gap-x-5 sm:gap-y-1.5 sm:space-y-0">
@@ -132,7 +132,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
                       *
                       * Not cosmetic: without it the three cells are inline
                       * siblings on mobile, and JSX strips the whitespace
-                      * between adjacent elements — so the mechanism and its
+                      * between adjacent elements - so the mechanism and its
                       * note rendered butted together as
                       * "GET /api/module-registryHttpOnly cookie, role-filtered".
                       * Stacking them is also simply the right mobile layout for
@@ -147,7 +147,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
                       {edge.to}
                     </span>
                     {/**
-                      * Both cells always render, even when empty — Cogent's
+                      * Both cells always render, even when empty - Cogent's
                       * `api -> db` edge genuinely has no label at all. With
                       * `display: contents` the grid places children directly,
                       * so a conditionally-omitted cell would shift every
@@ -174,7 +174,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: ArchitectureDiagramS
         {diagram.tiers.flatMap((t) => t.nodes.map((n) => n.label)).join(", ")}. Connections:{" "}
         {diagram.edges
           .map((e) => {
-            // label and note are one spoken phrase again here — the split is a
+            // label and note are one spoken phrase again here - the split is a
             // visual affordance, and a screen reader gains nothing from having
             // the qualifier announced as a separate fragment.
             const detail = [e.label, e.note].filter(Boolean).join(", ");

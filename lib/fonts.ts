@@ -1,7 +1,7 @@
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 
 /**
- * The three faces — spec §6.
+ * The three faces - spec §6.
  *
  * `next/font/google` downloads these at *build* time and serves them from our
  * own origin, so there is no runtime request to fonts.gstatic.com. It also
@@ -18,7 +18,7 @@ import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
  * `size-adjust: 107.12%` (Fraunces 115.45%, JetBrains Mono 134.59%).
  *
  * That is the measurement, and it is what this decision rests on. The precise
- * mechanism — how `fallback` interacts with `adjustFontFallback` internally —
+ * mechanism - how `fallback` interacts with `adjustFontFallback` internally -
  * is a next/font implementation detail that can change between versions, so it
  * is deliberately not asserted here. If a future upgrade makes both coexist,
  * re-measure before adding `fallback` back.
@@ -28,28 +28,28 @@ import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
  * place of it.
  *
  * All three are variable fonts, so one file per family covers every weight we
- * need — including the 420 body weight the dark theme bumps to (§6).
+ * need - including the 420 body weight the dark theme bumps to (§6).
  *
  * Each exposes a CSS variable rather than a class, because globals.css maps
  * them into Tailwind's `--font-*` namespace via `@theme inline`. That keeps
  * font choice a token, same as colour.
  */
 
-/** Display — wordmark and page headlines only. Carries the "garden" personality. */
+/** Display - wordmark and page headlines only. Carries the "garden" personality. */
 export const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-fraunces",
 });
 
-/** Body — nav, paragraphs, cards. Neutral and fast to read. */
+/** Body - nav, paragraphs, cards. Neutral and fast to read. */
 export const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
 });
 
-/** Labels / meta — tech chips, dates, versions. The engineering nod. */
+/** Labels / meta - tech chips, dates, versions. The engineering nod. */
 export const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",

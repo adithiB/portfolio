@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * L-system plant grower — spec §11.4's anchor toy: "the garden metaphor made
+ * L-system plant grower - spec §11.4's anchor toy: "the garden metaphor made
  * literal in code," so this is real recursion (an axiom + rewrite rules,
  * expanded N times, then turtle-drawn), not a hardcoded shape.
  *
  * Classic bracketed-plant production (Prusinkiewicz & Lindenmayer). `X` marks
  * a growth point (rewritten every iteration, so it only survives to the final
- * string at branch tips — that's what makes "draw a bud at every remaining X"
+ * string at branch tips - that's what makes "draw a bud at every remaining X"
  * correct without tracking depth separately) and `F` a stem segment that
  * itself doubles per iteration, which is what makes the plant denser rather
  * than just longer as iterations increase.
@@ -28,7 +28,7 @@ const MIN_ANGLE = 12;
 const MAX_ANGLE = 34;
 const DEFAULT_ANGLE = 22;
 
-/** String length roughly ×4 per iteration (measured, not assumed — see the
+/** String length roughly ×4 per iteration (measured, not assumed - see the
  * node check that picked MAX_ITERATIONS=6 at ~25k chars / ~6k segments,
  * still cheap for a one-shot 2D canvas draw). Step shrinks to match, so the
  * plant fills roughly the same canvas area at any iteration count. */
@@ -283,7 +283,7 @@ export function LSystemGrower() {
 
       {/* text-muted, not text-faint: --text-faint/--bg measures 3.73:1 in
           dark mode, below WCAG AA's 4.5:1 for text (caught live by this
-          page's own contrast lab) — same fix site-footer.tsx already made. */}
+          page's own contrast lab) - same fix site-footer.tsx already made. */}
       <p aria-live="polite" className="mt-3 min-h-4 font-mono text-label text-text-muted">
         {status}
       </p>

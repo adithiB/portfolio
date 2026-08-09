@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /**
  * HMAC-signs assistant reply text so a later request can tell the server's
  * own prior output apart from a client-fabricated turn (see history.ts).
- * Keyed on GEMINI_API_KEY rather than a new secret — it's already
+ * Keyed on GEMINI_API_KEY rather than a new secret - it's already
  * server-only and never reaches the client bundle (ADR-0004 decision 6),
  * so this doesn't need a secret independent from that one.
  */

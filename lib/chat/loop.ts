@@ -30,7 +30,7 @@ export type LoopResult =
 /**
  * Gemini's two-turn function-calling flow (spec §10, decision 2). Bounded
  * by MAX_TOOL_ROUNDS: once exhausted, the final call sets toolConfig mode
- * to NONE — tools become structurally unavailable, so the model *must*
+ * to NONE - tools become structurally unavailable, so the model *must*
  * return text. That's the loop guard: the terminating call is a
  * constraint, not a request the model could decline.
  */
@@ -48,7 +48,7 @@ export async function runChatLoop(
     if (remainingMs <= 0) {
       return {
         kind: "answered",
-        text: "That's taking longer than expected — please try a shorter question.",
+        text: "That's taking longer than expected - please try a shorter question.",
         chips,
       };
     }

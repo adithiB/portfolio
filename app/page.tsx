@@ -7,15 +7,20 @@ import { StemDivider } from "@/components/decor/stem-divider";
 import { StemMark } from "@/components/decor/stem-mark";
 import { PageShell } from "@/components/layout/page-shell";
 import { Reveal } from "@/components/motion/reveal";
-import { caseStudySectionId, EMAIL_HREF, PROJECTS, RESUME_HREF } from "@/lib/site";
+import {
+  caseStudySectionId,
+  EMAIL_HREF,
+  PROJECTS,
+  RESUME_HREF,
+} from "@/lib/site";
 
-/** Landing (`/`) — spec §11.1. */
+/** Landing (`/`) - spec §11.1. */
 
 const SKILL_CHIPS = [
+  "Frontend Architecture",
   "Micro-frontends",
-  "AI-integrated systems",
-  "Module Federation",
-  "Observability tooling",
+  "Full-stack TypeScript",
+  "AI / LLM Integration",
 ] as const;
 
 export default function LandingPage() {
@@ -25,7 +30,10 @@ export default function LandingPage() {
         <section aria-labelledby="hero-heading">
           <div className="flex flex-wrap items-center gap-x-12 gap-y-10">
             <div className="min-w-[280px] flex-1">
-              <div className="animate-grow-in" style={{ animationDelay: "0ms" }}>
+              <div
+                className="animate-grow-in"
+                style={{ animationDelay: "0ms" }}
+              >
                 <RotatingKicker />
               </div>
 
@@ -38,7 +46,7 @@ export default function LandingPage() {
               </h1>
 
               {/**
-               * Credibility, placed immediately after the name — the strongest
+               * Credibility, placed immediately after the name - the strongest
                * position on the page and previously unused.
                *
                * Audited before this change: the string "Samsung" appeared
@@ -46,8 +54,8 @@ export default function LandingPage() {
                * Two years shipping micro-frontends and enterprise AI at a real
                * multinational is the single most load-bearing fact about this
                * candidate, and it was reachable only by navigating to
-               * /journey. Meanwhile the visa chip — genuinely useful, but the
-               * *second* thing a hiring manager needs — had its own bordered
+               * /journey. Meanwhile the visa chip - genuinely useful, but the
+               * *second* thing a hiring manager needs - had its own bordered
                * row above the fold.
                *
                * Deliberately plain text rather than a fifth pill: the hero
@@ -59,19 +67,22 @@ export default function LandingPage() {
                 className="animate-grow-in mt-4 font-mono text-label text-text-muted"
                 style={{ animationDelay: "120ms" }}
               >
-                <span className="text-text">2 years</span> at Samsung
-                Electro-Mechanics <span aria-hidden="true">·</span> Micro-frontends
-                and enterprise AI in production
+                <span>
+                  Software Engineer building frontend platforms, distributed
+                  systems, and AI-powered applications.
+                </span>
               </p>
 
               <p
                 className="animate-grow-in mt-6 max-w-prose text-text-muted"
                 style={{ animationDelay: "160ms" }}
               >
-                I build platform-engineering systems — micro-frontend
-                architectures, observability tooling, and the AI features
-                layered into both — and back every decision with the trade-offs
-                that shaped it, not just the finished shape.
+                I&rsquo;ve spent the last 2+ years building production software
+                at Samsung Electro-Mechanics, from micro-frontend architecture
+                and shared component systems to AI tooling and Kubernetes
+                monitoring. Now I&rsquo;m building deeper systems of my own, and
+                documenting the engineering decisions, failures, and trade-offs
+                behind them.
               </p>
 
               <ul
@@ -92,17 +103,17 @@ export default function LandingPage() {
                 className="animate-grow-in mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-3 py-1.5 font-mono text-label text-text-muted"
                 style={{ animationDelay: "240ms" }}
               >
-                <Leaf aria-hidden="true" className="size-3.5 shrink-0 text-brand" />
-                <span>
-                  Australia · MATES (Subclass 403) · Full work rights · No
-                  sponsorship required
-                </span>
+                <Leaf
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-brand"
+                />
+                <span>Australia · MATES (Subclass 403) · Full work rights</span>
               </div>
 
               {/**
                * Two CTAs, ranked. One filled accent button is spec §5's single
                * permitted `--accent` fill on this page, so the second action
-               * takes a bordered treatment rather than competing for it —
+               * takes a bordered treatment rather than competing for it -
                * that difference in weight IS the hierarchy.
                *
                * Résumé is the second action because it is the thing a hiring
@@ -118,7 +129,7 @@ export default function LandingPage() {
                   href="/projects"
                   className="transition-interactive inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-body font-medium text-on-accent hover:bg-accent-ink"
                 >
-                  View projects
+                  Explore my work
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
 
@@ -145,7 +156,7 @@ export default function LandingPage() {
 
       <StemDivider />
 
-      <PageShell className="py-16 sm:py-20">
+      <PageShell className="py-10 sm:py-20">
         <section aria-labelledby="projects-heading">
           <h2
             id="projects-heading"
@@ -155,46 +166,53 @@ export default function LandingPage() {
           </h2>
 
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
-            {PROJECTS.map(({ slug, name, category, techChips, oneLiner }, index) => (
-              <Reveal as="li" key={slug} delayMs={index * 120} className="h-full list-none">
-                {/* The card now *responds* rather than only moving: border and
+            {PROJECTS.map(
+              ({ slug, name, category, techChips, oneLiner }, index) => (
+                <Reveal
+                  as="li"
+                  key={slug}
+                  delayMs={index * 120}
+                  className="h-full list-none"
+                >
+                  {/* The card now *responds* rather than only moving: border and
                     elevation change with the lift, so the hover reads as the
                     surface coming forward instead of the box sliding up.
                     -translate-y-0.5, not -1: paired with a real shadow, half
                     the travel reads as more lift than the full travel did
                     alone. */}
-                <article className="transition-interactive flex h-full flex-col rounded-card border border-border bg-surface p-6 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised">
-                  <p className="font-mono text-label tracking-wide text-accent uppercase">
-                    {category}
-                  </p>
+                  <article className="transition-interactive flex h-full flex-col rounded-card border border-border bg-surface p-6 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised">
+                    <p className="font-mono text-label tracking-wide text-accent uppercase">
+                      {category}
+                    </p>
 
-                  <h3 className="mt-2 font-display text-xl font-semibold text-text">
-                    {name}
-                  </h3>
+                    <h3 className="mt-2 font-display text-xl font-semibold text-text">
+                      {name}
+                    </h3>
 
-                  <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5">
-                    {techChips.map((tech) => (
-                      <li
-                        key={tech}
-                        className="rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-label text-text-muted"
-                      >
-                        {tech}
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5">
+                      {techChips.map((tech) => (
+                        <li
+                          key={tech}
+                          className="rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-label text-text-muted"
+                        >
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
 
-                  <p className="mt-4 text-text-muted">{oneLiner}</p>
+                    <p className="mt-4 text-text-muted">{oneLiner}</p>
 
-                  <Link
-                    href={`/projects#${caseStudySectionId(slug, "problem")}`}
-                    className="transition-tint mt-6 inline-flex items-center gap-1.5 text-body font-medium text-brand hover:text-brand-ink"
-                  >
-                    Case study
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                </article>
-              </Reveal>
-            ))}
+                    <Link
+                      href={`/projects#${caseStudySectionId(slug, "problem")}`}
+                      className="transition-tint mt-6 inline-flex items-center gap-1.5 text-body font-medium text-brand hover:text-brand-ink"
+                    >
+                      Case study
+                      <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  </article>
+                </Reveal>
+              ),
+            )}
           </ul>
         </section>
       </PageShell>
@@ -202,7 +220,7 @@ export default function LandingPage() {
       <StemDivider />
 
       {/**
-       * Landing's own closing — spec §11.1. The contact *links* live in the
+       * Landing's own closing - spec §11.1. The contact *links* live in the
        * shared shell footer so a visitor arriving on a case study can still
        * reach them; this section is Landing-specific copy and one action.
        *
@@ -212,10 +230,10 @@ export default function LandingPage() {
        * what is actually being asked for and offers the single next step,
        * without restating the footer's four links.
        */}
-      <PageShell className="py-12 sm:py-16">
+      <PageShell className="py-12 sm:py-10">
         <section aria-labelledby="closing-heading">
-          {/* Deliberately the same two-column shape as the hero — copy on the
-              left, a single-line botanical mark on the right — so the page
+          {/* Deliberately the same two-column shape as the hero - copy on the
+              left, a single-line botanical mark on the right - so the page
               bookends: the portrait draws itself in as you arrive, the stem
               draws itself in as you leave. Same composition, so the closing
               reads as an intentional counterpart rather than as a third
@@ -230,10 +248,10 @@ export default function LandingPage() {
               </h2>
 
               <p className="mt-4 max-w-prose text-text-muted">
-                I land in Australia in August 2026 with full work rights and no
-                sponsorship required, and I&rsquo;m looking for a frontend or
-                platform team where architecture decisions get discussed rather
-                than inherited.
+                Based in Australia with full work rights, I&rsquo;m looking for a
+                frontend, full-stack, or platform engineering team where I can
+                build, question assumptions, and work through the hard parts of
+                software engineering.
               </p>
 
               <a

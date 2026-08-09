@@ -13,31 +13,31 @@ import {
 } from "lucide-react";
 
 /**
- * Journey content — spec §11.3.
+ * Journey content - spec §11.3.
  *
  * The story lives here as data, not as JSX, for two reasons. First, several
  * of these facts have a shelf life (the landing date, the tense of the
  * "Present" node) and a fact with a shelf life should be editable in one
  * place, not hunted through markup. Second, Day 5's tulip-field layer needs
- * the same ordered node list the DOM is built from — reading it from here
+ * the same ordered node list the DOM is built from - reading it from here
  * beats re-deriving it from the rendered page.
  *
  * Truth-check notes on this copy (see docs/session-notes.md for the full
- * list) — recorded here because the next person to edit this file is the
+ * list) - recorded here because the next person to edit this file is the
  * person most likely to reintroduce them:
  *  - The birth node deliberately carries the YEAR only. Full date of birth
  *    alongside a real name and employer is an identity-verification triple;
  *    it costs the story nothing to drop the day.
  *  - No bug-rate claim ("zero bugs", "consistently low-bug") appears below.
- *    Nothing else in the portfolio — résumé bullets, case studies,
- *    lib/chat/profile.ts — makes that claim, and it is not a claim a reader
+ *    Nothing else in the portfolio - résumé bullets, case studies,
+ *    lib/chat/profile.ts - makes that claim, and it is not a claim a reader
  *    can check. The verifiable part (the scope of the charts feature) is
  *    kept; the superlative is not.
  */
 
 export type JourneyNodeKind = "root" | "leaf" | "bloom" | "bud";
 
-/** A bridging note between two milestones — the writing along the stem. */
+/** A bridging note between two milestones - the writing along the stem. */
 export type JourneyConnector = {
   readonly span: string;
   readonly title: string;
@@ -48,7 +48,7 @@ export type JourneyMilestone = {
   /** Stable anchor id; also what Day 5 keys its per-node scene state on. */
   readonly id: string;
   readonly kind: JourneyNodeKind;
-  /** Mono meta label — spec §6 reserves the mono face for dates/meta. */
+  /** Mono meta label - spec §6 reserves the mono face for dates/meta. */
   readonly when: string;
   readonly title: string;
   readonly icon: LucideIcon;
@@ -74,7 +74,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "The first line of code",
     icon: Code2,
     body: [
-      "A first program in C, in a high-school lab. It was small and it barely did anything — but it was the first time a machine did something because I told it to, and that settled what I wanted to study.",
+      "A first program in C, in a high-school lab. It was small and it barely did anything - but it was the first time a machine did something because I told it to, and that settled what I wanted to study.",
     ],
   },
   {
@@ -84,10 +84,10 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "B.Tech, Computer Science",
     icon: GraduationCap,
     body: [
-      "Curiosity turned into structure — four years of computer science, and the first time I was building to a brief rather than to my own interest.",
+      "Curiosity turned into structure - four years of computer science, and the first time I was building to a brief rather than to my own interest.",
     ],
     connector: {
-      span: "2020 — 2024",
+      span: "2020 - 2024",
       title: "University",
       notes: [
         "A web-development elective in second semester produced the first website I ever built.",
@@ -102,7 +102,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "Software Engineer Intern, Samsung Electro-Mechanics",
     icon: Building2,
     body: [
-      "The headline from the internship: a dynamic-charts feature taken end to end across roughly sixteen conditional states — the first time I owned something that size myself, from design through every state, not just the happy path.",
+      "The headline from the internship: a dynamic-charts feature taken end to end across roughly sixteen conditional states - the first time I owned something that size myself, from design through every state, not just the happy path.",
       "The first step into professional engineering, more broadly: real users, real review, and code that had to survive someone else reading it.",
     ],
   },
@@ -113,14 +113,14 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "Converted to full-time Software Engineer",
     icon: BadgeCheck,
     body: [
-      "Enterprise AI applications, frontend architecture, and the platform work underneath them — Angular, TypeScript, micro-frontends, MLOps platforms, and internal developer tools.",
+      "Enterprise AI applications, frontend architecture, and the platform work underneath them - Angular, TypeScript, micro-frontends, MLOps platforms, and internal developer tools.",
     ],
     connector: {
-      span: "2024 — 2026",
+      span: "2024 - 2026",
       title: "What shipped",
       notes: [
         "During the internship: a Kubernetes resource-monitoring page I proposed and then built.",
-        "As a full-time engineer: ownership of two flagship modules — an LLM chatbot and the model-store micro-frontend — from architecture through release.",
+        "As a full-time engineer: ownership of two flagship modules - an LLM chatbot and the model-store micro-frontend - from architecture through release.",
       ],
     },
   },
@@ -131,7 +131,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "First place at the company Tech Forum",
     icon: Trophy,
     body: [
-      "Our team placed first at the company Tech Forum — recognised across the organisation, prize money included.",
+      "Our team placed first at the company Tech Forum - recognised across the organisation, prize money included.",
     ],
   },
   {
@@ -141,7 +141,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "Best Performer nomination",
     icon: Award,
     body: [
-      "Nominated for the quarter's Best Performer — for ownership, consistency, and technical contribution.",
+      "Nominated for the quarter's Best Performer - for ownership, consistency, and technical contribution.",
     ],
   },
   {
@@ -152,7 +152,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     icon: PlaneTakeoff,
     body: [
       "The MATES (subclass 403) visa came through: full work rights in Australia, no sponsorship required. I'm leaving Samsung Electro-Mechanics to go after a bigger goal, and landing in Australia on 20 August 2026.",
-      "On a timeline it looks like an ending. It isn't — it's a transplant.",
+      "On a timeline it looks like an ending. It isn't - it's a transplant.",
     ],
   },
   {
@@ -162,7 +162,7 @@ export const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     title: "Building, and getting ready to land",
     icon: Flower2,
     body: [
-      "Right now: two flagship platform projects and this site — built to be defended in conversation, not skimmed. Sharpening the parts of the craft I want to be known for, and getting ready to meet the Australian tech industry in person.",
+      "Right now: two flagship platform projects and this site - built to be defended in conversation, not skimmed. Sharpening the parts of the craft I want to be known for, and getting ready to meet the Australian tech industry in person.",
     ],
     link: { href: "/projects", label: "See what I'm building" },
   },
