@@ -75,6 +75,7 @@ export type ProjectSlug = "atlas" | "cogent";
 export type ProjectSummary = {
   readonly slug: ProjectSlug;
   readonly name: string;
+  readonly question: string;
   readonly category: string;
   readonly techChips: readonly string[];
   readonly oneLiner: string;
@@ -84,18 +85,20 @@ export const PROJECTS: readonly ProjectSummary[] = [
   {
     slug: "atlas",
     name: "Atlas",
-    category: "Platform Engineering",
+    question: "What happens when one frontend becomes many?",
+    category: "Frontend Engineering",
     techChips: ["Angular", "React", "NestJS", "Native Federation", "Nx"],
     oneLiner:
-      "An Angular host composing independently-built, independently-deployed Angular and React remotes at runtime - plus a federated AI deploy-summary module.",
+      "A micro-frontend platform exploring how independently developed Angular and React applications can coexist without becoming one tightly coupled release.",
   },
   {
     slug: "cogent",
     name: "Cogent-AI",
+    question: "Where does your AI budget actually go?",
     category: "Data & AI",
     techChips: ["Next.js", "NestJS", "Postgres", "NL-Query Assistant"],
     oneLiner:
-      "A multi-tenant LLM cost & observability platform with a natural-language query assistant scoped by allow-listed function calls and a compute ceiling.",
+      "A multi-tenant observability platform for tracking LLM spend, token usage, latency, and model usage across teams, features, and tenants.",
   },
 ] as const;
 

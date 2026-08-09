@@ -51,7 +51,7 @@ export function RotatingKicker() {
   const word = skipMotion ? "PLATFORM" : WORDS[index];
 
   return (
-    <p className="font-mono text-label tracking-widest text-text-muted uppercase">
+    <p className="font-mono text-label tracking-widest uppercase text-accent">
       <span key={word} className={cn("inline-block", !skipMotion && "animate-kicker-swap")}>
         {word}
       </span>{" "}

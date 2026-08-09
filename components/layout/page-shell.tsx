@@ -13,7 +13,7 @@ export function PageShell({
   className?: string;
 }) {
   return (
-    <div className={cn("mx-auto max-w-6xl px-5 pb-16 pt-0 sm:px-8 sm:py-24", className)}>
+    <div className={cn("mx-auto max-w-6xl px-5 pb-16 pt-0 sm:px-10 sm:py-21", className)}>
       {children}
     </div>
   );

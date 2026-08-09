@@ -17,9 +17,9 @@ import {
 /** Landing (`/`) - spec §11.1. */
 
 const SKILL_CHIPS = [
-  "Frontend Architecture",
+  "Angular & React",
   "Micro-frontends",
-  "Full-stack TypeScript",
+  "Frontend Architecture",
   "AI / LLM Integration",
 ] as const;
 
@@ -68,21 +68,20 @@ export default function LandingPage() {
                 style={{ animationDelay: "120ms" }}
               >
                 <span>
-                  Software Engineer building frontend platforms, distributed
-                  systems, and AI-powered applications.
+                  Software Engineer building frontend platforms, scalable web
+                  applications, and AI-powered applications.
                 </span>
               </p>
 
               <p
-                className="animate-grow-in mt-6 max-w-prose text-text-muted"
+                className="animate-grow-in mt-6 max-w-prose text-text-muted fs-3"
                 style={{ animationDelay: "160ms" }}
               >
-                I&rsquo;ve spent the last 2+ years building production software
-                at Samsung Electro-Mechanics, from micro-frontend architecture
-                and shared component systems to AI tooling and Kubernetes
-                monitoring. Now I&rsquo;m building deeper systems of my own, and
-                documenting the engineering decisions, failures, and trade-offs
-                behind them.
+                2+ years building production software at Samsung
+                Electro-Mechanics, working across Angular, React, TypeScript,
+                frontend architecture, and AI-integrated applications. I also
+                build full-stack systems to explore the architectural decisions,
+                trade-offs, and failure modes behind the software.
               </p>
 
               <ul
@@ -107,7 +106,10 @@ export default function LandingPage() {
                   aria-hidden="true"
                   className="size-3.5 shrink-0 text-brand"
                 />
-                <span>Australia · MATES (Subclass 403) · Full work rights</span>
+                <span>
+                  Australia · MATES (Subclass 403) · Full work rights ·
+                  Available across Australia
+                </span>
               </div>
 
               {/**
@@ -123,7 +125,7 @@ export default function LandingPage() {
                */}
               <div
                 className="animate-grow-in mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-                style={{ animationDelay: "300ms" }}
+                style={{ animationDelay: "4000ms" }}
               >
                 <Link
                   href="/projects"
@@ -145,7 +147,7 @@ export default function LandingPage() {
             </div>
 
             <div
-              className="animate-grow-in w-56 shrink-0 sm:w-64 md:w-72"
+              className="animate-grow-in w-56 shrink-0 sm:w-64 md:w-72 hero-height"
               style={{ animationDelay: "160ms" }}
             >
               <HeroPortrait className="h-auto w-full" />
@@ -156,7 +158,7 @@ export default function LandingPage() {
 
       <StemDivider />
 
-      <PageShell className="py-10 sm:py-20">
+      <PageShell className="py-5 sm:py-10">
         <section aria-labelledby="projects-heading">
           <h2
             id="projects-heading"
@@ -167,7 +169,7 @@ export default function LandingPage() {
 
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
             {PROJECTS.map(
-              ({ slug, name, category, techChips, oneLiner }, index) => (
+              ({ slug, name, question, category, techChips, oneLiner }, index) => (
                 <Reveal
                   as="li"
                   key={slug}
@@ -188,6 +190,10 @@ export default function LandingPage() {
                     <h3 className="mt-2 font-display text-xl font-semibold text-text">
                       {name}
                     </h3>
+
+                    <p className="transition-tint mt-3 inline-flex items-center gap-1.5 text-body font-medium text-brand">
+                      {question}
+                    </p>
 
                     <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5">
                       {techChips.map((tech) => (
@@ -244,14 +250,13 @@ export default function LandingPage() {
                 id="closing-heading"
                 className="font-display text-section font-semibold text-text"
               >
-                Let&rsquo;s build something thoughtful
+                Let&rsquo;s build something useful
               </h2>
 
               <p className="mt-4 max-w-prose text-text-muted">
-                Based in Australia with full work rights, I&rsquo;m looking for a
-                frontend, full-stack, or platform engineering team where I can
-                build, question assumptions, and work through the hard parts of
-                software engineering.
+                I&rsquo;m looking for a software engineering team in Australia
+                where I can build products, work through complex technical
+                problems, and keep learning from the systems behind them.
               </p>
 
               <a
