@@ -27,13 +27,13 @@ export const atlasCaseStudy: CaseStudyContent = {
   name: "Atlas",
   repoUrl: "https://github.com/adithiB/atlas",
   problem: [
-    "Atlas is a polyglot micro-frontend platform: an Angular host composing an Angular remote (via Native Federation) and a React remote (via a plain ESM boundary) over a shared NestJS API, plus a federated AI deploy-summary module. It's the pattern platform-infra teams reach for once a single frontend monolith starts blocking every team's release - each remote is owned, built, and deployed independently, and the host's only job is composing them at runtime.",
+    "Atlas is a polyglot micro-frontend platform: an Angular host composing an Angular remote via Native Federation and a React remote via a plain ESM boundary over a shared NestJS API, plus a federated AI deploy-summary module. It explores how independently owned applications can be built and deployed separately while still being composed at runtime by a shared shell.",
     "This is a direct extension of real Module Federation work on the PADO Model Store platform at Samsung Electro-Mechanics, taken further: a second framework crossing the same boundary, and a stricter version-identity story than the original had to solve.",
   ],
   architecture: {
     paragraphs: [
-      "Five independently-built, independently-deployed origins. The browser is the only thing that talks to all of them - nothing is proxied through the shell. \"Independently-deployed\" is a specific, checkable claim here, not architecture-diagram language: each of the four Netlify sites is configured to build only its own package directory directly from the repo (npm ci && nx build <project>), and Render builds the API on its own trigger - a change to remote-admin alone redeploys only remote-admin. A single unified CI job (lint/test/build across every package) gates correctness on every push, but that's a separate concern from deployment, which stays genuinely per-origin.",
-      "Two federation transports are used deliberately, not by accident. remote-monitoring and ai-assistant are Angular, so they cross the boundary via Native Federation and share @angular/* as a runtime singleton with the host - fast, but it requires exact version-identity enforcement, which is handled by a build-time CI gate rather than Native Federation's own strictVersion option (which is schema-only and never evaluated at runtime). remote-admin is React, so it crosses as a plain ESM module (mount/unmount) sharing nothing with the host - immune by construction to the shared-singleton failure the Angular path has to guard against explicitly.",
+      'Five independently-built, independently-deployed origins. The browser is the only thing that talks to all of them - nothing is proxied through the shell. "Independently-deployed" is a specific, checkable claim here, not architecture-diagram language: each of the four Netlify sites is configured to build only its own package directory directly from the repo (npm ci && nx build <project>), and Render builds the API on its own trigger - a change to remote-admin alone redeploys only remote-admin. A single unified CI job (lint/test/build across every package) gates correctness on every push, but that\'s a separate concern from deployment, which stays genuinely per-origin.',
+      "Two federation transports are used deliberately, not by accident. remote-monitoring and ai-assistant are Angular, so they cross the boundary via Native Federation and share @angular/* as a runtime singleton with the host - fast, but it requires exact version-identity enforcement, which is handled by a build-time CI gate rather than Native Federation's own strictVersion option (which is schema-only and never evaluated at runtime). remote-admin is React, so it crosses as a plain ESM module using a mount/unmount contract rather than sharing runtime dependencies with the Angular host.",
     ],
     diagram: {
       caption:
@@ -66,7 +66,9 @@ export const atlasCaseStudy: CaseStudyContent = {
         },
         {
           id: "api-tier",
-          nodes: [{ id: "api", label: "api", sublabel: "NestJS · Render (Docker)" }],
+          nodes: [
+            { id: "api", label: "api", sublabel: "NestJS · Render (Docker)" },
+          ],
         },
       ],
       edges: [
@@ -95,8 +97,16 @@ export const atlasCaseStudy: CaseStudyContent = {
           label: "fetch(remoteEntry.json)",
           note: "no SRI hook",
         },
-        { from: "remote-monitoring", to: "api", label: "GET /api/monitoring/resources" },
-        { from: "remote-admin", to: "api", label: "GET /api/admin/team-memberships" },
+        {
+          from: "remote-monitoring",
+          to: "api",
+          label: "GET /api/monitoring/resources",
+        },
+        {
+          from: "remote-admin",
+          to: "api",
+          label: "GET /api/admin/team-memberships",
+        },
         {
           from: "ai-assistant",
           to: "api",
@@ -133,28 +143,37 @@ export const atlasCaseStudy: CaseStudyContent = {
     },
   ],
   tradeoffs: [
-    "kind, Helm, and ArgoCD are designed but not built for this portfolio demo - the federation boundary is fully demonstrable on independently-deployed static origins without an orchestration layer. The demo instead deploys to Netlify (four frontends, built from source) and Render (the API, Docker-built server-side), after Docker Desktop proved structurally unusable on the dev machine. The reasoning behind the K8s boundary held; only the deployment mechanism changed - and every Dockerfile is still proven working via a real local `docker compose build && up`.",
-      "A genuine bug only a full local Docker Compose run caught, not a code review: remote-admin's nginx config silently dropped its CORS header on the one URL that actually needed it (an nginx `add_header` inheritance gotcha). Fixed and verified - the kind of bug that argues for actually running the full stack before calling infrastructure code done, not just reading the config.",
+    "kind, Helm, and ArgoCD are designed but not built for this portfolio demo. The federation boundary is fully demonstrable across independently deployed Netlify origins, with the API running as a Docker-built service on Render. The Kubernetes deployment boundary remains documented as the next infrastructure layer rather than being simulated for the sake of the demo.",
+    "A genuine bug only a full local Docker Compose run caught, not a code review: remote-admin's nginx config silently dropped its CORS header on the one URL that actually needed it (an nginx `add_header` inheritance gotcha). Fixed and verified - the kind of bug that argues for actually running the full stack before calling infrastructure code done, not just reading the config.",
     "One honestly-unfixed gap: Platform Health's module cards show \"Status unknown\" in production because DeployHistoryService reads deploy info via `git log` at request time, and `.dockerignore` correctly excludes `.git` from the Docker build context - there's nothing for it to read inside a running container. What I'd change: give DeployHistoryService a build-time-injected version/commit-hash env var instead of a runtime `git log` call, so it works inside a container that never has `.git`.",
-    "The AI deploy-summary card intentionally shows its real \"Summary unavailable\" (503) state on the public deploy - no LLM daemon runs in production. Ollama is free and local by design, and this project runs no paid APIs anywhere; the honest degraded state is the deliberate choice, not a gap.",
+    'The AI deploy-summary card intentionally shows its real "Summary unavailable" (503) state on the public deploy - no LLM daemon runs in production. Ollama is free and local by design, and this project runs no paid APIs anywhere; the honest degraded state is the deliberate choice, not a gap.',
   ],
   results: {
     paragraphs: [
       "Live and running as five independently-deployed origins - start at the shell URL, which composes the other three remotes at runtime. Render's free tier spins down after inactivity, so the first API request after a quiet period takes roughly 10–15s to cold-start.",
     ],
     links: [
-      { label: "Shell (Angular host)", href: "https://atlas-adithi-shell.netlify.app" },
+      {
+        label: "Shell (Angular host)",
+        href: "https://atlas-adithi-shell.netlify.app",
+      },
       {
         label: "remote-monitoring (Angular)",
         href: "https://atlas-adithi-monitoring.netlify.app",
       },
-      { label: "remote-admin (React)", href: "https://atlas-adithi-admin.netlify.app" },
-      { label: "ai-assistant (Angular)", href: "https://atlas-adithi-ai.netlify.app" },
+      {
+        label: "remote-admin (React)",
+        href: "https://atlas-adithi-admin.netlify.app",
+      },
+      {
+        label: "ai-assistant (Angular)",
+        href: "https://atlas-adithi-ai.netlify.app",
+      },
       { label: "API (NestJS)", href: "https://atlas-eebz.onrender.com" },
       { label: "Source", href: "https://github.com/adithiB/atlas" },
     ],
     resumeBullets: [
-      "Designed and built a polyglot micro-frontend platform (Angular host + React remote) using Module Federation, including a federated AI deploy-summary module, with a runtime-fetched, origin-allow-listed, SRI-checked module registry and role-gated remote loading enforced server-side.",
+      "Designed and built a polyglot micro-frontend platform with an Angular host and React remote, using Native Federation for Angular remotes and a plain ESM boundary for React, with a runtime-fetched, origin-allow-listed, SRI-checked module registry and server-side role-gated remote loading.",
       "Enforced shared-dependency version-identity for federated Angular remotes with a build-time CI gate, after finding Native Federation's own strictVersion option is schema-only and never evaluated at runtime.",
     ],
   },

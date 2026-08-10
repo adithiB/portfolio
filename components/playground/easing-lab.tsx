@@ -46,7 +46,7 @@ const CURVES: readonly CurveDef[] = [
     label: "--ease-standard",
     token: "--ease-standard",
     fallback: [0.22, 1, 0.36, 1],
-    note: "The site default. It's 76% of the way there after a quarter of the clock and 96% after half, so the remaining time is spent settling - which is why a hover lift reads as arriving rather than as sliding.",
+    note: "The site default. It moves quickly toward its destination, reaching 76% after a quarter of the duration and 96% halfway through, then settles into place. That’s why a hover lift feels like it arrives rather than slides.",
     shipped: true,
   },
   {

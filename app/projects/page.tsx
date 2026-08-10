@@ -35,9 +35,10 @@ export default function ProjectsPage() {
           Atlas &amp; Cogent-AI
         </h1>
         <p className="mt-4 max-w-prose text-text-muted">
-          Two platform-engineering builds, each following the same spine:
-          problem, architecture, the decisions worth defending, the
-          trade-offs taken on purpose, and where each one stands today.
+          Two engineering projects exploring frontend architecture, distributed
+          systems, and AI infrastructure. Each follows the same spine: the
+          problem, the architecture, the decisions worth defending, the
+          trade-offs taken on purpose, and where the project stands today.
         </p>
 
         <div className="mt-12">

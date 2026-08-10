@@ -37,8 +37,9 @@ export default function JourneyPage() {
       <PageShell className="pb-10 sm:pb-12">
         <PageTitle>Journey</PageTitle>
         <p className="mt-4 max-w-prose text-text-muted">
-          From one line of C in a high-school lab to a one-way ticket to
-          Australia. It reads top to bottom - the stem grows as you go.
+          From my first line of C in a high-school lab to building software in
+          Australia. A timeline of the places, projects, and moments that shaped
+          how I got here.
         </p>
       </PageShell>
 

@@ -18,8 +18,8 @@ import {
 
 const SKILL_CHIPS = [
   "Angular & React",
-  "Micro-frontends",
   "Frontend Architecture",
+  "Full-stack Typescript",
   "AI / LLM Integration",
 ] as const;
 
@@ -74,7 +74,7 @@ export default function LandingPage() {
               </p>
 
               <p
-                className="animate-grow-in mt-6 max-w-prose text-text-muted fs-3"
+                className="animate-grow-in mt-6 max-w-prose text-text-muted"
                 style={{ animationDelay: "160ms" }}
               >
                 2+ years building production software at Samsung
@@ -107,8 +107,8 @@ export default function LandingPage() {
                   className="size-3.5 shrink-0 text-brand"
                 />
                 <span>
-                  Australia · MATES (Subclass 403) · Full work rights ·
-                  Available across Australia
+                  Australia · Full work rights · Open to opportunities across
+                  Australia
                 </span>
               </div>
 
@@ -166,10 +166,21 @@ export default function LandingPage() {
           >
             Selected work
           </h2>
-
+           <p
+            className="animate-grow-in my-4 max-w-prose text-text-muted"
+            style={{ animationDelay: "160ms" }}
+          >
+            I&rsquo;m interested in what happens when software gets complicated:
+            where boundaries belong, where systems fail, and which architectural
+            decisions actually hold up. <br />A few things I&rsquo;ve built while
+            exploring those questions.
+          </p>
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
             {PROJECTS.map(
-              ({ slug, name, question, category, techChips, oneLiner }, index) => (
+              (
+                { slug, name, question, category, techChips, oneLiner },
+                index,
+              ) => (
                 <Reveal
                   as="li"
                   key={slug}

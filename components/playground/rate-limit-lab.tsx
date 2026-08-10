@@ -58,7 +58,7 @@ const STRATEGIES: readonly Strategy[] = [
     id: "sliding",
     short: "sliding",
     name: "Sliding-window log",
-    note: `What lib/chat/rate-limit.ts ships. Keeps a timestamp per admitted request and counts the ones newer than now − ${WINDOW_LABEL}. Costs memory proportional to the limit, and in exchange the limit is true over every possible window, not just the ones that start on a boundary. This algorithm is exactly correct - what it can't fix is where it lives: a plain in-memory Map on one serverless instance, keyed on a client-supplied header. In production that makes it best-effort abuse deterrence, not a hard per-visitor limit - it resets on cold start and a determined visitor spread across instances can exceed it. See ADR-0004.`,
+    note: `A sliding-window limiter keeps only requests from the last 60 minutes, so the limit holds across every possible window rather than resetting at fixed boundaries. Try crossing the window boundary to see how it differs from the other approaches.`,
     shipped: true,
   },
   {
@@ -389,9 +389,7 @@ export function RateLimitLab() {
       </p>
 
       <p className="mt-3 text-label text-text-muted">
-        The real window is {WINDOW_LABEL}; here it&apos;s compressed to{" "}
-        {SIM_WINDOW_WALL_MS / 1000} seconds so the refill is watchable. The limit
-        itself is imported from the chat widget&apos;s own constants, not retyped.
+        The real window is {WINDOW_LABEL}; here it is compressed to {SIM_WINDOW_WALL_MS / 1000} seconds so the refill is visible. The demo uses the same limit as the chat widget.
         {reduceMotion
           ? " Reduced motion is on, so the clock redraws when you press something rather than continuously - every value is derived from the arrival times, so it's current whenever you act on it."
           : ""}
