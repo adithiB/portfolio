@@ -27,130 +27,95 @@ export default function LandingPage() {
   return (
     <>
       <PageShell className="pb-16 sm:pb-20">
-        <section aria-labelledby="hero-heading">
-          <div className="flex flex-wrap items-center gap-x-12 gap-y-10">
-            <div className="min-w-[280px] flex-1">
-              <div
-                className="animate-grow-in"
-                style={{ animationDelay: "0ms" }}
-              >
-                <RotatingKicker />
-              </div>
-
-              <h1
-                id="hero-heading"
-                className="animate-grow-in mt-4 max-w-xl font-display text-hero font-semibold text-text"
-                style={{ animationDelay: "80ms" }}
-              >
-                Hi, I&rsquo;m Adithi Balaji.
-              </h1>
-
-              {/**
-               * Credibility, placed immediately after the name - the strongest
-               * position on the page and previously unused.
-               *
-               * Audited before this change: the string "Samsung" appeared
-               * NOWHERE on Landing, and neither did any statement of tenure.
-               * Two years shipping micro-frontends and enterprise AI at a real
-               * multinational is the single most load-bearing fact about this
-               * candidate, and it was reachable only by navigating to
-               * /journey. Meanwhile the visa chip - genuinely useful, but the
-               * *second* thing a hiring manager needs - had its own bordered
-               * row above the fold.
-               *
-               * Deliberately plain text rather than a fifth pill: the hero
-               * already carries four skill chips plus the visa chip, and
-               * another rounded outline would read as more chrome rather than
-               * as a stronger claim.
-               */}
-              <p
-                className="animate-grow-in mt-4 font-mono text-label text-text-muted"
-                style={{ animationDelay: "120ms" }}
-              >
-                <span>
-                  Software Engineer building frontend platforms, scalable web
-                  applications, and AI-powered applications.
-                </span>
-              </p>
-
-              <p
-                className="animate-grow-in mt-6 max-w-prose text-text-muted"
-                style={{ animationDelay: "160ms" }}
-              >
-                2+ years building production software at Samsung
-                Electro-Mechanics, working across Angular, React, TypeScript,
-                frontend architecture, and AI-integrated applications. I also
-                build full-stack systems to explore the architectural decisions,
-                trade-offs, and failure modes behind the software.
-              </p>
-
-              <ul
-                className="animate-grow-in mt-6 flex max-w-full flex-wrap gap-2"
-                style={{ animationDelay: "200ms" }}
-              >
-                {SKILL_CHIPS.map((skill) => (
-                  <li
-                    key={skill}
-                    className="rounded-full border border-brand-soft/50 px-3 py-1.5 font-mono text-label text-text-muted"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-
-              <div
-                className="animate-grow-in mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-3 py-1.5 font-mono text-label text-text-muted"
-                style={{ animationDelay: "240ms" }}
-              >
-                <Leaf
-                  aria-hidden="true"
-                  className="size-3.5 shrink-0 text-brand"
-                />
-                <span>
-                  Australia · Full work rights · Open to opportunities across
-                  Australia
-                </span>
-              </div>
-
-              {/**
-               * Two CTAs, ranked. One filled accent button is spec §5's single
-               * permitted `--accent` fill on this page, so the second action
-               * takes a bordered treatment rather than competing for it -
-               * that difference in weight IS the hierarchy.
-               *
-               * Résumé is the second action because it is the thing a hiring
-               * manager reaches for after the work itself. It was previously
-               * available only in the footer, three full sections below the
-               * point where someone decides they are interested.
-               */}
-              <div
-                className="animate-grow-in mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-                style={{ animationDelay: "4000ms" }}
-              >
-                <Link
-                  href="/projects"
-                  className="transition-interactive inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-body font-medium text-on-accent hover:bg-accent-ink"
-                >
-                  Explore my work
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
-
-                <a
-                  href={RESUME_HREF}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="transition-interactive inline-flex items-center justify-center gap-2 rounded-full border border-border-strong px-6 py-3 text-body font-medium text-text hover:border-brand hover:text-brand"
-                >
-                  Résumé
-                </a>
-              </div>
+        <section aria-labelledby="hero-heading" className="relative">
+          <div className="md:pr-80">
+            <div className="animate-grow-in" style={{ animationDelay: "0ms" }}>
+              <RotatingKicker />
             </div>
 
+            <h1
+              id="hero-heading"
+              className="animate-grow-in mt-4 max-w-xl font-display text-hero font-semibold text-text"
+              style={{ animationDelay: "80ms" }}
+            >
+              Hi, I&rsquo;m Adithi Balaji.
+            </h1>
+
+            <p
+              className="animate-grow-in mt-4 font-mono text-label text-text-muted"
+              style={{ animationDelay: "120ms" }}
+            >
+              Software Engineer building frontend platforms, scalable web
+              applications, and AI-powered applications.
+            </p>
+
+            {/* Mobile portrait: appears directly after the introduction */}
             <div
-              className="animate-grow-in w-56 shrink-0 sm:w-64 md:w-72 hero-height"
+              className="animate-grow-in mx-auto mt-8 w-56 sm:w-64 md:absolute md:right-0 md:top-8 md:mx-0 md:mt-0 md:w-72"
               style={{ animationDelay: "160ms" }}
             >
               <HeroPortrait className="h-auto w-full" />
+            </div>
+
+            <p
+              className="animate-grow-in mt-8 max-w-prose text-text-muted md:mt-6"
+              style={{ animationDelay: "200ms" }}
+            >
+              2+ years building production software at Samsung
+              Electro-Mechanics, working across Angular, React, TypeScript,
+              frontend architecture, and AI-integrated applications. I also
+              build full-stack systems to explore the architectural decisions,
+              trade-offs, and failure modes behind the software.
+            </p>
+
+            <ul
+              className="animate-grow-in mt-6 flex max-w-full flex-wrap gap-2"
+              style={{ animationDelay: "240ms" }}
+            >
+              {SKILL_CHIPS.map((skill) => (
+                <li
+                  key={skill}
+                  className="rounded-full border border-brand-soft/50 px-3 py-1.5 font-mono text-label text-text-muted"
+                >
+                  {skill}
+                </li>
+              ))}
+            </ul>
+
+            <div
+              className="animate-grow-in mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-brand-soft/50 px-3 py-1.5 font-mono text-label text-text-muted"
+              style={{ animationDelay: "280ms" }}
+            >
+              <Leaf
+                aria-hidden="true"
+                className="size-3.5 shrink-0 text-brand"
+              />
+              <span>
+                Australia · Full work rights · Open to opportunities across
+                Australia
+              </span>
+            </div>
+
+            <div
+              className="animate-grow-in mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+              style={{ animationDelay: "4000ms" }}
+            >
+              <Link
+                href="/projects"
+                className="transition-interactive inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-body font-medium text-on-accent hover:bg-accent-ink"
+              >
+                Explore my work
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+
+              <a
+                href={RESUME_HREF}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-interactive inline-flex items-center justify-center gap-2 rounded-full border border-border-strong px-6 py-3 text-body font-medium text-text hover:border-brand hover:text-brand"
+              >
+                Résumé
+              </a>
             </div>
           </div>
         </section>
@@ -158,7 +123,7 @@ export default function LandingPage() {
 
       <StemDivider />
 
-      <PageShell className="py-5 sm:py-10">
+      <PageShell className="pt-12 pb-5 sm:pt-14 sm:pb-14">
         <section aria-labelledby="projects-heading">
           <h2
             id="projects-heading"
@@ -166,14 +131,14 @@ export default function LandingPage() {
           >
             Selected work
           </h2>
-           <p
+          <p
             className="animate-grow-in my-4 max-w-prose text-text-muted"
             style={{ animationDelay: "160ms" }}
           >
             I&rsquo;m interested in what happens when software gets complicated:
             where boundaries belong, where systems fail, and which architectural
-            decisions actually hold up. <br />A few things I&rsquo;ve built while
-            exploring those questions.
+            decisions actually hold up. <br />A few things I&rsquo;ve built
+            while exploring those questions.
           </p>
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
             {PROJECTS.map(
@@ -247,7 +212,7 @@ export default function LandingPage() {
        * what is actually being asked for and offers the single next step,
        * without restating the footer's four links.
        */}
-      <PageShell className="py-12 sm:py-10">
+      <PageShell className="pt-12 pb-5 sm:pt-14 sm:pb-14">
         <section aria-labelledby="closing-heading">
           {/* Deliberately the same two-column shape as the hero - copy on the
               left, a single-line botanical mark on the right - so the page

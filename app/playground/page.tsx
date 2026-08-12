@@ -17,7 +17,8 @@ export default function PlaygroundPage() {
       <PageTitle>Playground</PageTitle>
 
       <p className="mt-4 max-w-prose text-text-muted">
-        A few small experiments behind the things I build.
+        Small experiments exploring the design, motion, accessibility, and
+        engineering choices behind this portfolio.
       </p>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
