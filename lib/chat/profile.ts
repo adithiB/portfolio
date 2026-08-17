@@ -22,7 +22,7 @@ Core stack: Angular, TypeScript, Module Federation (micro-frontends), REST APIs,
 
 Relocation: Moving to Australia on a MATES (Subclass 403) visa - full work rights, no sponsorship required. Open to any city (Sydney, Melbourne, Perth, Canberra, Brisbane); not location-optimizing, first offer wins.
 
-Contact: email adithibalaji.dev@gmail.com, GitHub github.com/adithiB, LinkedIn linkedin.com/in/adithibalaji, résumé available on the site (/resume.pdf).
+Contact: email adithibalaji03@gmail.com, GitHub github.com/adithiB, LinkedIn linkedin.com/in/adithibalaji, résumé available on the site (/resume.pdf).
 
 Positioning: "Frontend / Platform Engineer - Module Federation, AI-Integrated Systems." Specificity over generic "frontend developer" framing.
 

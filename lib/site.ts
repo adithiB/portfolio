@@ -30,7 +30,7 @@ export type ContactLink = {
  * as its one call to action, and the footer lists it among the others. One
  * constant so the two can't drift to different addresses.
  */
-export const EMAIL_HREF = "mailto:adithibalaji.dev@gmail.com";
+export const EMAIL_HREF = "mailto:adithibalaji03@gmail.com";
 
 /** Résumé lives in /public and is linked from both the hero and the footer. */
 export const RESUME_HREF = "/resume.pdf";
